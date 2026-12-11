@@ -19,6 +19,8 @@ import {
   Circle,
   Copy,
 } from "lucide-react";
+import { useSelector } from "react-redux";
+import { selectIsImpersonating } from "../../services/authSlice";
 
 import {
   useGetProfileQuery,
@@ -369,6 +371,7 @@ const ERROR_MS = 7000;
 
 /* ---------- Page ---------- */
 export default function AgentProfile() {
+  const isImpersonating = useSelector(selectIsImpersonating);
   const {
     data: profileResponse,
     isLoading: isProfileLoading,
@@ -931,7 +934,8 @@ export default function AgentProfile() {
               title="Personal details"
               description="The name and phone number on your account."
               action={
-                !editing && (
+                !editing &&
+                !isImpersonating && (
                   <button type="button" onClick={startEditing} className={secondaryButton}>
                     <Pencil size={15} />
                     Edit profile
@@ -1043,6 +1047,17 @@ export default function AgentProfile() {
               description="We'll send a one-time password to your new email to confirm it."
             />
 
+            {isImpersonating ? (
+              <div className="flex items-start gap-3 rounded-3xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+                <AlertCircle size={18} className="mt-0.5 shrink-0 text-amber-700" />
+                <span>
+                  Email changes are restricted while an Admin is viewing this account in
+                  Temporary Agent Access mode.
+                </span>
+              </div>
+            ) : (
+              <>
+
             <Stepper step={otpSent ? 1 : 0} />
 
             <div className="mb-6 flex items-center gap-3 rounded-3xl border border-white/80 bg-white/70 p-4">
@@ -1143,6 +1158,8 @@ export default function AgentProfile() {
                 </div>
               </form>
             )}
+              </>
+            )}
           </section>
         )}
 
@@ -1159,6 +1176,15 @@ export default function AgentProfile() {
               description="Use at least 8 characters, and a password you don't use elsewhere."
             />
 
+            {isImpersonating ? (
+              <div className="flex items-start gap-3 rounded-3xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+                <AlertCircle size={18} className="mt-0.5 shrink-0 text-amber-700" />
+                <span>
+                  Password and security changes are disabled during Temporary Agent Access
+                  impersonation mode.
+                </span>
+              </div>
+            ) : (
             <form onSubmit={handleChangePassword}>
               <div className="grid gap-5 sm:grid-cols-2">
                 <PasswordField
@@ -1217,6 +1243,7 @@ export default function AgentProfile() {
                 </button>
               </div>
             </form>
+            )}
           </section>
         )}
 

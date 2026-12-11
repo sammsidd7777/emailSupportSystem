@@ -13,12 +13,19 @@ import {
   ChevronDown,
   ChevronLeft,
   CircleHelp,
-  Bell,
   PanelLeftClose,
   PanelLeftOpen,
 } from "lucide-react";
+import { useDispatch, useSelector } from "react-redux";
 import FloatingDock from "../components/common/FloatingDock";
+import NotificationBell from "../components/impersonation/NotificationBell";
 import useSidebarCollapse from "../hooks/useSidebarCollapse";
+import {
+  logoutSuccess,
+  selectCurrentUser,
+  selectIsImpersonating,
+} from "../services/authSlice";
+import { useLogoutMutation } from "../services/RTK/authApi";
 
 /* ------------------------------------------------------------------ */
 /* Navigation config                                                   */
@@ -82,7 +89,20 @@ const AgentLayout = () => {
   const { collapsed, expand, toggle } = useSidebarCollapse("agent");
   const navigate = useNavigate();
   const location = useLocation();
+  const dispatch = useDispatch();
+  const [logoutApi] = useLogoutMutation();
+  const currentUser = useSelector(selectCurrentUser);
+  const isImpersonating = useSelector(selectIsImpersonating);
   const path = location.pathname;
+
+  const agentName = currentUser?.Name || currentUser?.name || "Support Agent";
+  const agentInitials = agentName
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0])
+    .join("")
+    .toUpperCase();
 
   // Jis group ke andar active page ho, wo by default open rahe
   const activeGroupId = NAV.find(
@@ -100,9 +120,13 @@ const AgentLayout = () => {
     allItems.find((i) => i.path === path)?.name ||
     (path.startsWith("/agent/tickets/") ? "Ticket Details" : "Agent Workspace");
 
-  const handleLogout = () => {
-    localStorage.removeItem("accessToken");
-    localStorage.removeItem("user");
+  const handleLogout = async () => {
+    try {
+      await logoutApi().unwrap();
+    } catch {
+      // Proceed with local cleanup even if backend request fails.
+    }
+    dispatch(logoutSuccess());
     navigate("/login", { replace: true });
   };
 
@@ -208,7 +232,9 @@ const AgentLayout = () => {
   /* ------------------------------ render ----------------------------- */
   return (
     <div
-      className="min-h-screen bg-app text-neutral-900"
+      className={`min-h-screen bg-app text-neutral-900 ${
+        isImpersonating ? "pt-14 ring-2 ring-inset ring-amber-400/70" : ""
+      }`}
       style={{ fontFamily: "'Outfit', 'Inter', system-ui, sans-serif" }}
     >
       <style>{`@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');`}</style>
@@ -225,7 +251,8 @@ const AgentLayout = () => {
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-[272px] flex-col border-r border-white/70
+        className={`fixed bottom-0 left-0 z-50 flex w-[272px] flex-col border-r border-white/70
+          ${isImpersonating ? "top-14" : "top-0"}
           bg-surface-muted/95 backdrop-blur-xl
           transition-[transform,opacity,visibility] duration-300 ease-in-out
           ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}
@@ -278,13 +305,15 @@ const AgentLayout = () => {
           <div className="mb-3 flex items-center gap-3 rounded-2xl border border-white/80 bg-white/70 p-3">
             <div className="relative">
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-900 text-sm font-semibold text-white">
-                A
+                {agentInitials || "A"}
               </div>
               <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white bg-emerald-400" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[13px] font-semibold">Support Agent</p>
-              <p className="text-[11px] text-neutral-500">Customer Support</p>
+              <p className="truncate text-[13px] font-semibold">{agentName}</p>
+              <p className="text-[11px] text-neutral-500">
+                {isImpersonating ? "Admin Viewing Mode" : "Support Agent"}
+              </p>
             </div>
             <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
               Active
@@ -365,22 +394,21 @@ const AgentLayout = () => {
               </span>
             </nav>
 
-            <button
-              type="button"
-              aria-label="Notifications"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/80 bg-white/70 text-neutral-700 hover:bg-white"
-            >
-              <Bell size={17} />
-            </button>
+            {!isImpersonating && (
+              <NotificationBell
+                role="supportAgent"
+                buttonClassName="relative flex h-10 w-10 items-center justify-center rounded-full border border-white/80 bg-white/70 text-neutral-700 hover:bg-white"
+              />
+            )}
 
             <div className="flex items-center gap-2 rounded-full border border-white/80 bg-white/70 p-1 pr-4">
               <div className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-900 text-sm font-semibold text-white">
-                A
+                {agentInitials || "A"}
               </div>
               <div className="hidden text-left sm:block">
-                <p className="text-xs font-semibold leading-none">My Account</p>
+                <p className="text-xs font-semibold leading-none">{agentName}</p>
                 <p className="mt-1 text-[10px] leading-none text-neutral-500">
-                  Support Agent
+                  {isImpersonating ? "Impersonation Active" : "Support Agent"}
                 </p>
               </div>
             </div>

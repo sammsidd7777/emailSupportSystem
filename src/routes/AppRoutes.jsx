@@ -30,6 +30,7 @@ import ManageUsers from "../pages/admin/ManageUsers";
 import ManageAgents from "../pages/admin/ManageAgents";
 import ManageCategories from "../pages/admin/ManageCategories";
 import ThemeSettings from "../pages/admin/ThemeSettings";
+import AdminImpersonationHistory from "../pages/admin/AdminImpersonationHistory";
 
 // Shared Pages
 import UnderConstruction from "../pages/Undercunstruction";
@@ -266,6 +267,11 @@ const AppRoutes = () => {
         <Route
           path="theme"
           element={<ThemeSettings />}
+        />
+
+        <Route
+          path="impersonation-history"
+          element={<AdminImpersonationHistory />}
         />
 
         {/* Admin pages under development */}

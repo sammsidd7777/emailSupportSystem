@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 
 import { useGetMyAssignedTicketsQuery } from "../../services/RTK/agentApi";
+import AgentAccessRequestsPanel from "../../components/impersonation/AgentAccessRequestsPanel";
 
 /* ------------------------------------------------------------------ */
 /* Helpers (logic unchanged)                                           */
@@ -268,6 +269,8 @@ export default function AgentDashboard() {
 
   return (
     <div className="space-y-6">
+      <AgentAccessRequestsPanel />
+
       {/* ---------- Hero ---------- */}
       <section className="relative overflow-hidden rounded-[28px] border border-white/80 bg-gradient-to-br from-[#fdeee6] via-[#f6f2fc] to-[#e2ebfc] p-6 sm:p-8">
         <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr] lg:items-center">

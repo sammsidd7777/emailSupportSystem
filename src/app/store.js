@@ -1,4 +1,3 @@
-
 import { configureStore } from "@reduxjs/toolkit";
 
 import { authApi } from "../services/RTK/authApi";
@@ -8,12 +7,12 @@ import { adminApi } from "../services/RTK/adminApi";
 import { ticketApi } from "../services/RTK/ticketApi";
 import { messageApi } from "../services/RTK/messageApi";
 import { themeApi } from "../services/RTK/themeApi";
+import { impersonationApi } from "../services/RTK/impersonationApi";
 
 import authReducer from "../services/authSlice";
 
 export const store = configureStore({
   reducer: {
-    // RTK Query reducers
     [authApi.reducerPath]: authApi.reducer,
     [userApi.reducerPath]: userApi.reducer,
     [agentApi.reducerPath]: agentApi.reducer,
@@ -21,8 +20,8 @@ export const store = configureStore({
     [ticketApi.reducerPath]: ticketApi.reducer,
     [messageApi.reducerPath]: messageApi.reducer,
     [themeApi.reducerPath]: themeApi.reducer,
+    [impersonationApi.reducerPath]: impersonationApi.reducer,
 
-    // Normal Redux reducer
     auth: authReducer,
   },
 
@@ -34,6 +33,7 @@ export const store = configureStore({
       adminApi.middleware,
       ticketApi.middleware,
       messageApi.middleware,
-      themeApi.middleware
+      themeApi.middleware,
+      impersonationApi.middleware
     ),
 });
