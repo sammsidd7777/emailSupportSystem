@@ -308,12 +308,12 @@ export default function ManageAgents() {
       {/* Header */}
       <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
         <div>
-          <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#1f7a4d]">
+          <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-brand-600">
             <Headset size={17} />
             Administration
           </p>
 
-          <h1 className="text-3xl font-semibold tracking-tight text-[#0f3d28] sm:text-4xl">
+          <h1 className="text-3xl font-semibold tracking-tight text-brand-900 sm:text-4xl">
             Manage Agents
           </h1>
 
@@ -327,7 +327,7 @@ export default function ManageAgents() {
             type="button"
             onClick={handleRefresh}
             disabled={fetchingAgents}
-            className="inline-flex items-center justify-center gap-2 rounded-full border border-neutral-200 bg-white px-5 py-3 text-sm font-semibold text-[#0f3d28] transition hover:border-[#1f7a4d]/40 hover:bg-[#f7f7f5] disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 rounded-full border border-neutral-200 bg-white px-5 py-3 text-sm font-semibold text-brand-900 transition hover:border-brand-600/40 hover:bg-surface-muted disabled:opacity-50"
           >
             <RefreshCw
               size={16}
@@ -343,7 +343,7 @@ export default function ManageAgents() {
               setSuccess("");
               setModalOpen(true);
             }}
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#1b7048] to-[#0d3b27] px-6 py-3 text-sm font-semibold text-white shadow-md shadow-[#0d3b27]/20 transition hover:brightness-110"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-brand-600 to-brand-900 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-brand-900/20 transition hover:brightness-110"
           >
             <UserPlus size={17} />
             Add Agent
@@ -427,7 +427,7 @@ export default function ManageAgents() {
       <div className="overflow-hidden rounded-3xl border border-neutral-200/80 bg-white shadow-sm">
         <div className="flex flex-col gap-4 border-b border-neutral-100 p-5 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <h2 className="text-lg font-semibold text-[#0f3d28]">
+            <h2 className="text-lg font-semibold text-brand-900">
               Support Team
             </h2>
             <p className="mt-1 text-sm text-neutral-500">
@@ -445,14 +445,14 @@ export default function ManageAgents() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search name, email or phone..."
-                className="w-full rounded-full border border-neutral-200 bg-[#f7f7f5] py-3 pl-11 pr-4 text-sm outline-none transition placeholder:text-neutral-400 focus:border-[#1f7a4d] focus:ring-4 focus:ring-[#1f7a4d]/10"
+                className="w-full rounded-full border border-neutral-200 bg-surface-muted py-3 pl-11 pr-4 text-sm outline-none transition placeholder:text-neutral-400 focus:border-brand-600 focus:ring-4 focus:ring-brand-600/10"
               />
             </div>
 
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value)}
-              className="rounded-full border border-neutral-200 bg-[#f7f7f5] px-5 py-3 text-sm text-neutral-700 outline-none transition focus:border-[#1f7a4d] focus:ring-4 focus:ring-[#1f7a4d]/10"
+              className="rounded-full border border-neutral-200 bg-surface-muted px-5 py-3 text-sm text-neutral-700 outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-600/10"
             >
               <option value="all">All statuses</option>
               <option value="active">Active only</option>
@@ -465,18 +465,18 @@ export default function ManageAgents() {
         <div className="flex flex-wrap items-center justify-between gap-2 bg-[#fafaf8] px-5 py-3 text-xs text-neutral-500">
           <span>
             Showing{" "}
-            <strong className="text-[#0f3d28]">
+            <strong className="text-brand-900">
               {filteredAgents.length}
             </strong>{" "}
             of{" "}
-            <strong className="text-[#0f3d28]">
+            <strong className="text-brand-900">
               {agents.length}
             </strong>{" "}
             agents
           </span>
 
           {fetchingAgents && (
-            <span className="inline-flex items-center gap-2 font-medium text-[#1f7a4d]">
+            <span className="inline-flex items-center gap-2 font-medium text-brand-600">
               <RefreshCw size={13} className="animate-spin" />
               Updating list...
             </span>
@@ -502,17 +502,17 @@ export default function ManageAgents() {
             <button
               type="button"
               onClick={handleRefresh}
-              className="mt-3 font-semibold text-[#1f7a4d] hover:underline"
+              className="mt-3 font-semibold text-brand-600 hover:underline"
             >
               Try again
             </button>
           </div>
         ) : filteredAgents.length === 0 ? (
           <div className="p-12 text-center">
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#1f7a4d]/10 text-[#1f7a4d]">
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-600/10 text-brand-600">
               <Headset size={30} />
             </div>
-            <h3 className="font-semibold text-[#0f3d28]">
+            <h3 className="font-semibold text-brand-900">
               No agents found
             </h3>
             <p className="mt-1 text-sm text-neutral-500">
@@ -522,7 +522,7 @@ export default function ManageAgents() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[950px] text-left">
-              <thead className="bg-[#f7f7f5] text-xs uppercase tracking-wider text-neutral-500">
+              <thead className="bg-surface-muted text-xs uppercase tracking-wider text-neutral-500">
                 <tr>
                   <th className="px-5 py-4 font-semibold">
                     Agent
@@ -554,12 +554,12 @@ export default function ManageAgents() {
                     >
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-3">
-                          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#1b7048] to-[#0d3b27] text-sm font-bold text-white">
+                          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-600 to-brand-900 text-sm font-bold text-white">
                             {getInitials(agent) || "A"}
                           </div>
 
                           <div className="min-w-0">
-                            <p className="font-semibold text-[#0f3d28]">
+                            <p className="font-semibold text-brand-900">
                               {getName(agent)}
                             </p>
                             <p className="mt-1 flex items-center gap-1.5 text-sm text-neutral-500">
@@ -646,7 +646,7 @@ export default function ManageAgents() {
                             type="button"
                             disabled={busy}
                             onClick={() => handleRemoveAgent(agent)}
-                            className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 px-4 py-2 text-xs font-semibold text-[#0f3d28] transition hover:border-[#1f7a4d]/40 hover:bg-[#1f7a4d]/5 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 px-4 py-2 text-xs font-semibold text-brand-900 transition hover:border-brand-600/40 hover:bg-brand-600/5 disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             <ArrowLeftRight size={14} />
                             Make Customer
@@ -684,12 +684,12 @@ export default function ManageAgents() {
           >
             <div className="flex items-center justify-between border-b border-neutral-100 p-5 sm:p-6">
               <div>
-                <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-[#1f7a4d]">
+                <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-brand-600">
                   Team Management
                 </p>
                 <h2
                   id="add-agent-title"
-                  className="text-xl font-semibold text-[#0f3d28]"
+                  className="text-xl font-semibold text-brand-900"
                 >
                   Add Support Agent
                 </h2>
@@ -702,7 +702,7 @@ export default function ManageAgents() {
                 type="button"
                 disabled={busyId !== null || makingAgent}
                 onClick={() => setModalOpen(false)}
-                className="rounded-full p-2.5 text-neutral-500 transition hover:bg-[#f7f7f5] hover:text-[#0f3d28] disabled:opacity-50"
+                className="rounded-full p-2.5 text-neutral-500 transition hover:bg-surface-muted hover:text-brand-900 disabled:opacity-50"
               >
                 <X size={19} />
               </button>
@@ -712,7 +712,7 @@ export default function ManageAgents() {
               <div>
                 <label
                   htmlFor="user-search"
-                  className="mb-2 block text-sm font-semibold text-[#0f3d28]"
+                  className="mb-2 block text-sm font-semibold text-brand-900"
                 >
                   Find a customer
                 </label>
@@ -727,7 +727,7 @@ export default function ManageAgents() {
                     value={userSearch}
                     onChange={(e) => setUserSearch(e.target.value)}
                     placeholder="Search by name or email..."
-                    className="w-full rounded-full border border-neutral-200 bg-[#f7f7f5] py-3 pl-11 pr-4 text-sm outline-none transition placeholder:text-neutral-400 focus:border-[#1f7a4d] focus:ring-4 focus:ring-[#1f7a4d]/10"
+                    className="w-full rounded-full border border-neutral-200 bg-surface-muted py-3 pl-11 pr-4 text-sm outline-none transition placeholder:text-neutral-400 focus:border-brand-600 focus:ring-4 focus:ring-brand-600/10"
                   />
                 </div>
               </div>
@@ -743,12 +743,12 @@ export default function ManageAgents() {
                     ))}
                   </div>
                 ) : filteredAvailableUsers.length === 0 ? (
-                  <div className="rounded-2xl bg-[#f7f7f5] p-6 text-center">
+                  <div className="rounded-2xl bg-surface-muted p-6 text-center">
                     <UserX
                       size={28}
                       className="mx-auto mb-2 text-neutral-400"
                     />
-                    <p className="text-sm font-medium text-[#0f3d28]">
+                    <p className="text-sm font-medium text-brand-900">
                       No eligible customers found
                     </p>
                     <p className="mt-1 text-xs text-neutral-500">
@@ -767,22 +767,22 @@ export default function ManageAgents() {
                         onClick={() => setSelectedUserId(user._id)}
                         className={`flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition ${
                           selected
-                            ? "border-[#1f7a4d] bg-[#1f7a4d]/5 ring-2 ring-[#1f7a4d]/10"
-                            : "border-neutral-200 hover:border-[#1f7a4d]/30 hover:bg-[#fafaf8]"
+                            ? "border-brand-600 bg-brand-600/5 ring-2 ring-brand-600/10"
+                            : "border-neutral-200 hover:border-brand-600/30 hover:bg-[#fafaf8]"
                         }`}
                       >
                         <div
                           className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-bold ${
                             selected
-                              ? "bg-gradient-to-br from-[#1b7048] to-[#0d3b27] text-white"
-                              : "bg-[#1f7a4d]/10 text-[#0f3d28]"
+                              ? "bg-gradient-to-br from-brand-600 to-brand-900 text-white"
+                              : "bg-brand-600/10 text-brand-900"
                           }`}
                         >
                           {getInitials(user) || "U"}
                         </div>
 
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-semibold text-[#0f3d28]">
+                          <p className="truncate text-sm font-semibold text-brand-900">
                             {getName(user)}
                           </p>
                           <p className="truncate text-xs text-neutral-500">
@@ -793,7 +793,7 @@ export default function ManageAgents() {
                         <span
                           className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${
                             selected
-                              ? "bg-[#1f7a4d] text-white"
+                              ? "bg-brand-600 text-white"
                               : "bg-neutral-100 text-neutral-600"
                           }`}
                         >
@@ -810,7 +810,7 @@ export default function ManageAgents() {
                   type="button"
                   disabled={busyId !== null || makingAgent}
                   onClick={() => setModalOpen(false)}
-                  className="rounded-full border border-neutral-200 px-5 py-3 text-sm font-semibold text-neutral-600 transition hover:bg-[#f7f7f5] disabled:opacity-50"
+                  className="rounded-full border border-neutral-200 px-5 py-3 text-sm font-semibold text-neutral-600 transition hover:bg-surface-muted disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -822,7 +822,7 @@ export default function ManageAgents() {
                     busyId !== null ||
                     makingAgent
                   }
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#1b7048] to-[#0d3b27] px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-brand-600 to-brand-900 px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {makingAgent ? (
                     <RefreshCw size={16} className="animate-spin" />
@@ -926,7 +926,7 @@ function StatCard({
   const featured = color === "featured";
 
   const iconStyles = {
-    green: "bg-[#1f7a4d]/10 text-[#1f7a4d]",
+    green: "bg-brand-600/10 text-brand-600",
     red: "bg-red-50 text-red-600",
   };
 
@@ -934,8 +934,8 @@ function StatCard({
     <div
       className={`relative overflow-hidden rounded-3xl p-5 transition duration-200 hover:-translate-y-0.5 sm:p-6 ${
         featured
-          ? "bg-gradient-to-br from-[#1b7048] via-[#115236] to-[#0a2e1e] text-white"
-          : "bg-white text-[#0f3d28]"
+          ? "bg-gradient-to-br from-brand-600 via-brand-800 to-brand-950 text-white"
+          : "bg-white text-brand-900"
       }`}
     >
       {featured && (
@@ -971,7 +971,7 @@ function StatCard({
         <div
           className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${
             featured
-              ? "bg-white text-[#0f3d28]"
+              ? "bg-white text-brand-900"
               : iconStyles[color] || iconStyles.green
           }`}
         >

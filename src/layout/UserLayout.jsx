@@ -10,26 +10,30 @@ import {
   X,
   ChevronRight,
   Settings,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from "lucide-react";
 
 import { logoutSuccess, selectCurrentUser } from "../services/authSlice";
 import { useLogoutMutation, authApi } from "../services/RTK/authApi";
 import AIChatWidget from "../aiChatBot/AIChatWidget";
+import FloatingDock from "../components/common/FloatingDock";
+import useSidebarCollapse from "../hooks/useSidebarCollapse";
 
 const navItems = [
   { name: "Dashboard", path: "/user/dashboard", icon: LayoutDashboard },
-  { name: "My Tickets", path: "/user/my-tickets", icon: Ticket },
-  { name: "My Profile", path: "/user/profile", icon: UserRound },
+  { name: "My Tickets", short: "Tickets", path: "/user/my-tickets", icon: Ticket },
+  { name: "My Profile", short: "Profile", path: "/user/profile", icon: UserRound },
 ];
 
-/* BitMax logo mark (inline SVG, emerald version) */
+/* BitMax logo mark (inline SVG). Colors follow the active role theme. */
 const LogoMark = ({ size = 40 }) => (
   <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
     <defs>
       <linearGradient id="ul-logo-g" x1="6" y1="4" x2="42" y2="44">
-        <stop offset="0" stopColor="#34d399" />
-        <stop offset="0.5" stopColor="#059669" />
-        <stop offset="1" stopColor="#064e3b" />
+        <stop offset="0" style={{ stopColor: "var(--brand-400)" }} />
+        <stop offset="0.5" style={{ stopColor: "var(--brand-600)" }} />
+        <stop offset="1" style={{ stopColor: "var(--brand-900)" }} />
       </linearGradient>
     </defs>
     <path
@@ -56,6 +60,7 @@ const focusRing =
 const UserLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const { collapsed, expand, toggle } = useSidebarCollapse("user");
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -123,9 +128,13 @@ const UserLayout = () => {
 
         {/* Sidebar */}
         <aside
-          className={`fixed inset-y-0 left-0 z-50 flex w-[270px] flex-col border-r border-slate-200 bg-white shadow-xl shadow-slate-900/5 transition-transform duration-300 md:shadow-none ${
+          className={`fixed inset-y-0 left-0 z-50 flex w-[270px] flex-col border-r border-slate-200 bg-white shadow-xl shadow-slate-900/5 transition-[transform,opacity,visibility] duration-300 ease-in-out md:shadow-none ${
             sidebarOpen ? "translate-x-0" : "-translate-x-full"
-          } md:translate-x-0`}
+          } ${
+            collapsed
+              ? "md:-translate-x-full md:opacity-0 md:invisible"
+              : "md:translate-x-0"
+          }`}
         >
           {/* Brand */}
           <div className="flex h-[76px] items-center justify-between border-b border-slate-100 px-6">
@@ -270,7 +279,11 @@ const UserLayout = () => {
         </aside>
 
         {/* Main content */}
-        <div className="min-h-screen md:ml-[270px]">
+        <div
+          className={`min-h-screen transition-[margin] duration-300 ease-in-out ${
+            collapsed ? "md:ml-0" : "md:ml-[270px]"
+          }`}
+        >
           {/* Topbar */}
           <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-slate-200/80 bg-white/85 px-4 backdrop-blur-xl sm:px-6 lg:px-9">
             <div className="flex min-w-0 items-center gap-3">
@@ -281,6 +294,20 @@ const UserLayout = () => {
                 className={`rounded-xl border border-slate-200 p-2.5 text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 md:hidden ${focusRing}`}
               >
                 <Menu size={20} />
+              </button>
+
+              <button
+                type="button"
+                onClick={toggle}
+                aria-label={collapsed ? "Restore sidebar" : "Collapse sidebar"}
+                title={collapsed ? "Restore sidebar" : "Collapse sidebar"}
+                className={`hidden rounded-xl border border-slate-200 p-2.5 text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 md:block ${focusRing}`}
+              >
+                {collapsed ? (
+                  <PanelLeftOpen size={20} />
+                ) : (
+                  <PanelLeftClose size={20} />
+                )}
               </button>
 
               <div className="min-w-0">
@@ -321,8 +348,33 @@ const UserLayout = () => {
           <main className="mx-auto w-full max-w-[1600px] p-4 sm:p-6 lg:p-8">
             <Outlet />
           </main>
+
+          {/* Keeps page content clear of the floating dock (always on mobile) */}
+          <div
+            aria-hidden="true"
+            className={`transition-[height] duration-300 ease-in-out ${
+              collapsed ? "h-24" : "h-24 md:h-0"
+            }`}
+          />
         </div>
       </div>
+
+      <FloatingDock
+        visible={collapsed}
+        items={navItems}
+        actions={[
+          {
+            key: "logout",
+            name: loggingOut ? "Logging out..." : "Sign out",
+            short: "Sign out",
+            icon: LogOut,
+            tone: "danger",
+            onClick: handleLogout,
+            disabled: loggingOut,
+          },
+        ]}
+        onRestore={expand}
+      />
 
       <AIChatWidget />
     </>

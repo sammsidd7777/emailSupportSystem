@@ -335,7 +335,7 @@ export default function UnassignedTickets() {
         {/* Header */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <h1 className="text-4xl font-semibold tracking-tight text-[#0f3d28] sm:text-5xl">
+            <h1 className="text-4xl font-semibold tracking-tight text-brand-900 sm:text-5xl">
               Unassigned Tickets
             </h1>
 
@@ -348,7 +348,7 @@ export default function UnassignedTickets() {
             type="button"
             onClick={handleRefresh}
             disabled={isFetching || fetchingAgents}
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#1b7048] to-[#0d3b27] px-6 py-3.5 text-sm font-semibold text-white shadow-md shadow-[#0d3b27]/20 transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1f7a4d]/50 disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-brand-600 to-brand-900 px-6 py-3.5 text-sm font-semibold text-white shadow-md shadow-brand-900/20 transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/50 disabled:opacity-50"
           >
             <RefreshCw
               size={16}
@@ -368,7 +368,7 @@ export default function UnassignedTickets() {
         <div className="space-y-4 rounded-3xl bg-white p-4 shadow-sm sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="flex items-center gap-2 font-semibold text-[#0f3d28]">
+              <h3 className="flex items-center gap-2 font-semibold text-brand-900">
                 <UserRoundPlus size={19} />
                 Bulk Ticket Assignment
               </h3>
@@ -376,7 +376,7 @@ export default function UnassignedTickets() {
                 Select multiple unassigned tickets and assign them to one support agent.
               </p>
             </div>
-            <span className="rounded-full bg-[#1f7a4d]/10 px-4 py-2 text-sm font-semibold text-[#1f7a4d]">
+            <span className="rounded-full bg-brand-600/10 px-4 py-2 text-sm font-semibold text-brand-600">
               {selectedTickets.length} Selected
             </span>
           </div>
@@ -386,7 +386,7 @@ export default function UnassignedTickets() {
               value={selectedAgent}
               onChange={(e) => setSelectedAgent(e.target.value)}
               disabled={isBulkAssigning || loadingAgents || agents.length === 0}
-              className="min-w-0 flex-1 rounded-full border border-neutral-200 bg-[#f7f7f5] px-5 py-3 text-sm font-medium text-neutral-700 outline-none transition focus:border-[#1f7a4d] focus:ring-4 focus:ring-[#1f7a4d]/15 disabled:opacity-60"
+              className="min-w-0 flex-1 rounded-full border border-neutral-200 bg-surface-muted px-5 py-3 text-sm font-medium text-neutral-700 outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-600/15 disabled:opacity-60"
             >
               <option value="">Select Support Agent</option>
               {agents.map((agent) => (
@@ -400,7 +400,7 @@ export default function UnassignedTickets() {
               type="button"
               onClick={handleBulkAssign}
               disabled={!selectedTickets.length || !selectedAgent || isBulkAssigning || isAutoAssigning}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#0f3d28] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#1b7048] disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-900 px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {isBulkAssigning ? <RefreshCw size={17} className="animate-spin" /> : <UserRoundPlus size={17} />}
               {isBulkAssigning ? "Assigning..." : "Assign Selected"}
@@ -420,7 +420,7 @@ export default function UnassignedTickets() {
           {selectedTickets.length > 0 && (
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-100 pt-3">
               <p className="text-sm text-neutral-600">
-                <CheckSquare size={15} className="mr-1 inline text-[#1f7a4d]" />
+                <CheckSquare size={15} className="mr-1 inline text-brand-600" />
                 {selectedTickets.length} ticket(s) selected
               </p>
               <button
@@ -447,14 +447,14 @@ export default function UnassignedTickets() {
 
         {/* Summary cards */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#1b7048] via-[#115236] to-[#0a2e1e] p-5 text-white sm:p-6">
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 via-brand-800 to-brand-950 p-5 text-white sm:p-6">
             <div className="pointer-events-none absolute -bottom-10 -right-10 h-36 w-36 rounded-full border border-white/10" />
 
             <div className="flex items-start justify-between gap-3">
               <p className="text-base font-medium">
                 Unassigned Tickets
               </p>
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[#0f3d28]">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-brand-900">
                 <Ticket size={20} />
               </span>
             </div>
@@ -466,22 +466,22 @@ export default function UnassignedTickets() {
 
           <div className="rounded-3xl bg-white p-5 sm:p-6">
             <div className="flex items-start justify-between gap-3">
-              <p className="text-base font-medium text-[#0f3d28]">
+              <p className="text-base font-medium text-brand-900">
                 Support Agents
               </p>
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#1f7a4d]/10 text-[#1f7a4d]">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-600/10 text-brand-600">
                 <UserRoundPlus size={20} />
               </span>
             </div>
 
-            <p className="mt-4 text-5xl font-semibold tracking-tight text-[#0f3d28]">
+            <p className="mt-4 text-5xl font-semibold tracking-tight text-brand-900">
               {agents.length}
             </p>
           </div>
 
           <div className="rounded-3xl bg-white p-5 sm:p-6">
             <div className="flex items-start justify-between gap-3">
-              <p className="text-base font-medium text-[#0f3d28]">
+              <p className="text-base font-medium text-brand-900">
                 Urgent Tickets
               </p>
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600">
@@ -489,7 +489,7 @@ export default function UnassignedTickets() {
               </span>
             </div>
 
-            <p className="mt-4 text-5xl font-semibold tracking-tight text-[#0f3d28]">
+            <p className="mt-4 text-5xl font-semibold tracking-tight text-brand-900">
               {urgentCount}
             </p>
           </div>
@@ -514,9 +514,9 @@ export default function UnassignedTickets() {
         {success && (
           <div
             role="status"
-            className="flex items-center gap-2 rounded-3xl border border-[#1f7a4d]/30 bg-[#1f7a4d]/10 p-4 text-sm font-medium text-[#0f3d28]"
+            className="flex items-center gap-2 rounded-3xl border border-brand-600/30 bg-brand-600/10 p-4 text-sm font-medium text-brand-900"
           >
-            <CheckCircle2 size={18} className="text-[#1f7a4d]" />
+            <CheckCircle2 size={18} className="text-brand-600" />
             {success}
           </div>
         )}
@@ -533,14 +533,14 @@ export default function UnassignedTickets() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search ticket number, subject, or email..."
-              className="w-full rounded-full border border-neutral-200 bg-[#f7f7f5] py-3 pl-11 pr-4 text-sm outline-none transition placeholder:text-neutral-400 hover:border-[#1f7a4d]/50 focus:border-[#1f7a4d] focus:ring-4 focus:ring-[#1f7a4d]/15"
+              className="w-full rounded-full border border-neutral-200 bg-surface-muted py-3 pl-11 pr-4 text-sm outline-none transition placeholder:text-neutral-400 hover:border-brand-600/50 focus:border-brand-600 focus:ring-4 focus:ring-brand-600/15"
             />
           </div>
 
           <select
             value={priority}
             onChange={(e) => setPriority(e.target.value)}
-            className="rounded-full border border-neutral-200 bg-[#f7f7f5] px-5 py-3 text-sm font-medium text-neutral-700 outline-none transition hover:border-[#1f7a4d]/50 focus:border-[#1f7a4d] focus:ring-4 focus:ring-[#1f7a4d]/15"
+            className="rounded-full border border-neutral-200 bg-surface-muted px-5 py-3 text-sm font-medium text-neutral-700 outline-none transition hover:border-brand-600/50 focus:border-brand-600 focus:ring-4 focus:ring-brand-600/15"
           >
             <option value="all">All Priorities</option>
             <option value="low">Low</option>
@@ -556,7 +556,7 @@ export default function UnassignedTickets() {
             <div className="flex items-center justify-center gap-3 p-12 text-neutral-500">
               <RefreshCw
                 size={18}
-                className="animate-spin text-[#1f7a4d]"
+                className="animate-spin text-brand-600"
               />
               Loading unassigned tickets...
             </div>
@@ -574,14 +574,14 @@ export default function UnassignedTickets() {
               <button
                 type="button"
                 onClick={() => refetchTickets()}
-                className="mt-4 rounded-full bg-gradient-to-r from-[#1b7048] to-[#0d3b27] px-6 py-2.5 text-sm font-semibold text-white transition hover:brightness-110"
+                className="mt-4 rounded-full bg-gradient-to-r from-brand-600 to-brand-900 px-6 py-2.5 text-sm font-semibold text-white transition hover:brightness-110"
               >
                 Try Again
               </button>
             </div>
           ) : filteredTickets.length === 0 ? (
             <div className="p-12 text-center">
-              <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-[#1f7a4d]/10 text-[#1f7a4d]">
+              <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-brand-600/10 text-brand-600">
                 <Ticket size={28} />
               </div>
 
@@ -596,7 +596,7 @@ export default function UnassignedTickets() {
           ) : (
             <div className="overflow-x-auto p-3 sm:p-4">
               <table className="w-full min-w-[960px] text-left">
-                <thead className="bg-[#f7f7f5] text-xs text-neutral-500">
+                <thead className="bg-surface-muted text-xs text-neutral-500">
                   <tr>
                     <th className="rounded-l-2xl px-5 py-3.5 font-medium">
                       <input
@@ -604,7 +604,7 @@ export default function UnassignedTickets() {
                         checked={allFilteredSelected}
                         onChange={handleSelectAll}
                         title="Select all filtered tickets"
-                        className="h-4 w-4 cursor-pointer accent-[#1f7a4d]"
+                        className="h-4 w-4 cursor-pointer accent-brand-600"
                       />
                     </th>
                     <th className="px-5 py-3.5 font-medium">Ticket</th>
@@ -653,8 +653,8 @@ export default function UnassignedTickets() {
                     return (
                       <tr
                         key={ticketId}
-                        className={`transition hover:bg-[#f7f7f5] ${
-                          selectedTickets.includes(ticketId) ? "bg-[#1f7a4d]/5" : ""
+                        className={`transition hover:bg-surface-muted ${
+                          selectedTickets.includes(ticketId) ? "bg-brand-600/5" : ""
                         }`}
                       >
                         <td className="px-5 py-4">
@@ -662,7 +662,7 @@ export default function UnassignedTickets() {
                             type="checkbox"
                             checked={selectedTickets.includes(ticketId)}
                             onChange={() => handleSelectTicket(ticketId)}
-                            className="h-4 w-4 cursor-pointer accent-[#1f7a4d]"
+                            className="h-4 w-4 cursor-pointer accent-brand-600"
                           />
                         </td>
                         {/* Ticket details */}
@@ -674,9 +674,9 @@ export default function UnassignedTickets() {
                                 `/admin/tickets/${ticketId}`
                               )
                             }
-                            className="text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1f7a4d]/50"
+                            className="text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/50"
                           >
-                            <span className="rounded-full bg-[#1f7a4d]/10 px-2.5 py-1 text-xs font-bold text-[#1f7a4d] hover:bg-[#1f7a4d]/20">
+                            <span className="rounded-full bg-brand-600/10 px-2.5 py-1 text-xs font-bold text-brand-600 hover:bg-brand-600/20">
                               {ticketNumber}
                             </span>
 
@@ -727,7 +727,7 @@ export default function UnassignedTickets() {
                               agents.length === 0 ||
                               assigningId === ticketId
                             }
-                            className="w-56 rounded-full border border-neutral-200 bg-[#f7f7f5] px-4 py-2.5 text-sm text-neutral-700 outline-none transition hover:border-[#1f7a4d]/50 focus:border-[#1f7a4d] focus:ring-4 focus:ring-[#1f7a4d]/15 disabled:cursor-not-allowed disabled:opacity-60"
+                            className="w-56 rounded-full border border-neutral-200 bg-surface-muted px-4 py-2.5 text-sm text-neutral-700 outline-none transition hover:border-brand-600/50 focus:border-brand-600 focus:ring-4 focus:ring-brand-600/15 disabled:cursor-not-allowed disabled:opacity-60"
                           >
                             <option value="">
                               {loadingAgents
@@ -779,7 +779,7 @@ export default function UnassignedTickets() {
                             onClick={() =>
                               assignTickets(ticketId)
                             }
-                            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#1b7048] to-[#0d3b27] px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-[#0d3b27]/15 transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1f7a4d]/50 disabled:cursor-not-allowed disabled:bg-none disabled:bg-neutral-200 disabled:text-neutral-400 disabled:shadow-none"
+                            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-brand-600 to-brand-900 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-brand-900/15 transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/50 disabled:cursor-not-allowed disabled:bg-none disabled:bg-neutral-200 disabled:text-neutral-400 disabled:shadow-none"
                           >
                             {assigningId === ticketId && (
                               <RefreshCw
@@ -804,11 +804,11 @@ export default function UnassignedTickets() {
         {/* Footer */}
         <p className="px-1 text-sm text-neutral-500">
           Showing{" "}
-          <strong className="text-[#0f3d28]">
+          <strong className="text-brand-900">
             {filteredTickets.length}
           </strong>{" "}
           of{" "}
-          <strong className="text-[#0f3d28]">{tickets.length}</strong>{" "}
+          <strong className="text-brand-900">{tickets.length}</strong>{" "}
           tickets
         </p>
       </div>

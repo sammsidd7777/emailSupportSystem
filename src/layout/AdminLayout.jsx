@@ -22,10 +22,14 @@ import {
   ShieldCheck,
   LifeBuoy,
   PanelLeftClose,
+  PanelLeftOpen,
   ChevronDown,
+  Palette,
 } from "lucide-react";
 import AdminPushListener from "../pages/admin/AdminPushListener";
 import EnablePushNotifications from "../components/EnablePushNotifications";
+import FloatingDock from "../components/common/FloatingDock";
+import useSidebarCollapse from "../hooks/useSidebarCollapse";
 
 const navGroups = [
   {
@@ -33,6 +37,7 @@ const navGroups = [
     items: [
       {
         name: "Dashboard",
+        short: "Dashboard",
         path: "/admin/dashboard",
         icon: LayoutDashboard,
       },
@@ -43,11 +48,13 @@ const navGroups = [
     items: [
       {
         name: "All Tickets",
+        short: "Tickets",
         path: "/admin/tickets",
         icon: Ticket,
       },
       {
         name: "Unassigned Tickets",
+        short: "Unassigned",
         path: "/admin/unassigned",
         icon: Inbox,
       },
@@ -58,13 +65,21 @@ const navGroups = [
     items: [
       {
         name: "User Management",
+        short: "Users",
         path: "/admin/users",
         icon: Users,
       },
       {
         name: "Agent Management",
+        short: "Agents",
         path: "/admin/agents",
         icon: Headset,
+      },
+      {
+        name: "Theme Settings",
+        short: "Theme",
+        path: "/admin/theme",
+        icon: Palette,
       },
     
     ],
@@ -74,6 +89,7 @@ const navGroups = [
 const AdminLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const { collapsed, expand, toggle } = useSidebarCollapse("admin");
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -99,13 +115,13 @@ const AdminLayout = () => {
 
   return (
     <>
-    <div className="min-h-screen bg-[#e9ecea] text-neutral-800">
+    <div className="min-h-screen bg-app text-neutral-800">
       {/* Mobile overlay */}
       {sidebarOpen && (
         <button
           type="button"
           aria-label="Close sidebar overlay"
-          className="fixed inset-0 z-40 bg-[#06190f]/50 backdrop-blur-[2px] md:hidden"
+          className="fixed inset-0 z-40 bg-brand-950/50 backdrop-blur-[2px] md:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
@@ -113,28 +129,32 @@ const AdminLayout = () => {
       {/* Sidebar */}
       <aside
         className={`fixed bottom-3 left-3 top-3 z-50 flex w-[264px] flex-col
-          rounded-[28px] bg-[#f7f7f5] text-neutral-500 shadow-xl shadow-black/5
-          transition-transform duration-300 ease-in-out
+          rounded-[28px] bg-surface-muted text-neutral-500 shadow-xl shadow-black/5
+          transition-[transform,opacity,visibility] duration-300 ease-in-out
           ${
             sidebarOpen
               ? "translate-x-0"
               : "-translate-x-[120%]"
           }
-          md:translate-x-0`}
+          ${
+            collapsed
+              ? "md:-translate-x-[120%] md:opacity-0 md:invisible"
+              : "md:translate-x-0"
+          }`}
       >
         {/* Brand */}
         <div className="flex h-[84px] items-center justify-between px-6">
           <button
             type="button"
             onClick={() => navigate("/admin/dashboard")}
-            className="flex items-center gap-3 rounded-xl text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1f7a4d]/50"
+            className="flex items-center gap-3 rounded-xl text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/50"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-full border-[3px] border-[#1f7a4d] text-[#1f7a4d]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full border-[3px] border-brand-600 text-brand-600">
               <LifeBuoy size={20} strokeWidth={2.4} />
             </div>
 
             <div>
-              <h1 className="text-xl font-semibold tracking-tight text-[#0f3d28]">
+              <h1 className="text-xl font-semibold tracking-tight text-brand-900">
                 BitMax
               </h1>
               <p className="-mt-0.5 text-[11px] font-medium text-neutral-400">
@@ -172,17 +192,17 @@ const AdminLayout = () => {
                       end
                       onClick={() => setSidebarOpen(false)}
                       className={({ isActive }) =>
-                        `group relative flex items-center gap-3.5 px-6 py-3 text-[14px] transition-colors duration-200 focus:outline-none focus-visible:bg-[#1f7a4d]/10 ${
+                        `group relative flex items-center gap-3.5 px-6 py-3 text-[14px] transition-colors duration-200 focus:outline-none focus-visible:bg-brand-600/10 ${
                           isActive
-                            ? "font-semibold text-[#0f3d28]"
-                            : "font-medium text-neutral-500 hover:text-[#0f3d28]"
+                            ? "font-semibold text-brand-900"
+                            : "font-medium text-neutral-500 hover:text-brand-900"
                         }`
                       }
                     >
                       {({ isActive }) => (
                         <>
                           {isActive && (
-                            <span className="absolute left-0 top-1/2 h-9 w-1.5 -translate-y-1/2 rounded-r-full bg-[#1f7a4d]" />
+                            <span className="absolute left-0 top-1/2 h-9 w-1.5 -translate-y-1/2 rounded-r-full bg-brand-600" />
                           )}
 
                           <Icon
@@ -190,8 +210,8 @@ const AdminLayout = () => {
                             strokeWidth={isActive ? 2.2 : 1.7}
                             className={
                               isActive
-                                ? "text-[#1f7a4d]"
-                                : "text-neutral-400 transition-colors group-hover:text-[#1f7a4d]"
+                                ? "text-brand-600"
+                                : "text-neutral-400 transition-colors group-hover:text-brand-600"
                             }
                           />
 
@@ -208,12 +228,12 @@ const AdminLayout = () => {
 
         {/* Admin card */}
         <div className="px-3">
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#15663f] via-[#0d3b27] to-[#06190f] p-4 text-white">
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-700 to-brand-950 p-4 text-white">
             <div className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full border border-white/10" />
             <div className="pointer-events-none absolute -right-2 -top-2 h-16 w-16 rounded-full border border-white/10" />
 
             <div className="relative flex items-center gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#63c192] text-lg font-bold text-[#06190f]">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-400 text-lg font-bold text-brand-950">
                 A
               </div>
 
@@ -229,8 +249,8 @@ const AdminLayout = () => {
 
             <div className="relative mt-4 flex items-center gap-2 rounded-full bg-white/10 px-3 py-2">
               <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#63c192] opacity-50" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#63c192]" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand-400 opacity-50" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-brand-400" />
               </span>
 
               <span className="text-[11px] font-medium text-white/90">
@@ -239,7 +259,7 @@ const AdminLayout = () => {
 
               <ShieldCheck
                 size={14}
-                className="ml-auto text-[#63c192]"
+                className="ml-auto text-brand-400"
               />
             </div>
           </div>
@@ -254,34 +274,48 @@ const AdminLayout = () => {
       </aside>
 
       {/* Main section */}
-      <div className="min-h-screen p-3 md:ml-[288px] md:pl-1">
+      <div
+        className={`min-h-screen p-3 transition-[margin,padding] duration-300 ease-in-out ${
+          collapsed ? "md:ml-0 md:pl-3" : "md:ml-[288px] md:pl-1"
+        }`}
+      >
         {/* Top navbar */}
-        <header className="sticky top-3 z-30 rounded-[28px] bg-[#f7f7f5]/95 backdrop-blur-xl">
+        <header className="sticky top-3 z-30 rounded-[28px] bg-surface-muted/95 backdrop-blur-xl">
           <div className="flex h-[76px] items-center justify-between gap-3 px-4 sm:px-6">
             <div className="flex min-w-0 items-center gap-3">
               <button
                 type="button"
                 onClick={() => setSidebarOpen(true)}
                 aria-label="Open sidebar"
-                className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#0f3d28] shadow-sm transition hover:bg-[#1f7a4d]/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1f7a4d]/50 md:hidden"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-brand-900 shadow-sm transition hover:bg-brand-600/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/50 md:hidden"
               >
                 <Menu size={20} />
               </button>
 
-              <div className="hidden h-11 w-11 items-center justify-center rounded-full bg-white text-[#1f7a4d] shadow-sm md:flex">
-                <PanelLeftClose size={18} />
-              </div>
+              <button
+                type="button"
+                onClick={toggle}
+                aria-label={collapsed ? "Restore sidebar" : "Collapse sidebar"}
+                title={collapsed ? "Restore sidebar" : "Collapse sidebar"}
+                className="hidden h-11 w-11 items-center justify-center rounded-full bg-white text-brand-600 shadow-sm transition hover:bg-brand-600/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/50 md:flex"
+              >
+                {collapsed ? (
+                  <PanelLeftOpen size={18} />
+                ) : (
+                  <PanelLeftClose size={18} />
+                )}
+              </button>
 
               <div className="min-w-0">
                 <div className="flex items-center gap-2 text-xs text-neutral-400">
                   <span>Admin</span>
                   <ChevronRight size={13} />
-                  <span className="truncate font-medium text-[#1f7a4d]">
+                  <span className="truncate font-medium text-brand-600">
                     {pageTitle}
                   </span>
                 </div>
 
-                <h2 className="mt-0.5 truncate text-lg font-semibold tracking-tight text-[#0f3d28] sm:text-xl">
+                <h2 className="mt-0.5 truncate text-lg font-semibold tracking-tight text-brand-900 sm:text-xl">
                   {pageTitle}
                 </h2>
               </div>
@@ -289,8 +323,8 @@ const AdminLayout = () => {
 
             {/* Right actions */}
             <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-              <div className="hidden items-center gap-2 rounded-full bg-gradient-to-r from-[#1b7048] to-[#0d3b27] px-4 py-2.5 sm:flex">
-                <span className="h-2 w-2 rounded-full bg-[#63c192]" />
+              <div className="hidden items-center gap-2 rounded-full bg-gradient-to-r from-brand-600 to-brand-900 px-4 py-2.5 sm:flex">
+                <span className="h-2 w-2 rounded-full bg-brand-400" />
                 <span className="text-xs font-semibold text-white">
                   Admin Panel
                 </span>
@@ -302,14 +336,14 @@ const AdminLayout = () => {
                   onClick={() => setAccountMenuOpen((open) => !open)}
                   aria-expanded={accountMenuOpen}
                   aria-haspopup="menu"
-                  className="flex items-center gap-3 rounded-full bg-white p-1.5 pr-3 shadow-sm transition hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1f7a4d]/50 sm:pr-4"
+                  className="flex items-center gap-3 rounded-full bg-white p-1.5 pr-3 shadow-sm transition hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/50 sm:pr-4"
                 >
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[#63c192] to-[#1f7a4d] text-sm font-bold text-white">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-brand-400 to-brand-600 text-sm font-bold text-white">
                     A
                   </div>
 
                   <div className="hidden text-left sm:block">
-                    <p className="text-sm font-semibold text-[#0f3d28]">
+                    <p className="text-sm font-semibold text-brand-900">
                       Admin Account
                     </p>
                     <p className="text-[11px] text-neutral-500">
@@ -339,7 +373,7 @@ const AdminLayout = () => {
                       className="absolute right-0 top-[calc(100%+12px)] z-50 w-56 overflow-hidden rounded-2xl border border-neutral-100 bg-white p-2 shadow-xl shadow-black/10"
                     >
                       <div className="border-b border-neutral-100 px-3 py-2.5">
-                        <p className="text-sm font-semibold text-[#0f3d28]">
+                        <p className="text-sm font-semibold text-brand-900">
                           Administrator
                         </p>
                         <p className="mt-0.5 text-xs text-neutral-400">
@@ -354,7 +388,7 @@ const AdminLayout = () => {
                           setAccountMenuOpen(false);
                           navigate("/admin/profile");
                         }}
-                        className="mt-1 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-neutral-600 transition hover:bg-[#1f7a4d]/10 hover:text-[#0f3d28]"
+                        className="mt-1 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-neutral-600 transition hover:bg-brand-600/10 hover:text-brand-900"
                       >
                         <UserRound size={17} />
                         <span>Profile</span>
@@ -381,10 +415,24 @@ const AdminLayout = () => {
         </header>
 
         {/* Page content */}
-        <main className="mx-auto mt-3 w-full max-w-[1800px] rounded-[28px] bg-[#f7f7f5] p-4 sm:p-6 lg:p-8">
+        <main className="mx-auto mt-3 w-full max-w-[1800px] rounded-[28px] bg-surface-muted p-4 sm:p-6 lg:p-8">
           <Outlet />
         </main>
+
+        {/* Keeps page content clear of the floating dock (always on mobile) */}
+        <div
+          aria-hidden="true"
+          className={`transition-[height] duration-300 ease-in-out ${
+            collapsed ? "h-24" : "h-24 md:h-0"
+          }`}
+        />
       </div>
+
+      <FloatingDock
+        visible={collapsed}
+        items={allItems}
+        onRestore={expand}
+      />
     </div>
 
     </>

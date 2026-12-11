@@ -134,9 +134,9 @@ const UserDashboard = () => {
       <section
         className="relative overflow-hidden rounded-[28px] text-white shadow-[0_20px_50px_-20px_rgba(6,78,59,0.55)]"
         style={{
-          backgroundColor: "#064e3b",
+          backgroundColor: "var(--brand-900)",
           backgroundImage:
-            "radial-gradient(circle at 15% 10%, rgba(52,211,153,.35), transparent 45%), radial-gradient(circle at 90% 90%, rgba(16,185,129,.3), transparent 42%), linear-gradient(135deg, #064e3b, #047857)",
+            "radial-gradient(circle at 15% 10%, color-mix(in srgb, var(--brand-400) 35%, transparent), transparent 45%), radial-gradient(circle at 90% 90%, color-mix(in srgb, var(--brand-500) 30%, transparent), transparent 42%), linear-gradient(135deg, var(--brand-900), var(--brand-700))",
         }}
       >
         <div

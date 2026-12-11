@@ -230,7 +230,7 @@ export default function ManageUsers() {
         {/* Page header */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <h1 className="text-4xl font-semibold tracking-tight text-[#0f3d28] sm:text-5xl">
+            <h1 className="text-4xl font-semibold tracking-tight text-brand-900 sm:text-5xl">
               Manage Customers
             </h1>
 
@@ -243,7 +243,7 @@ export default function ManageUsers() {
             type="button"
             onClick={handleRefresh}
             disabled={isFetching}
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#1b7048] to-[#0d3b27] px-6 py-3.5 text-sm font-semibold text-white shadow-md shadow-[#0d3b27]/20 transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1f7a4d]/50 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-brand-600 to-brand-900 px-6 py-3.5 text-sm font-semibold text-white shadow-md shadow-brand-900/20 transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/50 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <RefreshCw
               size={16}
@@ -268,7 +268,7 @@ export default function ManageUsers() {
             value={activeCount}
             description="Accounts currently enabled"
             icon={<UserCheck size={20} />}
-            iconClass="bg-[#1f7a4d]/10 text-[#1f7a4d]"
+            iconClass="bg-brand-600/10 text-brand-600"
           />
 
           <StatCard
@@ -296,10 +296,10 @@ export default function ManageUsers() {
         )}
 
         {success && (
-          <div className="flex items-start gap-3 rounded-3xl border border-[#1f7a4d]/30 bg-[#1f7a4d]/10 p-4 text-sm font-medium text-[#0f3d28]">
+          <div className="flex items-start gap-3 rounded-3xl border border-brand-600/30 bg-brand-600/10 p-4 text-sm font-medium text-brand-900">
             <CheckCircle2
               size={19}
-              className="mt-0.5 shrink-0 text-[#1f7a4d]"
+              className="mt-0.5 shrink-0 text-brand-600"
             />
             <div className="flex-1">{success}</div>
             <button
@@ -327,7 +327,7 @@ export default function ManageUsers() {
           {/* Search toolbar */}
           <div className="flex flex-col gap-4 p-4 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
             <div>
-              <h2 className="text-xl font-semibold text-[#0f3d28]">
+              <h2 className="text-xl font-semibold text-brand-900">
                 Customer Directory
               </h2>
               <p className="mt-1 text-sm text-neutral-500">
@@ -347,14 +347,14 @@ export default function ManageUsers() {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search name, email, phone..."
-                  className="w-full rounded-full border border-neutral-200 bg-[#f7f7f5] py-3 pl-11 pr-4 text-sm outline-none transition placeholder:text-neutral-400 hover:border-[#1f7a4d]/50 focus:border-[#1f7a4d] focus:ring-4 focus:ring-[#1f7a4d]/15"
+                  className="w-full rounded-full border border-neutral-200 bg-surface-muted py-3 pl-11 pr-4 text-sm outline-none transition placeholder:text-neutral-400 hover:border-brand-600/50 focus:border-brand-600 focus:ring-4 focus:ring-brand-600/15"
                 />
               </div>
 
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
-                className="rounded-full border border-neutral-200 bg-[#f7f7f5] px-5 py-3 text-sm font-medium text-neutral-700 outline-none transition hover:border-[#1f7a4d]/50 focus:border-[#1f7a4d] focus:ring-4 focus:ring-[#1f7a4d]/15"
+                className="rounded-full border border-neutral-200 bg-surface-muted px-5 py-3 text-sm font-medium text-neutral-700 outline-none transition hover:border-brand-600/50 focus:border-brand-600 focus:ring-4 focus:ring-brand-600/15"
               >
                 <option value="all">All statuses</option>
                 <option value="active">Active only</option>
@@ -367,18 +367,18 @@ export default function ManageUsers() {
           <div className="flex flex-wrap items-center justify-between gap-2 px-4 pb-3 text-xs text-neutral-500 sm:px-6">
             <span>
               Showing{" "}
-              <strong className="text-[#0f3d28]">
+              <strong className="text-brand-900">
                 {filteredUsers.length}
               </strong>{" "}
               of{" "}
-              <strong className="text-[#0f3d28]">
+              <strong className="text-brand-900">
                 {users.length}
               </strong>{" "}
               customers
             </span>
 
             {isFetching && (
-              <span className="inline-flex items-center gap-2 text-[#1f7a4d]">
+              <span className="inline-flex items-center gap-2 text-brand-600">
                 <RefreshCw size={13} className="animate-spin" />
                 Updating...
               </span>
@@ -410,14 +410,14 @@ export default function ManageUsers() {
               <button
                 type="button"
                 onClick={handleRefresh}
-                className="mt-4 rounded-full bg-gradient-to-r from-[#1b7048] to-[#0d3b27] px-6 py-2.5 text-sm font-semibold text-white transition hover:brightness-110"
+                className="mt-4 rounded-full bg-gradient-to-r from-brand-600 to-brand-900 px-6 py-2.5 text-sm font-semibold text-white transition hover:brightness-110"
               >
                 Try again
               </button>
             </div>
           ) : filteredUsers.length === 0 ? (
             <div className="px-5 py-16 text-center">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#1f7a4d]/10 text-[#1f7a4d]">
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-brand-600/10 text-brand-600">
                 <Users size={27} />
               </div>
               <h3 className="font-semibold text-neutral-900">
@@ -434,7 +434,7 @@ export default function ManageUsers() {
                     setSearch("");
                     setStatus("all");
                   }}
-                  className="mt-4 text-sm font-semibold text-[#1f7a4d] hover:text-[#0f3d28]"
+                  className="mt-4 text-sm font-semibold text-brand-600 hover:text-brand-900"
                 >
                   Clear filters
                 </button>
@@ -443,7 +443,7 @@ export default function ManageUsers() {
           ) : (
             <div className="overflow-x-auto px-3 pb-3 sm:px-4 sm:pb-4">
               <table className="w-full min-w-[850px] text-left">
-                <thead className="bg-[#f7f7f5] text-xs text-neutral-500">
+                <thead className="bg-surface-muted text-xs text-neutral-500">
                   <tr>
                     <th className="rounded-l-2xl px-5 py-3.5 font-medium">
                       Customer
@@ -467,17 +467,17 @@ export default function ManageUsers() {
                     return (
                       <tr
                         key={user._id}
-                        className="transition-colors hover:bg-[#f7f7f5]"
+                        className="transition-colors hover:bg-surface-muted"
                       >
                         {/* Customer information */}
                         <td className="px-5 py-4">
                           <div className="flex items-center gap-3">
-                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#63c192] to-[#1f7a4d] text-sm font-bold text-white">
+                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-400 to-brand-600 text-sm font-bold text-white">
                               {getInitials(user) || <UserRound size={20} />}
                             </div>
 
                             <div className="min-w-0">
-                              <p className="font-semibold text-[#0f3d28]">
+                              <p className="font-semibold text-brand-900">
                                 {name}
                               </p>
                               <p className="mt-1 flex items-center gap-1.5 text-sm text-neutral-500">
@@ -533,7 +533,7 @@ export default function ManageUsers() {
                             <button
                               type="button"
                               onClick={() => setSelectedUser(user)}
-                              className="rounded-full border border-[#1f7a4d]/50 px-4 py-2 text-xs font-semibold text-[#0f3d28] transition hover:bg-[#0f3d28] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1f7a4d]/50"
+                              className="rounded-full border border-brand-600/50 px-4 py-2 text-xs font-semibold text-brand-900 transition hover:bg-brand-900 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/50"
                             >
                               Details
                             </button>
@@ -542,7 +542,7 @@ export default function ManageUsers() {
                               type="button"
                               disabled={busyId === user._id}
                               onClick={() => toggleStatus(user)}
-                              className={`min-w-[100px] rounded-full px-4 py-2 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1f7a4d]/50 disabled:cursor-not-allowed disabled:opacity-50 ${
+                              className={`min-w-[100px] rounded-full px-4 py-2 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/50 disabled:cursor-not-allowed disabled:opacity-50 ${
                                 active
                                   ? "bg-rose-50 text-rose-700 hover:bg-rose-100"
                                   : "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
@@ -566,7 +566,7 @@ export default function ManageUsers() {
 
           {/* Footer */}
           {!isLoading && filteredUsers.length > 0 && (
-            <div className="bg-[#f7f7f5] px-5 py-3 text-xs text-neutral-500 sm:px-6">
+            <div className="bg-surface-muted px-5 py-3 text-xs text-neutral-500 sm:px-6">
               Customer management
               <span className="mx-2 text-neutral-300">•</span>
               {activeCount} active
@@ -580,7 +580,7 @@ export default function ManageUsers() {
       {/* Customer details modal */}
       {selectedUser && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#06190f]/50 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-brand-950/50 p-4 backdrop-blur-sm"
           onClick={(e) => {
             if (e.target === e.currentTarget) {
               setSelectedUser(null);
@@ -591,10 +591,10 @@ export default function ManageUsers() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="customer-details-title"
-            className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-[28px] bg-[#f7f7f5] shadow-2xl"
+            className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-[28px] bg-surface-muted shadow-2xl"
           >
             {/* Profile banner */}
-            <div className="relative overflow-hidden bg-gradient-to-br from-[#1b7048] via-[#115236] to-[#0a2e1e] p-6 text-white">
+            <div className="relative overflow-hidden bg-gradient-to-br from-brand-600 via-brand-800 to-brand-950 p-6 text-white">
               <div className="pointer-events-none absolute -bottom-12 -right-12 h-40 w-40 rounded-full border border-white/10" />
               <div className="pointer-events-none absolute -bottom-4 -right-4 h-20 w-20 rounded-full border border-white/10" />
 
@@ -612,7 +612,7 @@ export default function ManageUsers() {
               </p>
 
               <div className="relative mt-4 flex items-center gap-4">
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#63c192] text-xl font-bold text-[#06190f]">
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-brand-400 text-xl font-bold text-brand-950">
                   {getInitials(selectedUser) || <UserRound size={26} />}
                 </div>
 
@@ -630,14 +630,14 @@ export default function ManageUsers() {
                   <span
                     className={`mt-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
                       isActive(selectedUser)
-                        ? "bg-[#63c192]/20 text-[#9ee6bd]"
+                        ? "bg-brand-400/20 text-brand-200"
                         : "bg-rose-400/20 text-rose-200"
                     }`}
                   >
                     <span
                       className={`h-1.5 w-1.5 rounded-full ${
                         isActive(selectedUser)
-                          ? "bg-[#63c192]"
+                          ? "bg-brand-400"
                           : "bg-rose-300"
                       }`}
                     />
@@ -714,10 +714,10 @@ export default function ManageUsers() {
                 type="button"
                 disabled={busyId === selectedUser._id}
                 onClick={() => toggleStatus(selectedUser)}
-                className={`mt-2 w-full rounded-full px-4 py-3.5 text-sm font-semibold text-white transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1f7a4d]/50 disabled:opacity-50 ${
+                className={`mt-2 w-full rounded-full px-4 py-3.5 text-sm font-semibold text-white transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/50 disabled:opacity-50 ${
                   isActive(selectedUser)
                     ? "bg-rose-600 hover:bg-rose-700"
-                    : "bg-gradient-to-r from-[#1b7048] to-[#0d3b27] hover:brightness-110"
+                    : "bg-gradient-to-r from-brand-600 to-brand-900 hover:brightness-110"
                 }`}
               >
                 {busyId === selectedUser._id
@@ -746,8 +746,8 @@ function StatCard({
     <div
       className={`relative overflow-hidden rounded-3xl p-5 sm:p-6 ${
         featured
-          ? "bg-gradient-to-br from-[#1b7048] via-[#115236] to-[#0a2e1e] text-white"
-          : "bg-white text-[#0f3d28]"
+          ? "bg-gradient-to-br from-brand-600 via-brand-800 to-brand-950 text-white"
+          : "bg-white text-brand-900"
       }`}
     >
       {featured && (
@@ -759,7 +759,7 @@ function StatCard({
 
         <span
           className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
-            featured ? "bg-white text-[#0f3d28]" : iconClass
+            featured ? "bg-white text-brand-900" : iconClass
           }`}
         >
           {icon}
@@ -771,7 +771,7 @@ function StatCard({
       </p>
       <p
         className={`mt-3 text-xs ${
-          featured ? "text-[#9ee6bd]" : "text-[#1f7a4d]"
+          featured ? "text-brand-200" : "text-brand-600"
         }`}
       >
         {description}
@@ -787,12 +787,12 @@ function DetailRow({ icon, label, value, wide = false }) {
         wide ? "sm:col-span-2" : ""
       }`}
     >
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1f7a4d]/10 text-[#1f7a4d]">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-600/10 text-brand-600">
         {icon}
       </div>
       <div className="min-w-0 flex-1">
         <p className="text-xs font-medium text-neutral-500">{label}</p>
-        <p className="mt-1 break-words text-sm font-semibold text-[#0f3d28]">
+        <p className="mt-1 break-words text-sm font-semibold text-brand-900">
           {value}
         </p>
       </div>
