@@ -1,15 +1,12 @@
 
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-
-const API = (
-  "https://email-support-system-spi.vercel.app/api"
-).replace(/\/$/, "");
+import { API_URL } from "../api";
 
 export const messageApi = createApi({
   reducerPath: "messageApi",
 
   baseQuery: fetchBaseQuery({
-    baseUrl: `${API}/`,
+    baseUrl: `${API_URL}/`,
     credentials: "include",
 
     prepareHeaders: (headers) => {

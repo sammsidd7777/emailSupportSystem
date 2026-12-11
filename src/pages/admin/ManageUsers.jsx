@@ -19,10 +19,7 @@ import {
 } from "lucide-react";
 
 import { useGetUserListQuery } from "../../services/RTK/adminApi";
-
-const API = (
-  import.meta.env.VITE_API_URL || "http://localhost:5000/api"
-).replace(/\/$/, "");
+import { API_URL as API } from "../../services/api";
 
 export default function ManageUsers() {
   const {

@@ -17,9 +17,9 @@ import {
 
 // Adjust this import path to your project
 import { useCreateTicketMutation } from "../services/RTK/ticketApi";
+import { API_URL } from "../services/api";
 
-const AI_URL =
-  "https://email-support-system-spi.vercel.app/api/ai/chat";
+const AI_URL = `${API_URL}/ai/chat`;
 
 const INITIAL_MESSAGE = {
   role: "assistant",
