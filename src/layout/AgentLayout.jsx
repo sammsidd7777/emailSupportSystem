@@ -26,6 +26,7 @@ import {
   selectIsImpersonating,
 } from "../services/authSlice";
 import { useLogoutMutation } from "../services/RTK/authApi";
+import { resetUserApiCaches } from "../utils/sessionCleanup";
 
 /* ------------------------------------------------------------------ */
 /* Navigation config                                                   */
@@ -48,10 +49,8 @@ const NAV = [
       {
         name: "Unassigned Tickets",
         short: "Unassigned",
-        path: "/agent/unassigned",
+        path: "/agent/unassignTicket",
         icon: Inbox,
-    path: "/agent/unassignTicket",
-       
       },
     ],
   },
@@ -127,7 +126,8 @@ const AgentLayout = () => {
       // Proceed with local cleanup even if backend request fails.
     }
     dispatch(logoutSuccess());
-    navigate("/login", { replace: true });
+    resetUserApiCaches(dispatch);
+    navigate("/auth?mode=login", { replace: true });
   };
 
   // Same items as the sidebar, flattened for the floating dock.
@@ -232,8 +232,10 @@ const AgentLayout = () => {
   /* ------------------------------ render ----------------------------- */
   return (
     <div
-      className={`min-h-screen bg-app text-neutral-900 ${
-        isImpersonating ? "pt-14 ring-2 ring-inset ring-amber-400/70" : ""
+      className={`min-h-screen overflow-x-clip bg-app text-neutral-900 ${
+        isImpersonating
+          ? "pt-[86px] sm:pt-14 ring-2 ring-inset ring-amber-400/70"
+          : ""
       }`}
       style={{ fontFamily: "'Outfit', 'Inter', system-ui, sans-serif" }}
     >
@@ -251,8 +253,8 @@ const AgentLayout = () => {
 
       {/* Sidebar */}
       <aside
-        className={`fixed bottom-0 left-0 z-50 flex w-[272px] flex-col border-r border-white/70
-          ${isImpersonating ? "top-14" : "top-0"}
+        className={`fixed bottom-0 left-0 z-50 flex w-[252px] xl:w-[272px] flex-col border-r border-white/70
+          ${isImpersonating ? "top-[86px] sm:top-14" : "top-0"}
           bg-surface-muted/95 backdrop-blur-xl
           transition-[transform,opacity,visibility] duration-300 ease-in-out
           ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}
@@ -263,7 +265,7 @@ const AgentLayout = () => {
           }`}
       >
         {/* Brand */}
-        <div className="flex h-[84px] items-center justify-between px-5">
+        <div className="flex h-[72px] shrink-0 items-center justify-between px-5 xl:h-[84px]">
           <button
             type="button"
             onClick={() => {
@@ -301,8 +303,8 @@ const AgentLayout = () => {
         </nav>
 
         {/* Bottom */}
-        <div className="px-4 pb-5">
-          <div className="mb-3 flex items-center gap-3 rounded-2xl border border-white/80 bg-white/70 p-3">
+        <div className="px-4 pb-4">
+          <div className="mb-2.5 flex items-center gap-3 rounded-2xl border border-white/80 bg-white/70 p-2.5">
             <div className="relative">
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-900 text-sm font-semibold text-white">
                 {agentInitials || "A"}
@@ -337,12 +339,12 @@ const AgentLayout = () => {
 
       {/* Main */}
       <div
-        className={`flex min-h-screen flex-col transition-[margin] duration-300 ease-in-out ${
-          collapsed ? "md:ml-0" : "md:ml-[272px]"
+        className={`flex min-h-screen min-w-0 flex-col transition-[margin] duration-300 ease-in-out ${
+          collapsed ? "md:ml-0" : "md:ml-[252px] xl:ml-[272px]"
         }`}
       >
         {/* Top bar */}
-        <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between gap-3 px-4 backdrop-blur-md sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-30 flex min-h-[72px] items-center justify-between gap-3 px-4 py-2 backdrop-blur-md sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
@@ -385,7 +387,7 @@ const AgentLayout = () => {
             {/* Breadcrumb pills */}
             <nav
               aria-label="Breadcrumb"
-              className="hidden items-center gap-2 text-[13px] md:flex"
+              className="hidden items-center gap-2 text-[13px] xl:flex"
             >
              
               <span className="flex items-center gap-2 rounded-full bg-brand-900 px-4 py-2 font-medium text-white">
@@ -416,8 +418,8 @@ const AgentLayout = () => {
         </header>
 
         {/* Page content */}
-        <main className="flex-1 px-4 pb-4 sm:px-6 lg:px-8">
-          <div className="mx-auto min-h-[calc(100vh-170px)] w-full max-w-[1600px] rounded-[32px] border border-white/80 bg-white/50 p-4 shadow-[0_8px_40px_rgba(120,110,160,0.08)] backdrop-blur-sm sm:p-6">
+        <main className="min-w-0 flex-1 px-3 pb-4 sm:px-5 lg:px-8">
+          <div className="mx-auto min-h-[calc(100vh-170px)] w-full max-w-[1600px] rounded-[32px] border border-white/80 bg-white/50 p-3.5 shadow-[0_8px_40px_rgba(120,110,160,0.08)] backdrop-blur-sm sm:p-5 lg:p-6">
             <Outlet />
           </div>
         </main>

@@ -54,7 +54,7 @@ export default function RequestAccessModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="request-access-title"
-        className="w-full max-w-lg overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-2xl"
+        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-neutral-200 bg-white shadow-2xl"
       >
         <div className="flex items-start justify-between border-b border-neutral-100 p-5 sm:p-6">
           <div>

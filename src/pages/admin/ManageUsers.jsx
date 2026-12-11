@@ -442,16 +442,16 @@ export default function ManageUsers() {
             </div>
           ) : (
             <div className="overflow-x-auto px-3 pb-3 sm:px-4 sm:pb-4">
-              <table className="w-full min-w-[850px] text-left">
+              <table className="w-full min-w-[640px] text-left">
                 <thead className="bg-surface-muted text-xs text-neutral-500">
                   <tr>
-                    <th className="rounded-l-2xl px-5 py-3.5 font-medium">
+                    <th className="rounded-l-2xl px-4 py-3.5 font-medium xl:px-5">
                       Customer
                     </th>
-                    <th className="px-5 py-3.5 font-medium">Phone</th>
-                    <th className="px-5 py-3.5 font-medium">Joined</th>
-                    <th className="px-5 py-3.5 font-medium">Status</th>
-                    <th className="rounded-r-2xl px-5 py-3.5 text-right font-medium">
+                    <th className="px-4 py-3.5 font-medium xl:px-5">Phone</th>
+                    <th className="hidden px-4 py-3.5 font-medium xl:table-cell xl:px-5">Joined</th>
+                    <th className="px-4 py-3.5 font-medium xl:px-5">Status</th>
+                    <th className="rounded-r-2xl px-4 py-3.5 text-right font-medium xl:px-5">
                       Action
                     </th>
                   </tr>
@@ -499,7 +499,7 @@ export default function ManageUsers() {
                         </td>
 
                         {/* Joined date */}
-                        <td className="px-5 py-4">
+                        <td className="hidden px-4 py-3.5 xl:table-cell xl:px-5">
                           <span className="inline-flex items-center gap-2 text-sm text-neutral-600">
                             <CalendarDays
                               size={14}

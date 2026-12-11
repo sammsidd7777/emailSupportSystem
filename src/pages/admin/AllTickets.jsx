@@ -1,6 +1,5 @@
 
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import {
   Search,
   RefreshCw,
@@ -8,20 +7,23 @@ import {
   Clock,
   CheckCircle,
   AlertCircle,
-  Eye,
 } from "lucide-react";
+import toast from "react-hot-toast";
 
 import {
   useAllTicketsQuery,
 } from "../../services/RTK/ticketApi";
+import {
+  useAssignTicketMutation,
+  useGetAgentListQuery,
+} from "../../services/RTK/adminApi";
 
-export default function AllTickets({ agents = [] }) {
-  const navigate = useNavigate();
-
+export default function AllTickets({ agents: propAgents = [] }) {
   // Existing filters
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
   const [priority, setPriority] = useState("all");
+  const [reassigningId, setReassigningId] = useState(null);
 
   // Tickets API
   const {
@@ -33,21 +35,33 @@ export default function AllTickets({ agents = [] }) {
     refetch,
   } = useAllTicketsQuery();
 
+  const { data: agentListData } = useGetAgentListQuery();
+  const [assignTicket] = useAssignTicketMutation();
+
+  const agents =
+    Array.isArray(propAgents) && propAgents.length > 0
+      ? propAgents
+      : Array.isArray(agentListData?.agents)
+        ? agentListData.agents
+        : [];
+
   // Backend returns: { totalTicket, assignTicket, unAssinTicket }
   const tickets = Array.isArray(data?.totalTicket)
     ? data.totalTicket
     : [];
 
   // Ticket helpers
-  const getStatus = (ticket) =>
-    String(ticket.Status || ticket.status || "open")
+  const getStatus = (ticket) => {
+    const raw = String(ticket.Status || ticket.status || "open")
       .toLowerCase()
-      .replace("_", "-");
+      .replace(/[_-]+/g, "-")
+      .replace(/\s+/g, "-")
+      .trim();
+    return raw === "progress" ? "in-progress" : raw;
+  };
 
   const getPriority = (ticket) =>
     String(ticket.Priority || ticket.priority || "medium").toLowerCase();
-
-  const getTicketId = (ticket) => ticket._id;
 
   const getRequester = (ticket) => {
     const requester =
@@ -116,6 +130,25 @@ export default function AllTickets({ agents = [] }) {
     (ticket) => getStatus(ticket) === "resolved"
   ).length;
 
+  const closedCount = tickets.filter(
+    (ticket) => getStatus(ticket) === "closed"
+  ).length;
+
+  const handleReassign = async (ticketId, agentId) => {
+    if (!ticketId || !agentId) return;
+    try {
+      setReassigningId(ticketId);
+      const res = await assignTicket({ ticketId, agentId }).unwrap();
+      toast.success(res?.message || "Ticket assigned successfully.");
+    } catch (err) {
+      toast.error(
+        err?.data?.message || err?.message || "Failed to assign ticket."
+      );
+    } finally {
+      setReassigningId(null);
+    }
+  };
+
   // Badge styles
   const priorityClasses = {
     low: "bg-neutral-100 text-neutral-600",
@@ -138,7 +171,7 @@ export default function AllTickets({ agents = [] }) {
         {/* Page Heading */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <h1 className="text-4xl font-semibold tracking-tight text-brand-900 sm:text-5xl">
+            <h1 className="text-3xl font-semibold tracking-tight text-brand-900 sm:text-4xl xl:text-5xl">
               All Tickets
             </h1>
 
@@ -229,11 +262,11 @@ export default function AllTickets({ agents = [] }) {
             onChange={(e) => setStatus(e.target.value)}
             className="rounded-full border border-neutral-200 bg-surface-muted px-5 py-3 text-sm font-medium text-neutral-700 outline-none transition hover:border-brand-600/50 focus:border-brand-600 focus:ring-4 focus:ring-brand-600/15"
           >
-            <option value="all">All Statuses</option>
-            <option value="open">Open</option>
-            <option value="in-progress">In Progress</option>
-            <option value="resolved">Resolved</option>
-            <option value="closed">Closed</option>
+            <option value="all">All Statuses ({tickets.length})</option>
+            <option value="open">Open ({openCount})</option>
+            <option value="in-progress">In Progress ({inProgressCount})</option>
+            <option value="resolved">Resolved ({resolvedCount})</option>
+            <option value="closed">Closed ({closedCount})</option>
           </select>
 
           <select
@@ -280,32 +313,32 @@ export default function AllTickets({ agents = [] }) {
           ) : (
             <div className="overflow-x-auto p-3 sm:p-4">
 
-              <table className="w-full min-w-[1000px] text-left">
+              <table className="w-full min-w-[700px] text-left">
 
                 <thead className="bg-surface-muted text-xs text-neutral-500">
                   <tr>
 
-                    <th className="rounded-l-2xl px-5 py-3.5 font-medium">
+                    <th className="rounded-l-2xl px-4 py-3.5 font-medium xl:px-5">
                       Ticket
                     </th>
 
-                    <th className="px-5 py-3.5 font-medium">
+                    <th className="px-4 py-3.5 font-medium xl:px-5">
                       Requester
                     </th>
 
-                    <th className="px-5 py-3.5 font-medium">
+                    <th className="px-4 py-3.5 font-medium xl:px-5">
                       Assigned Agent
                     </th>
 
-                    <th className="px-5 py-3.5 font-medium">
+                    <th className="px-4 py-3.5 font-medium xl:px-5">
                       Priority
                     </th>
 
-                    <th className="px-5 py-3.5 font-medium">
+                    <th className="rounded-r-2xl px-4 py-3.5 font-medium xl:rounded-r-none xl:px-5">
                       Status
                     </th>
 
-                    <th className="px-5 py-3.5 font-medium">
+                    <th className="hidden rounded-r-2xl px-4 py-3.5 font-medium xl:table-cell xl:px-5">
                       Created
                     </th>
 
@@ -328,11 +361,6 @@ export default function AllTickets({ agents = [] }) {
                       ticket.ticketNumber ||
                       ticket._id;
 
-                    const subject =
-                      ticket.Subject ||
-                      ticket.subject ||
-                      "Untitled ticket";
-
                     const requesterEmail =
                       ticket.RequesterEmail ||
                       ticket.requesterEmail ||
@@ -345,10 +373,28 @@ export default function AllTickets({ agents = [] }) {
                       requester?.name ||
                       "Customer";
 
+                    const assignedAgentId =
+                      agent?._id ||
+                      (typeof ticket.AssignedTo === "string"
+                        ? ticket.AssignedTo
+                        : "");
+
+                    const matchedAgent =
+                      agent?.Name || agent?.Email
+                        ? agent
+                        : agents.find(
+                            (a) => String(a._id) === String(assignedAgentId)
+                          );
+
                     const agentName =
-                      
-                      
-                      (agent ? "Assigned" : "Unassigned");
+                      matchedAgent?.Name ||
+                      matchedAgent?.name ||
+                      matchedAgent?.Email ||
+                      (assignedAgentId ? "Assigned Agent" : "Unassigned");
+
+                    const isTerminalStatus = ["resolved", "closed"].includes(
+                      ticketStatus
+                    );
 
                     const createdAt =
                       ticket.CreatedAt || ticket.createdAt;
@@ -383,8 +429,33 @@ export default function AllTickets({ agents = [] }) {
                         </td>
 
                         {/* ASSIGNED AGENT */}
-                        <td className="px-5 py-4 text-sm text-neutral-600">
-                          {agentName}
+                        <td className="px-4 py-3.5 text-sm text-neutral-600 xl:px-5">
+                          {isTerminalStatus || agents.length === 0 ? (
+                            <span className="font-medium text-neutral-700">
+                              {agentName}
+                            </span>
+                          ) : (
+                            <select
+                              aria-label={`Assign agent for ${ticketNumber}`}
+                              value={assignedAgentId ? String(assignedAgentId) : ""}
+                              disabled={reassigningId === ticket._id}
+                              onChange={(e) =>
+                                handleReassign(ticket._id, e.target.value)
+                              }
+                              className="max-w-[180px] rounded-full border border-neutral-200 bg-surface-muted px-3 py-1.5 text-xs font-medium text-neutral-700 outline-none transition hover:border-brand-600/50 focus:border-brand-600 disabled:opacity-50"
+                            >
+                              <option value="" disabled>
+                                Unassigned
+                              </option>
+                              {agents
+                                .filter((a) => a.Status !== false)
+                                .map((a) => (
+                                  <option key={a._id} value={String(a._id)}>
+                                    {a.Name || a.Email}
+                                  </option>
+                                ))}
+                            </select>
+                          )}
                         </td>
 
                         {/* PRIORITY */}
@@ -414,7 +485,7 @@ export default function AllTickets({ agents = [] }) {
                         </td>
 
                         {/* CREATED */}
-                        <td className="px-5 py-4 text-sm text-neutral-500">
+                        <td className="hidden px-4 py-3.5 text-sm text-neutral-500 xl:table-cell xl:px-5">
                           {createdAt
                             ? new Date(createdAt).toLocaleDateString()
                             : "—"}

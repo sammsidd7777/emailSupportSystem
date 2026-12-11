@@ -21,7 +21,7 @@ export const agentApi = createApi({
     },
   }),
 
-  tagTypes: ["AgentTickets", "AgentProfile"],
+  tagTypes: ["AgentTickets", "AgentUnassignedTickets", "AgentProfile"],
 
   endpoints: (builder) => ({
     // Get logged-in agent's assigned tickets
@@ -58,7 +58,22 @@ export const agentApi = createApi({
         method: "PATCH",
         body: { status },
       }),
-      invalidatesTags: ["AgentTickets"],
+      invalidatesTags: (result, error, { ticketId }) => [
+        { type: "AgentTickets", id: ticketId },
+        "AgentTickets",
+      ],
+      async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
+        try {
+          await queryFulfilled;
+          dispatch({ type: "ticketApi/invalidateTags", payload: ["Tickets"] });
+          dispatch({
+            type: "adminApi/invalidateTags",
+            payload: ["AdminTickets", "AdminDashboard"],
+          });
+        } catch {
+          /* ignore */
+        }
+      },
     }),
 
     // Get logged-in agent profile
@@ -67,16 +82,30 @@ export const agentApi = createApi({
       providesTags: ["AgentProfile"],
     }),
 
-getUnassignedTickets: builder.query({
-  query: () => "/tickets/unassigned",
-}),
+    getUnassignedTickets: builder.query({
+      query: () => "/tickets/unassigned",
+      providesTags: ["AgentUnassignedTickets"],
+    }),
 
-assignTicketToMe: builder.mutation({
-  query: (ticketId) => ({
-    url: `/tickets/${ticketId}/assign`,
-    method: "PATCH",
-  }),
-}),
+    assignTicketToMe: builder.mutation({
+      query: (ticketId) => ({
+        url: `/tickets/${ticketId}/assign`,
+        method: "PATCH",
+      }),
+      invalidatesTags: ["AgentTickets", "AgentUnassignedTickets"],
+      async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
+        try {
+          await queryFulfilled;
+          dispatch({ type: "ticketApi/invalidateTags", payload: ["Tickets"] });
+          dispatch({
+            type: "adminApi/invalidateTags",
+            payload: ["AdminTickets", "AdminDashboard"],
+          });
+        } catch {
+          /* ignore */
+        }
+      },
+    }),
 
 
   }),

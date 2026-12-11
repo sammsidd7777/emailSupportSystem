@@ -585,25 +585,25 @@ export default function ManageAgents() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[950px] text-left">
+            <table className="w-full min-w-[680px] text-left">
               <thead className="bg-surface-muted text-xs uppercase tracking-wider text-neutral-500">
                 <tr>
-                  <th className="px-5 py-4 font-semibold">
+                  <th className="px-4 py-3.5 font-semibold xl:px-5">
                     Agent
                   </th>
-                  <th className="px-5 py-4 font-semibold">
+                  <th className="px-4 py-3.5 font-semibold xl:px-5">
                     Phone
                   </th>
-                  <th className="px-5 py-4 font-semibold">
+                  <th className="hidden px-4 py-3.5 font-semibold xl:table-cell xl:px-5">
                     Joined
                   </th>
-                  <th className="px-5 py-4 font-semibold">
+                  <th className="px-4 py-3.5 font-semibold xl:px-5">
                     Status
                   </th>
-                  <th className="px-5 py-4 font-semibold">
+                  <th className="px-4 py-3.5 font-semibold xl:px-5">
                     Access Request
                   </th>
-                  <th className="px-5 py-4 text-right font-semibold">
+                  <th className="px-4 py-3.5 text-right font-semibold xl:px-5">
                     Actions
                   </th>
                 </tr>
@@ -648,8 +648,8 @@ export default function ManageAgents() {
                         </div>
                       </td>
 
-                      <td className="px-5 py-4 text-sm text-neutral-600">
-                        <span className="inline-flex items-center gap-2">
+                      <td className="px-4 py-3.5 text-sm text-neutral-600 xl:px-5">
+                        <span className="inline-flex items-center gap-2 whitespace-nowrap">
                           <Phone
                             size={14}
                             className="text-neutral-400"
@@ -658,8 +658,8 @@ export default function ManageAgents() {
                         </span>
                       </td>
 
-                      <td className="px-5 py-4 text-sm text-neutral-600">
-                        <span className="inline-flex items-center gap-2">
+                      <td className="hidden px-4 py-3.5 text-sm text-neutral-600 xl:table-cell xl:px-5">
+                        <span className="inline-flex items-center gap-2 whitespace-nowrap">
                           <CalendarDays
                             size={14}
                             className="text-neutral-400"
@@ -819,7 +819,7 @@ export default function ManageAgents() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="add-agent-title"
-            className="w-full max-w-lg overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-2xl"
+            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-neutral-200 bg-white shadow-2xl"
           >
             <div className="flex items-center justify-between border-b border-neutral-100 p-5 sm:p-6">
               <div>

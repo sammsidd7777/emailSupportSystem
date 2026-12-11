@@ -80,24 +80,26 @@ export default function ImpersonationBanner() {
         aria-label="Active Agent Impersonation Mode"
         className="fixed inset-x-0 top-0 z-[70] border-b-2 border-amber-400 bg-[#1f1606] text-amber-50 shadow-lg"
       >
-        <div className="mx-auto flex min-h-[56px] max-w-[1800px] flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
-          <div className="flex flex-wrap items-center gap-2.5 text-xs sm:text-sm">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-neutral-950">
+        <div className="mx-auto flex min-h-[56px] max-w-[1800px] flex-wrap items-center justify-between gap-2 px-3 py-1.5 sm:flex-nowrap sm:px-6">
+          <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs sm:flex-nowrap sm:gap-2.5 sm:text-sm">
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-amber-400 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-neutral-950">
               <ShieldAlert size={13} />
               Temporary Agent Access
             </span>
 
-            <span className="inline-flex items-center gap-1.5 font-semibold text-white">
-              <Eye size={15} className="text-amber-300" />
-              Viewing as {agentName}
+            <span className="inline-flex min-w-0 items-center gap-1.5 truncate font-semibold text-white">
+              <Eye size={15} className="shrink-0 text-amber-300" />
+              <span className="truncate">Viewing as {agentName}</span>
             </span>
 
-            <span className="hidden text-amber-200/70 sm:inline">·</span>
+            <span className="hidden shrink-0 text-amber-200/70 lg:inline">·</span>
 
-            <span className="text-amber-200/90">Admin: {adminName}</span>
+            <span className="hidden truncate text-amber-200/90 md:inline">
+              Admin: {adminName}
+            </span>
 
             <span
-              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+              className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                 urgent
                   ? "bg-rose-500/25 text-rose-200"
                   : "bg-white/10 text-amber-200"
@@ -112,7 +114,7 @@ export default function ImpersonationBanner() {
             type="button"
             disabled={isExiting}
             onClick={() => setConfirmOpen(true)}
-            className="inline-flex items-center gap-2 rounded-full bg-amber-400 px-4 py-1.5 text-xs font-bold text-neutral-950 transition hover:bg-amber-300 disabled:opacity-60 sm:text-sm"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-amber-400 px-3.5 py-1.5 text-xs font-bold text-neutral-950 transition hover:bg-amber-300 disabled:opacity-60 sm:px-4 sm:text-sm"
           >
             <LogOut size={14} />
             Exit Agent View
