@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import toast from "react-hot-toast";
 import {
   Ticket,
   Search,
@@ -11,8 +12,44 @@ import {
   CheckCircle2,
   Clock3,
   X,
+  LayoutList,
+  LayoutGrid,
+  MoreVertical,
+  Copy,
+  ExternalLink,
+  CalendarDays,
+  UserRound,
 } from "lucide-react";
 import { useGetMyTicketsQuery } from "../../services/RTK/ticketApi";
+
+const VIEW_STORAGE_KEY = "crm_my_tickets_view_mode";
+const GRID_COLS_STORAGE_KEY = "crm_my_tickets_grid_cols";
+const GRID_COLUMN_OPTIONS = [2, 3, 4, 5];
+
+const GRID_COLUMN_CLASSES = {
+  2: "grid-cols-1 md:grid-cols-2",
+  3: "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3",
+  4: "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4",
+  5: "grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5",
+};
+
+const readStoredViewMode = () => {
+  try {
+    const saved = window.localStorage.getItem(VIEW_STORAGE_KEY);
+    return saved === "grid" || saved === "row" ? saved : "row";
+  } catch {
+    return "row";
+  }
+};
+
+const readStoredGridCols = () => {
+  try {
+    const parsed = Number(window.localStorage.getItem(GRID_COLS_STORAGE_KEY));
+    return GRID_COLUMN_OPTIONS.includes(parsed) ? parsed : 3;
+  } catch {
+    return 3;
+  }
+};
 
 const statusTabs = [
   { value: "all", label: "All" },
@@ -37,6 +74,26 @@ const secondaryButton = `inline-flex items-center justify-center gap-2 rounded-x
 export default function MyTickets() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
+  const [viewMode, setViewMode] = useState(readStoredViewMode);
+  const [cardsPerRow, setCardsPerRow] = useState(readStoredGridCols);
+
+  const handleViewModeChange = (mode) => {
+    setViewMode(mode);
+    try {
+      window.localStorage.setItem(VIEW_STORAGE_KEY, mode);
+    } catch {
+      // Ignore storage failures in restricted contexts
+    }
+  };
+
+  const handleCardsPerRowChange = (cols) => {
+    setCardsPerRow(cols);
+    try {
+      window.localStorage.setItem(GRID_COLS_STORAGE_KEY, String(cols));
+    } catch {
+      // Ignore storage failures in restricted contexts
+    }
+  };
 
   const { data, isLoading, isFetching, isError, error, refetch } =
     useGetMyTicketsQuery();
@@ -47,8 +104,14 @@ export default function MyTickets() {
       data?.data?.tickets ??
       (Array.isArray(data?.data) ? data.data : []);
 
-  const normalizeStatus = (value = "") =>
-    String(value).toLowerCase().replaceAll("_", " ").trim();
+  const normalizeStatus = (value = "") => {
+    const normalized = String(value)
+      .toLowerCase()
+      .replace(/[_-]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    return normalized === "progress" ? "in progress" : normalized;
+  };
 
   const getStatus = (ticket) =>
     normalizeStatus(ticket.status ?? ticket.Status ?? "open");
@@ -70,6 +133,36 @@ export default function MyTickets() {
       ? category?.name ?? category?.Name ?? "General"
       : category || "General";
   };
+
+  const getAssignedAgent = (ticket) => {
+    const assignee = ticket.AssignedTo ?? ticket.assignedTo;
+    if (assignee && typeof assignee === "object") {
+      return (
+        assignee.Name ??
+        assignee.name ??
+        assignee.FullName ??
+        assignee.fullName ??
+        assignee.Email ??
+        assignee.email ??
+        "Assigned Agent"
+      );
+    }
+    const named = ticket.assignedAgentName ?? ticket.AssignedAgentName;
+    if (named) return named;
+    if (assignee || ticket.Assigned || ticket.assigned) {
+      return "Support Agent";
+    }
+    return "Unassigned";
+  };
+
+  const getCreatedDate = (ticket) => ticket.createdAt ?? ticket.CreatedAt;
+
+  const getUpdatedDate = (ticket) =>
+    ticket.updatedAt ??
+    ticket.UpdatedAt ??
+    ticket.LastMessageAt ??
+    ticket.lastMessageAt ??
+    getCreatedDate(ticket);
 
   const filteredTickets = tickets.filter((ticket) => {
     const searchableText = [
@@ -238,7 +331,7 @@ export default function MyTickets() {
         <>
           {/* Search + filters */}
           <section className={`p-4 sm:p-5 ${cardClass}`}>
-            <div className="flex flex-col gap-3 sm:flex-row">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
               <div className="relative min-w-0 flex-1">
                 <Search
                   size={17}
@@ -266,15 +359,52 @@ export default function MyTickets() {
                 )}
               </div>
 
-              <button
-                type="button"
-                onClick={() => refetch()}
-                disabled={isFetching}
-                className={secondaryButton}
-              >
-                <RefreshCw size={15} className={isFetching ? "animate-spin" : ""} />
-                Refresh
-              </button>
+              <div className="flex flex-wrap items-center justify-between gap-2.5 sm:justify-end">
+                {/* Row / Grid view toggle */}
+                <div
+                  role="group"
+                  aria-label="Display view mode"
+                  className="inline-flex items-center rounded-xl border border-slate-200 bg-slate-100/80 p-1"
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleViewModeChange("row")}
+                    aria-pressed={viewMode === "row"}
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition duration-150 sm:text-sm ${focusRing} ${
+                      viewMode === "row"
+                        ? "bg-white text-emerald-800 shadow-sm ring-1 ring-slate-200/70"
+                        : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    <LayoutList size={15} />
+                    <span>Row</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleViewModeChange("grid")}
+                    aria-pressed={viewMode === "grid"}
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition duration-150 sm:text-sm ${focusRing} ${
+                      viewMode === "grid"
+                        ? "bg-white text-emerald-800 shadow-sm ring-1 ring-slate-200/70"
+                        : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    <LayoutGrid size={15} />
+                    <span>Grid</span>
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => refetch()}
+                  disabled={isFetching}
+                  className={secondaryButton}
+                >
+                  <RefreshCw size={15} className={isFetching ? "animate-spin" : ""} />
+                  Refresh
+                </button>
+              </div>
             </div>
 
             {/* Status tabs */}
@@ -315,19 +445,58 @@ export default function MyTickets() {
             </div>
           </section>
 
-          {/* Ticket list */}
+          {/* Ticket list / grid */}
           <section>
-            <div className="mb-3 flex items-center justify-between gap-3 px-1">
-              <p className="text-sm text-slate-500">
-                <span className="font-semibold text-slate-900">{filteredTickets.length}</span>{" "}
-                {filteredTickets.length === 1 ? "ticket" : "tickets"} found
-              </p>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-3 px-1">
+              <div className="flex items-center gap-3">
+                <p className="text-sm text-slate-500">
+                  <span className="font-semibold text-slate-900">
+                    {filteredTickets.length}
+                  </span>{" "}
+                  {filteredTickets.length === 1 ? "ticket" : "tickets"} found
+                </p>
 
-              {isFetching && !isLoading && (
-                <span className="inline-flex items-center gap-2 text-xs text-slate-500">
-                  <LoaderCircle size={15} className="animate-spin text-emerald-700" />
-                  Updating
-                </span>
+                {isFetching && !isLoading && (
+                  <span className="inline-flex items-center gap-1.5 text-xs text-slate-500">
+                    <LoaderCircle size={14} className="animate-spin text-emerald-700" />
+                    Updating
+                  </span>
+                )}
+              </div>
+
+              {viewMode === "grid" && (
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-medium text-slate-500">
+                    Cards per row
+                  </span>
+
+                  <div
+                    role="group"
+                    aria-label="Cards per row"
+                    className="inline-flex items-center rounded-xl border border-slate-200 bg-white p-0.5 shadow-xs"
+                  >
+                    {GRID_COLUMN_OPTIONS.map((cols) => {
+                      const active = cardsPerRow === cols;
+
+                      return (
+                        <button
+                          key={cols}
+                          type="button"
+                          onClick={() => handleCardsPerRowChange(cols)}
+                          aria-pressed={active}
+                          title={`${cols} cards per row`}
+                          className={`min-w-8 rounded-lg px-2.5 py-1 text-xs font-semibold transition duration-150 ${focusRing} ${
+                            active
+                              ? "bg-emerald-700 text-white shadow-xs"
+                              : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                          }`}
+                        >
+                          {cols}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               )}
             </div>
 
@@ -354,7 +523,7 @@ export default function MyTickets() {
                   </Link>
                 )}
               </div>
-            ) : (
+            ) : viewMode === "row" ? (
               <ul className="space-y-3">
                 {filteredTickets.map((ticket) => {
                   const id = getId(ticket);
@@ -363,6 +532,9 @@ export default function MyTickets() {
                   const priority = getPriority(ticket);
                   const ticketStatus = getStatus(ticket);
                   const pStyle = priorityStyle(priority);
+                  const assignedAgent = getAssignedAgent(ticket);
+                  const createdDate = formatDate(getCreatedDate(ticket));
+                  const updatedDate = formatDate(getUpdatedDate(ticket));
 
                   return (
                     <li
@@ -383,14 +555,21 @@ export default function MyTickets() {
                           <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">
                             {getCategory(ticket)}
                           </span>
+
+                          <span className="inline-flex items-center gap-1 text-xs text-slate-500">
+                            <UserRound size={12} className="text-slate-400" />
+                            {assignedAgent}
+                          </span>
                         </div>
 
                         <p className="mt-2 truncate text-base font-semibold text-slate-900">
                           {subject}
                         </p>
 
-                        <p className="mt-1 text-xs text-slate-400">
-                          Opened {formatDate(ticket.createdAt ?? ticket.CreatedAt)}
+                        <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">
+                          <span>Opened {createdDate}</span>
+                          <span>•</span>
+                          <span>Updated {updatedDate}</span>
                         </p>
                       </div>
 
@@ -428,6 +607,143 @@ export default function MyTickets() {
                   );
                 })}
               </ul>
+            ) : (
+              <div className={`grid gap-4 ${GRID_COLUMN_CLASSES[cardsPerRow]}`}>
+                {filteredTickets.map((ticket) => {
+                  const id = getId(ticket);
+                  const ticketNumber = getTicketNumber(ticket);
+                  const subject = getSubject(ticket);
+                  const category = getCategory(ticket);
+                  const priority = getPriority(ticket);
+                  const ticketStatus = getStatus(ticket);
+                  const pStyle = priorityStyle(priority);
+                  const assignedAgent = getAssignedAgent(ticket);
+                  const createdDate = formatDate(getCreatedDate(ticket));
+                  const updatedDate = formatDate(getUpdatedDate(ticket));
+
+                  return (
+                    <article
+                      key={id ?? ticketNumber}
+                      className="group relative flex min-w-0 flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_18px_-12px_rgba(15,23,42,0.08)] transition duration-200 hover:border-emerald-200 hover:shadow-[0_12px_28px_-14px_rgba(6,78,59,0.25)]"
+                    >
+                      {/* Top status rail */}
+                      <span
+                        aria-hidden="true"
+                        className={`absolute inset-x-0 top-0 h-1 rounded-t-2xl ${statusRail(ticketStatus)}`}
+                      />
+
+                      <div>
+                        {/* Card Header: Ticket ID + Action menu */}
+                        <div className="flex items-center justify-between gap-2 pt-0.5">
+                          <span className="truncate rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold tracking-tight text-slate-700">
+                            {ticketNumber}
+                          </span>
+
+                          <TicketCardActionMenu
+                            id={id}
+                            ticketNumber={ticketNumber}
+                          />
+                        </div>
+
+                        {/* Subject */}
+                        <h3 className="mt-2.5 line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-snug text-slate-900">
+                          {id ? (
+                            <Link
+                              to={`/user/tickets/${id}`}
+                              className={`rounded transition hover:text-emerald-700 ${focusRing}`}
+                            >
+                              {subject}
+                            </Link>
+                          ) : (
+                            subject
+                          )}
+                        </h3>
+
+                        {/* Status badge + Priority indicator */}
+                        <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                          <span
+                            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize ring-1 ring-inset ${statusStyle(ticketStatus)}`}
+                          >
+                            {ticketStatus}
+                          </span>
+
+                          <span
+                            className={`inline-flex items-center gap-1.5 rounded-full bg-slate-50 px-2 py-0.5 text-[11px] font-medium capitalize ring-1 ring-inset ring-slate-200/70 ${pStyle.text}`}
+                          >
+                            <span className={`h-1.5 w-1.5 rounded-full ${pStyle.dot}`} />
+                            {priority}
+                          </span>
+                        </div>
+
+                        {/* Meta rows */}
+                        <dl className="mt-3.5 space-y-1.5 border-t border-slate-100 pt-3 text-xs">
+                          <div className="flex min-w-0 items-center justify-between gap-2">
+                            <dt className="inline-flex shrink-0 items-center gap-1.5 text-slate-400">
+                              <UserRound size={12} />
+                              <span>Agent</span>
+                            </dt>
+                            <dd
+                              title={assignedAgent}
+                              className={`truncate font-medium ${
+                                assignedAgent === "Unassigned"
+                                  ? "text-slate-400"
+                                  : "text-slate-700"
+                              }`}
+                            >
+                              {assignedAgent}
+                            </dd>
+                          </div>
+
+                          <div className="flex min-w-0 items-center justify-between gap-2">
+                            <dt className="inline-flex shrink-0 items-center gap-1.5 text-slate-400">
+                              <CalendarDays size={12} />
+                              <span>Created</span>
+                            </dt>
+                            <dd className="truncate tabular-nums text-slate-600">
+                              {createdDate}
+                            </dd>
+                          </div>
+
+                          <div className="flex min-w-0 items-center justify-between gap-2">
+                            <dt className="inline-flex shrink-0 items-center gap-1.5 text-slate-400">
+                              <Clock3 size={12} />
+                              <span>Updated</span>
+                            </dt>
+                            <dd className="truncate tabular-nums text-slate-600">
+                              {updatedDate}
+                            </dd>
+                          </div>
+                        </dl>
+                      </div>
+
+                      {/* Card Footer */}
+                      <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
+                        <span
+                          title={category}
+                          className="max-w-[55%] truncate rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700"
+                        >
+                          {category}
+                        </span>
+
+                        {id ? (
+                          <Link
+                            to={`/user/tickets/${id}`}
+                            className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50 hover:text-emerald-900 ${focusRing}`}
+                          >
+                            View
+                            <ArrowRight
+                              size={13}
+                              className="transition-transform group-hover:translate-x-0.5"
+                            />
+                          </Link>
+                        ) : (
+                          <span className="text-xs text-slate-400">—</span>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
             )}
 
             {filteredTickets.length > 0 && (
@@ -437,6 +753,100 @@ export default function MyTickets() {
             )}
           </section>
         </>
+      )}
+    </div>
+  );
+}
+
+function TicketCardActionMenu({ id, ticketNumber }) {
+  const [open, setOpen] = useState(false);
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+
+    const handlePointerDown = (event) => {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        setOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+
+    document.addEventListener("mousedown", handlePointerDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [open]);
+
+  const copyText = async (value, label) => {
+    setOpen(false);
+    try {
+      await navigator.clipboard.writeText(value);
+      toast.success(`${label} copied`);
+    } catch {
+      toast.error(`Unable to copy ${label.toLowerCase()}`);
+    }
+  };
+
+  return (
+    <div ref={menuRef} className="relative shrink-0">
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        aria-label={`Actions for ticket ${ticketNumber}`}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        className={`flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 ${focusRing}`}
+      >
+        <MoreVertical size={15} />
+      </button>
+
+      {open && (
+        <div
+          role="menu"
+          className="absolute right-0 top-full z-20 mt-1.5 w-44 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg shadow-slate-900/10"
+        >
+          {id && (
+            <Link
+              to={`/user/tickets/${id}`}
+              role="menuitem"
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-slate-700 transition hover:bg-emerald-50 hover:text-emerald-800"
+            >
+              <ExternalLink size={13} className="text-slate-400" />
+              Open ticket
+            </Link>
+          )}
+
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => copyText(ticketNumber, "Ticket ID")}
+            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-slate-700 transition hover:bg-slate-50 hover:text-slate-900"
+          >
+            <Copy size={13} className="text-slate-400" />
+            Copy ticket ID
+          </button>
+
+          {id && (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() =>
+                copyText(`${window.location.origin}/user/tickets/${id}`, "Ticket link")
+              }
+              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-slate-700 transition hover:bg-slate-50 hover:text-slate-900"
+            >
+              <ArrowRight size={13} className="text-slate-400" />
+              Copy link
+            </button>
+          )}
+        </div>
       )}
     </div>
   );
