@@ -12,8 +12,6 @@ import {
   Inbox,
   Users,
   Headset,
-  FolderKanban,
-  ChartNoAxesCombined,
   UserRound,
   LogOut,
   Menu,
@@ -27,14 +25,13 @@ import {
   Palette,
   History,
 } from "lucide-react";
-import { useDispatch } from "react-redux";
-import AdminPushListener from "../pages/admin/AdminPushListener";
-import EnablePushNotifications from "../components/EnablePushNotifications";
+import { useDispatch, useSelector } from "react-redux";
 import FloatingDock from "../components/common/FloatingDock";
 import NotificationBell from "../components/impersonation/NotificationBell";
 import useSidebarCollapse from "../hooks/useSidebarCollapse";
 import { useLogoutMutation } from "../services/RTK/authApi";
-import { logoutSuccess } from "../services/authSlice";
+import { logoutSuccess, selectCurrentUser } from "../services/authSlice";
+import { resetUserApiCaches } from "../utils/sessionCleanup";
 
 const navGroups = [
   {
@@ -105,7 +102,18 @@ const AdminLayout = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const dispatch = useDispatch();
+  const currentUser = useSelector(selectCurrentUser);
   const [logoutApi] = useLogoutMutation();
+
+  const adminName = currentUser?.Name || currentUser?.name || "Administrator";
+  const adminEmail = currentUser?.Email || currentUser?.email || "Admin account";
+  const adminInitials = adminName
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0])
+    .join("")
+    .toUpperCase();
 
   const allItems = navGroups.flatMap((group) => group.items);
 
@@ -126,12 +134,13 @@ const AdminLayout = () => {
       // Clear local session state even if network request fails.
     }
     dispatch(logoutSuccess());
-    navigate("/login", { replace: true });
+    resetUserApiCaches(dispatch);
+    navigate("/auth?mode=login", { replace: true });
   };
 
   return (
     <>
-    <div className="min-h-screen bg-app text-neutral-800">
+    <div className="min-h-screen overflow-x-clip bg-app text-neutral-800">
       {/* Mobile overlay */}
       {sidebarOpen && (
         <button
@@ -144,7 +153,7 @@ const AdminLayout = () => {
 
       {/* Sidebar */}
       <aside
-        className={`fixed bottom-3 left-3 top-3 z-50 flex w-[264px] flex-col
+        className={`fixed bottom-3 left-3 top-3 z-50 flex w-[250px] xl:w-[264px] flex-col
           rounded-[28px] bg-surface-muted text-neutral-500 shadow-xl shadow-black/5
           transition-[transform,opacity,visibility] duration-300 ease-in-out
           ${
@@ -159,7 +168,7 @@ const AdminLayout = () => {
           }`}
       >
         {/* Brand */}
-        <div className="flex h-[84px] items-center justify-between px-6">
+        <div className="flex h-[72px] shrink-0 items-center justify-between px-5 xl:h-[80px] xl:px-6">
           <button
             type="button"
             onClick={() => navigate("/admin/dashboard")}
@@ -190,7 +199,7 @@ const AdminLayout = () => {
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 space-y-7 overflow-y-auto pb-4 pt-3">
+        <nav className="flex-1 space-y-5 overflow-y-auto pb-3 pt-2 xl:space-y-6">
           {navGroups.map((group) => (
             <div key={group.title}>
               <p className="mb-2 px-6 text-xs font-medium text-neutral-400">
@@ -249,16 +258,16 @@ const AdminLayout = () => {
             <div className="pointer-events-none absolute -right-2 -top-2 h-16 w-16 rounded-full border border-white/10" />
 
             <div className="relative flex items-center gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-400 text-lg font-bold text-brand-950">
-                A
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-400 text-sm font-bold text-brand-950">
+                {adminInitials || "A"}
               </div>
 
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold">
-                  Administrator
+                  {adminName}
                 </p>
-                <p className="mt-0.5 text-xs text-white/60">
-                  System Management
+                <p className="mt-0.5 truncate text-xs text-white/60">
+                  {adminEmail}
                 </p>
               </div>
             </div>
@@ -291,13 +300,13 @@ const AdminLayout = () => {
 
       {/* Main section */}
       <div
-        className={`min-h-screen p-3 transition-[margin,padding] duration-300 ease-in-out ${
-          collapsed ? "md:ml-0 md:pl-3" : "md:ml-[288px] md:pl-1"
+        className={`min-h-screen min-w-0 p-2.5 sm:p-3 transition-[margin,padding] duration-300 ease-in-out ${
+          collapsed ? "md:ml-0 md:pl-3" : "md:ml-[268px] xl:ml-[288px] md:pl-1"
         }`}
       >
         {/* Top navbar */}
         <header className="sticky top-3 z-30 rounded-[28px] bg-surface-muted/95 backdrop-blur-xl">
-          <div className="flex h-[76px] items-center justify-between gap-3 px-4 sm:px-6">
+          <div className="flex min-h-[70px] items-center justify-between gap-3 px-4 py-2 sm:px-6">
             <div className="flex min-w-0 items-center gap-3">
               <button
                 type="button"
@@ -341,7 +350,7 @@ const AdminLayout = () => {
             <div className="flex shrink-0 items-center gap-2 sm:gap-3">
               <NotificationBell role="admin" />
 
-              <div className="hidden items-center gap-2 rounded-full bg-gradient-to-r from-brand-600 to-brand-900 px-4 py-2.5 sm:flex">
+              <div className="hidden items-center gap-2 rounded-full bg-gradient-to-r from-brand-600 to-brand-900 px-3.5 py-2 lg:flex">
                 <span className="h-2 w-2 rounded-full bg-brand-400" />
                 <span className="text-xs font-semibold text-white">
                   Admin Panel
@@ -354,15 +363,15 @@ const AdminLayout = () => {
                   onClick={() => setAccountMenuOpen((open) => !open)}
                   aria-expanded={accountMenuOpen}
                   aria-haspopup="menu"
-                  className="flex items-center gap-3 rounded-full bg-white p-1.5 pr-3 shadow-sm transition hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/50 sm:pr-4"
+                  className="flex items-center gap-2.5 rounded-full bg-white p-1.5 pr-3 shadow-sm transition hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/50 sm:pr-4"
                 >
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-brand-400 to-brand-600 text-sm font-bold text-white">
-                    A
+                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-brand-400 to-brand-600 text-xs font-bold text-white sm:h-10 sm:w-10 sm:text-sm">
+                    {adminInitials || "A"}
                   </div>
 
-                  <div className="hidden text-left sm:block">
-                    <p className="text-sm font-semibold text-brand-900">
-                      Admin Account
+                  <div className="hidden max-w-[140px] text-left sm:block">
+                    <p className="truncate text-sm font-semibold text-brand-900">
+                      {adminName}
                     </p>
                     <p className="text-[11px] text-neutral-500">
                       Manage account
@@ -391,11 +400,11 @@ const AdminLayout = () => {
                       className="absolute right-0 top-[calc(100%+12px)] z-50 w-56 overflow-hidden rounded-2xl border border-neutral-100 bg-white p-2 shadow-xl shadow-black/10"
                     >
                       <div className="border-b border-neutral-100 px-3 py-2.5">
-                        <p className="text-sm font-semibold text-brand-900">
-                          Administrator
+                        <p className="truncate text-sm font-semibold text-brand-900">
+                          {adminName}
                         </p>
-                        <p className="mt-0.5 text-xs text-neutral-400">
-                          Admin account
+                        <p className="mt-0.5 truncate text-xs text-neutral-400">
+                          {adminEmail}
                         </p>
                       </div>
 
@@ -433,7 +442,7 @@ const AdminLayout = () => {
         </header>
 
         {/* Page content */}
-        <main className="mx-auto mt-3 w-full max-w-[1800px] rounded-[28px] bg-surface-muted p-4 sm:p-6 lg:p-8">
+        <main className="mx-auto mt-3 w-full min-w-0 max-w-[1800px] rounded-[28px] bg-surface-muted p-3.5 sm:p-5 lg:p-7">
           <Outlet />
         </main>
 

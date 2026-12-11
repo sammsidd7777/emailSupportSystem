@@ -15,7 +15,8 @@ import {
 } from "lucide-react";
 
 import { logoutSuccess, selectCurrentUser } from "../services/authSlice";
-import { useLogoutMutation, authApi } from "../services/RTK/authApi";
+import { useLogoutMutation } from "../services/RTK/authApi";
+import { resetUserApiCaches } from "../utils/sessionCleanup";
 import AIChatWidget from "../aiChatBot/AIChatWidget";
 import FloatingDock from "../components/common/FloatingDock";
 import useSidebarCollapse from "../hooks/useSidebarCollapse";
@@ -103,19 +104,17 @@ const UserLayout = () => {
       await logout().unwrap();
     } catch (error) {
       console.error("Logout API failed:", error);
+    } finally {
+      dispatch(logoutSuccess());
+      resetUserApiCaches(dispatch);
       setLoggingOut(false);
-      return;
+      navigate("/auth?mode=login", { replace: true });
     }
-
-    dispatch(logoutSuccess());
-    dispatch(authApi.util.resetApiState());
-
-    navigate("/auth?mode=login", { replace: true });
   };
 
   return (
     <>
-      <div className="min-h-screen bg-slate-50 text-slate-800">
+      <div className="min-h-screen overflow-x-clip bg-slate-50 text-slate-800">
         {/* Mobile overlay */}
         {sidebarOpen && (
           <button
@@ -128,7 +127,7 @@ const UserLayout = () => {
 
         {/* Sidebar */}
         <aside
-          className={`fixed inset-y-0 left-0 z-50 flex w-[270px] flex-col border-r border-slate-200 bg-white shadow-xl shadow-slate-900/5 transition-[transform,opacity,visibility] duration-300 ease-in-out md:shadow-none ${
+          className={`fixed inset-y-0 left-0 z-50 flex w-[252px] xl:w-[270px] flex-col border-r border-slate-200 bg-white shadow-xl shadow-slate-900/5 transition-[transform,opacity,visibility] duration-300 ease-in-out md:shadow-none ${
             sidebarOpen ? "translate-x-0" : "-translate-x-full"
           } ${
             collapsed
@@ -280,8 +279,8 @@ const UserLayout = () => {
 
         {/* Main content */}
         <div
-          className={`min-h-screen transition-[margin] duration-300 ease-in-out ${
-            collapsed ? "md:ml-0" : "md:ml-[270px]"
+          className={`min-h-screen min-w-0 transition-[margin] duration-300 ease-in-out ${
+            collapsed ? "md:ml-0" : "md:ml-[252px] xl:ml-[270px]"
           }`}
         >
           {/* Topbar */}

@@ -20,6 +20,21 @@ export const ticketApi = createApi({
         body: ticketData,
       }),
       invalidatesTags: ["Tickets"],
+      async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
+        try {
+          await queryFulfilled;
+          dispatch({
+            type: "adminApi/invalidateTags",
+            payload: ["AdminTickets", "AdminDashboard"],
+          });
+          dispatch({
+            type: "agentApi/invalidateTags",
+            payload: ["AgentUnassignedTickets"],
+          });
+        } catch {
+          /* ignore */
+        }
+      },
     }),
 
     getMyTickets: builder.query({
@@ -38,41 +53,90 @@ export const ticketApi = createApi({
       providesTags: ["Tickets"],
     }),
 
-   assignTicket: builder.mutation({
-  query: ({ ticketId,agentId  }) => ({
-    url: `/tickets/${ticketId}/assign`,
-    method: "PATCH",
-    body: { agentId },
-  }),
-}), 
+    assignTicket: builder.mutation({
+      query: ({ ticketId, agentId }) => ({
+        url: `/tickets/${ticketId}/assign`,
+        method: "PATCH",
+        body: { agentId },
+      }),
+      invalidatesTags: ["Tickets"],
+      async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
+        try {
+          await queryFulfilled;
+          dispatch({
+            type: "adminApi/invalidateTags",
+            payload: ["AdminTickets", "AdminDashboard"],
+          });
+          dispatch({
+            type: "agentApi/invalidateTags",
+            payload: ["AgentTickets", "AgentUnassignedTickets"],
+          });
+        } catch {
+          /* ignore */
+        }
+      },
+    }),
+
     unassignTicket: builder.query({
-        query:(id)=>`/tickets/:${id}/unassign`
+      query: (id) => `/tickets/${id}/unassign`,
     }),
 
     assignTicketList: builder.query({
-      query: () => "/tickets/assigned-tickets",
+      query: () => "/tickets/all-tickets",
+      providesTags: ["Tickets"],
     }),
+
     unassignTicketList: builder.query({
       query: () => "/tickets/unassigned-tickets",
+      providesTags: ["Tickets"],
     }),
 
+    bulkAssignTickets: builder.mutation({
+      query: ({ ticketIds, agentId }) => ({
+        url: "/admin/tickets/bulk-assign",
+        method: "PUT",
+        body: { ticketIds, agentId },
+      }),
+      invalidatesTags: ["Tickets"],
+      async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
+        try {
+          await queryFulfilled;
+          dispatch({
+            type: "adminApi/invalidateTags",
+            payload: ["AdminTickets", "AdminDashboard"],
+          });
+          dispatch({
+            type: "agentApi/invalidateTags",
+            payload: ["AgentTickets", "AgentUnassignedTickets"],
+          });
+        } catch {
+          /* ignore */
+        }
+      },
+    }),
 
-bulkAssignTickets: builder.mutation({
-  query: ({ ticketIds, agentId }) => ({
-    url: "/admin/tickets/bulk-assign",
-    method: "PUT",
-    body: { ticketIds, agentId },
-  }),
-  invalidatesTags: ["Tickets"],
-}),
-
-autoAssignTickets: builder.mutation({
-  query: () => ({
-    url: "/admin/tickets/auto-assign",
-    method: "PUT",
-  }),
-  invalidatesTags: ["Tickets"],
-}),
+    autoAssignTickets: builder.mutation({
+      query: () => ({
+        url: "/admin/tickets/auto-assign",
+        method: "PUT",
+      }),
+      invalidatesTags: ["Tickets"],
+      async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
+        try {
+          await queryFulfilled;
+          dispatch({
+            type: "adminApi/invalidateTags",
+            payload: ["AdminTickets", "AdminDashboard"],
+          });
+          dispatch({
+            type: "agentApi/invalidateTags",
+            payload: ["AgentTickets", "AgentUnassignedTickets"],
+          });
+        } catch {
+          /* ignore */
+        }
+      },
+    }),
 
   }),
 });

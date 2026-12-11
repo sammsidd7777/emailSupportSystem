@@ -30,11 +30,15 @@ const getArray = (...values) => {
   return values.find(Array.isArray) ?? [];
 };
 
-const getTicketStatus = (ticket) =>
-  String(getValue(ticket, "Status", "status") || "open")
+const getTicketStatus = (ticket) => {
+  const s = String(getValue(ticket, "Status", "status") || "open")
     .toLowerCase()
     .replaceAll("_", " ")
+    .replaceAll("-", " ")
+    .replace(/\s+/g, " ")
     .trim();
+  return s === "progress" ? "in progress" : s;
+};
 
 const getTicketPriority = (ticket) =>
   String(getValue(ticket, "Priority", "priority") || "medium")
@@ -129,7 +133,7 @@ function StatCard({
         </span>
       </div>
 
-      <p className="mt-4 text-5xl font-semibold tracking-tight">
+      <p className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl xl:text-5xl">
         {loading ? (
           <span
             className={`inline-block h-11 w-20 animate-pulse rounded-xl ${
@@ -190,7 +194,13 @@ function AttentionCard({
   );
 }
 
-function ResolutionGauge({ percent, resolvedCount, link, loading }) {
+function ResolutionGauge({
+  percent,
+  resolvedCount,
+  closedCount = 0,
+  link,
+  loading,
+}) {
   const safePercent = Math.min(
     100,
     Math.max(0, Math.round(Number(percent) || 0))
@@ -241,7 +251,7 @@ function ResolutionGauge({ percent, resolvedCount, link, loading }) {
       </div>
 
       <p className="mt-4 text-center text-xs text-neutral-500">
-        {resolvedCount} ticket(s) resolved or closed
+        {resolvedCount} resolved · {closedCount} closed
       </p>
     </Link>
   );
@@ -336,8 +346,12 @@ export default function AdminDashboard() {
     return dateB - dateA;
   });
 
-  const resolvedTickets = tickets.filter((ticket) =>
-    ["resolved", "closed"].includes(getTicketStatus(ticket))
+  const resolvedTickets = tickets.filter(
+    (ticket) => getTicketStatus(ticket) === "resolved"
+  );
+
+  const closedTickets = tickets.filter(
+    (ticket) => getTicketStatus(ticket) === "closed"
   );
 
   const openTickets = tickets.filter((ticket) =>
@@ -350,16 +364,20 @@ export default function AdminDashboard() {
 
   const unassignedTickets = tickets.filter((ticket) => {
     const assigned = getAssignedAgent(ticket);
+    const st = getTicketStatus(ticket);
 
     return (
-      !assigned ||
-      assigned === null ||
-      (typeof assigned === "string" && !assigned.trim())
+      (!assigned ||
+        assigned === null ||
+        (typeof assigned === "string" && !assigned.trim())) &&
+      !["resolved", "closed"].includes(st)
     );
   });
 
-  const urgentTickets = tickets.filter((ticket) =>
-    ["high", "urgent"].includes(getTicketPriority(ticket))
+  const urgentTickets = tickets.filter(
+    (ticket) =>
+      ["high", "urgent"].includes(getTicketPriority(ticket)) &&
+      !["resolved", "closed"].includes(getTicketStatus(ticket))
   );
 
   const totalTickets =
@@ -381,6 +399,9 @@ export default function AdminDashboard() {
   const resolvedCount =
     statsFromApi.resolvedTickets ?? resolvedTickets.length;
 
+  const closedCount =
+    statsFromApi.closedTickets ?? closedTickets.length;
+
   const openCount = statsFromApi.openTickets ?? openTickets.length;
 
   const pendingCount =
@@ -397,7 +418,11 @@ export default function AdminDashboard() {
   const resolutionRate =
     statsFromApi.resolutionRate ??
     (Number(totalTickets) > 0
-      ? Math.round((Number(resolvedCount) / Number(totalTickets)) * 100)
+      ? Math.round(
+          ((Number(resolvedCount) + Number(closedCount)) /
+            Number(totalTickets)) *
+            100
+        )
       : 0);
 
   const recentTickets =
@@ -481,7 +506,7 @@ export default function AdminDashboard() {
         {/* Page heading */}
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-4xl font-semibold tracking-tight text-brand-900 sm:text-5xl">
+            <h1 className="text-3xl font-semibold tracking-tight text-brand-900 sm:text-4xl xl:text-5xl">
               Admin Dashboard
             </h1>
 
@@ -583,7 +608,8 @@ export default function AdminDashboard() {
             <ResolutionGauge
               percent={resolutionRate}
               resolvedCount={resolvedCount}
-              link="/admin/reports"
+              closedCount={closedCount}
+              link="/admin/tickets"
               loading={isLoading}
             />
           </div>
@@ -640,18 +666,18 @@ export default function AdminDashboard() {
             </div>
           ) : (
             <div className="overflow-x-auto px-3 pb-3 sm:px-4 sm:pb-4">
-              <table className="w-full min-w-[850px] text-left text-sm">
+              <table className="w-full min-w-[660px] text-left text-sm">
                 <thead className="bg-surface-muted text-xs text-neutral-500">
                   <tr>
-                    <th className="rounded-l-2xl px-5 py-3.5 font-medium">
+                    <th className="rounded-l-2xl px-4 py-3.5 font-medium xl:px-5">
                       Ticket ID
                     </th>
-                    <th className="px-5 py-3.5 font-medium">Subject</th>
-                    <th className="px-5 py-3.5 font-medium">Priority</th>
-                    <th className="px-5 py-3.5 font-medium">Status</th>
-                    <th className="px-5 py-3.5 font-medium">Assigned To</th>
-                    <th className="px-5 py-3.5 font-medium">Created</th>
-                    <th className="rounded-r-2xl px-5 py-3.5 font-medium">
+                    <th className="px-4 py-3.5 font-medium xl:px-5">Subject</th>
+                    <th className="px-4 py-3.5 font-medium xl:px-5">Priority</th>
+                    <th className="px-4 py-3.5 font-medium xl:px-5">Status</th>
+                    <th className="px-4 py-3.5 font-medium xl:px-5">Assigned To</th>
+                    <th className="hidden px-4 py-3.5 font-medium xl:table-cell xl:px-5">Created</th>
+                    <th className="rounded-r-2xl px-4 py-3.5 font-medium xl:px-5">
                       Action
                     </th>
                   </tr>
@@ -715,7 +741,7 @@ export default function AdminDashboard() {
                           {agentName || "Unassigned"}
                         </td>
 
-                        <td className="whitespace-nowrap px-5 py-4 text-neutral-500">
+                        <td className="hidden whitespace-nowrap px-4 py-3.5 text-neutral-500 xl:table-cell xl:px-5">
                           {formatDate(getTicketDate(ticket))}
                         </td>
 

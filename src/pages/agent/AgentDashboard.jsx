@@ -24,11 +24,14 @@ import AgentAccessRequestsPanel from "../../components/impersonation/AgentAccess
 /* ------------------------------------------------------------------ */
 /* Helpers (logic unchanged)                                           */
 /* ------------------------------------------------------------------ */
-const normalize = (value) =>
-  String(value || "open")
+const normalize = (value) => {
+  const s = String(value || "open")
     .trim()
     .toLowerCase()
-    .replace(/[_-]/g, " ");
+    .replace(/[_-]+/g, " ")
+    .replace(/\s+/g, " ");
+  return s === "progress" ? "in progress" : s;
+};
 
 const getStatus = (ticket) => normalize(ticket.status || ticket.Status);
 
@@ -272,9 +275,9 @@ export default function AgentDashboard() {
       <AgentAccessRequestsPanel />
 
       {/* ---------- Hero ---------- */}
-      <section className="relative overflow-hidden rounded-[28px] border border-white/80 bg-gradient-to-br from-[#fdeee6] via-[#f6f2fc] to-[#e2ebfc] p-6 sm:p-8">
-        <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr] lg:items-center">
-          <div>
+      <section className="relative overflow-hidden rounded-[28px] border border-white/80 bg-gradient-to-br from-[#fdeee6] via-[#f6f2fc] to-[#e2ebfc] p-5 sm:p-6 lg:p-8">
+        <div className="grid gap-6 lg:grid-cols-[1.25fr_1fr] lg:items-center">
+          <div className="min-w-0">
             <p className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3.5 py-1.5 text-xs text-neutral-600">
               <Headset size={14} />
               Agent workspace ·{" "}
@@ -285,7 +288,7 @@ export default function AgentDashboard() {
               })}
             </p>
 
-            <h1 className="mt-5 text-4xl font-medium leading-[1.1] tracking-tight sm:text-5xl">
+            <h1 className="mt-5 text-3xl font-medium leading-[1.1] tracking-tight sm:text-4xl xl:text-5xl">
               {greeting},
               <br />
               Agent.

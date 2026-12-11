@@ -66,9 +66,11 @@
   box-sizing: border-box;
 }
 
+html,
 body {
   margin: 0;
   min-width: 320px;
+  overflow-x: hidden;
   font-family: Inter, Arial, sans-serif;
   background: var(--app-bg);
   color: var(--text);

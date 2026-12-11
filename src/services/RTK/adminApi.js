@@ -30,7 +30,7 @@ export const adminApi = createApi({
 
     // Unassigned tickets
     getUnassignedTickets: builder.query({
-      query: () => "/tickets/unassigned",
+      query: () => "/tickets/unassigned-tickets",
       providesTags: ["AdminTickets"],
     }),
 
@@ -40,7 +40,7 @@ export const adminApi = createApi({
       providesTags: ["AdminDashboard"],
     }),
 
-    // Assign ticket to agent
+    // Assign / reassign ticket to agent
     assignTicket: builder.mutation({
       query: ({ ticketId, agentId }) => ({
         url: `/tickets/${ticketId}/assign`,
@@ -48,6 +48,18 @@ export const adminApi = createApi({
         body: { agentId },
       }),
       invalidatesTags: ["AdminTickets", "AdminDashboard"],
+      async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
+        try {
+          await queryFulfilled;
+          dispatch({ type: "ticketApi/invalidateTags", payload: ["Tickets"] });
+          dispatch({
+            type: "agentApi/invalidateTags",
+            payload: ["AgentTickets", "AgentUnassignedTickets"],
+          });
+        } catch {
+          /* ignore */
+        }
+      },
     }),
 
     // Get all users

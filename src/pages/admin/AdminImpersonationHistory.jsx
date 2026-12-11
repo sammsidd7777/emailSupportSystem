@@ -140,16 +140,16 @@ export default function AdminImpersonationHistory() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[980px] text-left text-sm">
+            <table className="w-full min-w-[680px] text-left text-sm">
               <thead className="bg-surface-muted text-xs uppercase tracking-wider text-neutral-500">
                 <tr>
-                  <th className="px-5 py-3.5 font-semibold">Admin</th>
-                  <th className="px-5 py-3.5 font-semibold">Agent</th>
-                  <th className="px-5 py-3.5 font-semibold">Reason</th>
-                  <th className="px-5 py-3.5 font-semibold">Requested / Responded</th>
-                  <th className="px-5 py-3.5 font-semibold">Session Window</th>
-                  <th className="px-5 py-3.5 font-semibold">Status</th>
-                  <th className="px-5 py-3.5 text-right font-semibold">Audit Trail</th>
+                  <th className="px-4 py-3.5 font-semibold xl:px-5">Admin</th>
+                  <th className="px-4 py-3.5 font-semibold xl:px-5">Agent</th>
+                  <th className="px-4 py-3.5 font-semibold xl:px-5">Reason</th>
+                  <th className="hidden px-4 py-3.5 font-semibold xl:table-cell xl:px-5">Requested / Responded</th>
+                  <th className="px-4 py-3.5 font-semibold xl:px-5">Session Window</th>
+                  <th className="px-4 py-3.5 font-semibold xl:px-5">Status</th>
+                  <th className="px-4 py-3.5 text-right font-semibold xl:px-5">Audit Trail</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-100">
@@ -170,7 +170,7 @@ export default function AdminImpersonationHistory() {
                     <td className="max-w-xs px-5 py-4">
                       <p className="line-clamp-2 text-xs text-neutral-700">{rec.Reason}</p>
                     </td>
-                    <td className="px-5 py-4 text-xs text-neutral-600">
+                    <td className="hidden px-4 py-3.5 text-xs text-neutral-600 xl:table-cell xl:px-5">
                       <p>Req: {formatDateTime(rec.createdAt)}</p>
                       <p className="mt-0.5 text-neutral-400">
                         Resp: {formatDateTime(rec.RespondedAt)}

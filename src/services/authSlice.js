@@ -1,4 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
+import { clearUserSessionStorage } from "../utils/sessionCleanup";
 
 const STORAGE_KEY = "user";
 
@@ -33,6 +34,7 @@ const authSlice = createSlice({
 
   reducers: {
     loginSuccess: (state, action) => {
+      clearUserSessionStorage();
       state.user = action.payload;
       state.isAuthenticated = true;
       state.isBootstrapping = false;
@@ -109,8 +111,7 @@ const authSlice = createSlice({
       state.isBootstrapping = false;
       state.impersonation = emptyImpersonation;
 
-      localStorage.removeItem(STORAGE_KEY);
-      localStorage.removeItem("accessToken");
+      clearUserSessionStorage();
     },
   },
 });

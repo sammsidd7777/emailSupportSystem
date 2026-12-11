@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { useDispatch } from "react-redux";
 import { loginSuccess } from "../../services/authSlice";
+import { resetUserApiCaches } from "../../utils/sessionCleanup";
 
 const initialValues = {
   Name: "",
@@ -198,6 +199,7 @@ export default function Auth() {
           throw new Error("User details not found in login response");
         }
 
+        resetUserApiCaches(dispatch);
         dispatch(loginSuccess(user));
         goToDashboard(res);
         return;
@@ -215,6 +217,7 @@ export default function Auth() {
           throw new Error("User details not found in login response");
         }
 
+        resetUserApiCaches(dispatch);
         dispatch(loginSuccess(user));
 
         goToDashboard(res);

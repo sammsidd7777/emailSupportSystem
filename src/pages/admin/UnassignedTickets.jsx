@@ -595,10 +595,10 @@ export default function UnassignedTickets() {
             </div>
           ) : (
             <div className="overflow-x-auto p-3 sm:p-4">
-              <table className="w-full min-w-[960px] text-left">
+              <table className="w-full min-w-[700px] text-left">
                 <thead className="bg-surface-muted text-xs text-neutral-500">
                   <tr>
-                    <th className="rounded-l-2xl px-5 py-3.5 font-medium">
+                    <th className="rounded-l-2xl px-4 py-3.5 font-medium xl:px-5">
                       <input
                         type="checkbox"
                         checked={allFilteredSelected}
@@ -607,14 +607,14 @@ export default function UnassignedTickets() {
                         className="h-4 w-4 cursor-pointer accent-brand-600"
                       />
                     </th>
-                    <th className="px-5 py-3.5 font-medium">Ticket</th>
-                    <th className="px-5 py-3.5 font-medium">Requester</th>
-                    <th className="px-5 py-3.5 font-medium">Priority</th>
-                    <th className="px-5 py-3.5 font-medium">Created</th>
-                    <th className="px-5 py-3.5 font-medium">
+                    <th className="px-4 py-3.5 font-medium xl:px-5">Ticket</th>
+                    <th className="px-4 py-3.5 font-medium xl:px-5">Requester</th>
+                    <th className="px-4 py-3.5 font-medium xl:px-5">Priority</th>
+                    <th className="hidden px-4 py-3.5 font-medium xl:table-cell xl:px-5">Created</th>
+                    <th className="px-4 py-3.5 font-medium xl:px-5">
                       Assign Agent
                     </th>
-                    <th className="rounded-r-2xl px-5 py-3.5 font-medium">
+                    <th className="rounded-r-2xl px-4 py-3.5 font-medium xl:px-5">
                       Action
                     </th>
                   </tr>
@@ -702,7 +702,7 @@ export default function UnassignedTickets() {
                         </td>
 
                         {/* Created date */}
-                        <td className="px-5 py-4 text-sm text-neutral-500">
+                        <td className="hidden px-4 py-3.5 text-sm text-neutral-500 xl:table-cell xl:px-5">
                           {createdAt
                             ? new Date(
                                 createdAt
@@ -711,7 +711,7 @@ export default function UnassignedTickets() {
                         </td>
 
                         {/* Agent dropdown */}
-                        <td className="px-5 py-4">
+                        <td className="px-4 py-3.5 xl:px-5">
                           <select
                             value={
                               selectedAgents[ticketId] || ""
@@ -727,7 +727,7 @@ export default function UnassignedTickets() {
                               agents.length === 0 ||
                               assigningId === ticketId
                             }
-                            className="w-56 rounded-full border border-neutral-200 bg-surface-muted px-4 py-2.5 text-sm text-neutral-700 outline-none transition hover:border-brand-600/50 focus:border-brand-600 focus:ring-4 focus:ring-brand-600/15 disabled:cursor-not-allowed disabled:opacity-60"
+                            className="w-44 rounded-full border border-neutral-200 bg-surface-muted px-3.5 py-2 text-sm text-neutral-700 outline-none transition hover:border-brand-600/50 focus:border-brand-600 focus:ring-4 focus:ring-brand-600/15 disabled:cursor-not-allowed disabled:opacity-60 xl:w-56 xl:px-4 xl:py-2.5"
                           >
                             <option value="">
                               {loadingAgents

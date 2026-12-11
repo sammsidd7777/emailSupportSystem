@@ -42,6 +42,7 @@ export default function ImpersonationManager() {
   const {
     data: sessionData,
     error: sessionError,
+    isFetching: isSessionFetching,
   } = useGetImpersonationSessionQuery(undefined, {
     skip: !isAuthenticated,
     pollingInterval: isImpersonating ? 5000 : 0,
@@ -50,6 +51,10 @@ export default function ImpersonationManager() {
   useEffect(() => {
     if (!isAuthenticated) {
       dispatch(finishBootstrap());
+      return;
+    }
+
+    if (isSessionFetching) {
       return;
     }
 
@@ -79,7 +84,7 @@ export default function ImpersonationManager() {
     }
 
     dispatch(syncSessionState(sessionData));
-  }, [sessionData, sessionError, isAuthenticated, dispatch, navigate]);
+  }, [sessionData, sessionError, isSessionFetching, isAuthenticated, dispatch, navigate]);
 
   // 2. Admin auto-switch watcher: poll for approved requests when Admin is logged in normally
   const isNormalAdmin = isAuthenticated && role === "admin" && !isImpersonating;

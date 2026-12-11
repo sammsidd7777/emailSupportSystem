@@ -19,11 +19,14 @@ import { useGetMyAssignedTicketsQuery } from "../../services/RTK/agentApi";
 /* Helpers                                                             */
 /* ------------------------------------------------------------------ */
 // "in_progress", "In Progress", "in-progress" -> "in progress"
-const normalize = (value) =>
-  String(value || "open")
+const normalize = (value) => {
+  const s = String(value || "open")
     .trim()
     .toLowerCase()
-    .replace(/[_-]/g, " ");
+    .replace(/[_-]+/g, " ")
+    .replace(/\s+/g, " ");
+  return s === "progress" ? "in progress" : s;
+};
 
 const cap = (value) => value.replace(/\b\w/g, (l) => l.toUpperCase());
 
