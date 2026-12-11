@@ -11,7 +11,6 @@ import {
   CheckCircle2,
   Clock3,
   X,
-  SlidersHorizontal,
 } from "lucide-react";
 import { useGetMyTicketsQuery } from "../../services/RTK/ticketApi";
 
@@ -24,18 +23,23 @@ const statusTabs = [
   { value: "closed", label: "Closed" },
 ];
 
+/* ---------- Design tokens (shared with AdminProfile / UserLayout / UserDashboard) ---------- */
+const focusRing =
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600";
+
+const cardClass =
+  "rounded-3xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)]";
+
+const primaryButton = `inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 text-sm font-semibold text-white shadow-sm shadow-emerald-900/10 transition duration-200 hover:bg-emerald-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 ${focusRing}`;
+
+const secondaryButton = `inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition duration-200 hover:border-slate-300 hover:bg-slate-50 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 ${focusRing}`;
+
 export default function MyTickets() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
 
-  const {
-    data,
-    isLoading,
-    isFetching,
-    isError,
-    error,
-    refetch,
-  } = useGetMyTicketsQuery();
+  const { data, isLoading, isFetching, isError, error, refetch } =
+    useGetMyTicketsQuery();
 
   const tickets = Array.isArray(data)
     ? data
@@ -77,12 +81,8 @@ export default function MyTickets() {
       .join(" ")
       .toLowerCase();
 
-    const matchesSearch = searchableText.includes(
-      search.trim().toLowerCase()
-    );
-
-    const matchesStatus =
-      status === "all" || getStatus(ticket) === status;
+    const matchesSearch = searchableText.includes(search.trim().toLowerCase());
+    const matchesStatus = status === "all" || getStatus(ticket) === status;
 
     return matchesSearch && matchesStatus;
   });
@@ -109,11 +109,7 @@ export default function MyTickets() {
       resolved: "bg-emerald-50 text-emerald-700 ring-emerald-200",
       closed: "bg-slate-100 text-slate-600 ring-slate-200",
     };
-
-    return (
-      styles[normalizeStatus(value)] ||
-      "bg-slate-100 text-slate-600 ring-slate-200"
-    );
+    return styles[normalizeStatus(value)] || "bg-slate-100 text-slate-600 ring-slate-200";
   };
 
   const statusRail = (value = "") => {
@@ -121,10 +117,9 @@ export default function MyTickets() {
       open: "bg-blue-400",
       pending: "bg-amber-400",
       "in progress": "bg-violet-400",
-      resolved: "bg-emerald-400",
+      resolved: "bg-emerald-500",
       closed: "bg-slate-300",
     };
-
     return rails[normalizeStatus(value)] || "bg-slate-300";
   };
 
@@ -135,7 +130,6 @@ export default function MyTickets() {
       high: { text: "text-orange-700", dot: "bg-orange-500" },
       urgent: { text: "text-red-700", dot: "bg-red-500" },
     };
-
     return (
       styles[String(value).toLowerCase()] || {
         text: "text-slate-600",
@@ -146,10 +140,8 @@ export default function MyTickets() {
 
   const formatDate = (date) => {
     if (!date) return "—";
-
     const parsed = new Date(date);
     if (Number.isNaN(parsed.getTime())) return "—";
-
     return parsed.toLocaleDateString("en-IN", {
       day: "2-digit",
       month: "short",
@@ -163,39 +155,32 @@ export default function MyTickets() {
     error?.message ||
     "Unable to load tickets. Please try again.";
 
-  const goldButton =
-    "inline-flex items-center justify-center gap-2 rounded-xl border border-amber-200/50 bg-gradient-to-r from-amber-200 via-amber-400 to-amber-600 text-sm font-bold text-neutral-950 shadow-[0_10px_30px_rgba(217,160,40,0.3),inset_0_1px_0_rgba(255,255,255,0.5)] transition hover:-translate-y-0.5 hover:brightness-110 disabled:opacity-60";
-
   return (
     <div className="w-full min-w-0 space-y-6 pb-8">
       {/* ---------- Heading band ---------- */}
-      <header className="relative overflow-hidden rounded-[24px] border border-amber-200/15 bg-[#0a0907] p-6 text-white shadow-[0_22px_50px_rgba(20,15,5,0.3),inset_0_1px_0_rgba(253,234,168,0.12)] sm:p-8">
-        <div className="pointer-events-none absolute -left-16 -top-24 h-64 w-64 rounded-full bg-amber-600/25 blur-[100px]" />
-        <div className="pointer-events-none absolute -bottom-24 right-16 h-60 w-60 rounded-full bg-yellow-500/15 blur-[100px]" />
-
+      <header
+        className="relative overflow-hidden rounded-[28px] p-6 text-white shadow-[0_20px_50px_-20px_rgba(6,78,59,0.55)] sm:p-8"
+        style={{
+          backgroundColor: "#064e3b",
+          backgroundImage:
+            "radial-gradient(circle at 15% 10%, rgba(52,211,153,.35), transparent 45%), radial-gradient(circle at 90% 90%, rgba(16,185,129,.3), transparent 42%), linear-gradient(135deg, #064e3b, #047857)",
+        }}
+      >
         <div className="relative flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div>
             <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
               My tickets
             </h1>
 
-            <p className="mt-2 max-w-md text-sm leading-6 text-white/55">
+            <p className="mt-2 max-w-md text-sm leading-6 text-emerald-50/75">
               Every request you've raised, in one place. Search, filter and
               jump back into any conversation.
             </p>
 
             {!isLoading && !isError && (
               <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-4">
-                <HeaderStat
-                  icon={<Ticket size={16} />}
-                  label="Total"
-                  value={tickets.length}
-                />
-                <HeaderStat
-                  icon={<Clock3 size={16} />}
-                  label="Active"
-                  value={openTickets}
-                />
+                <HeaderStat icon={<Ticket size={16} />} label="Total" value={tickets.length} />
+                <HeaderStat icon={<Clock3 size={16} />} label="Active" value={openTickets} />
                 <HeaderStat
                   icon={<CheckCircle2 size={16} />}
                   label="Resolved"
@@ -207,7 +192,7 @@ export default function MyTickets() {
 
           <Link
             to="/user/create-ticket"
-            className={`${goldButton} min-h-11 self-start px-5 py-3 lg:self-auto`}
+            className="inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-xl bg-white px-5 py-3 text-sm font-semibold text-emerald-900 shadow-lg shadow-emerald-950/20 transition duration-200 hover:bg-emerald-50 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white lg:self-auto"
           >
             <Plus size={17} />
             New request
@@ -217,17 +202,15 @@ export default function MyTickets() {
 
       {/* ---------- Loading ---------- */}
       {isLoading && (
-        <div className="flex min-h-56 flex-col items-center justify-center rounded-2xl border border-amber-200/50 bg-white shadow-sm">
-          <LoaderCircle size={28} className="animate-spin text-amber-600" />
-          <p className="mt-3 text-sm text-slate-500">
-            Loading your tickets...
-          </p>
+        <div className={`flex min-h-56 flex-col items-center justify-center ${cardClass}`}>
+          <LoaderCircle size={28} className="animate-spin text-emerald-700" />
+          <p className="mt-3 text-sm text-slate-500">Loading your tickets...</p>
         </div>
       )}
 
       {/* ---------- Error ---------- */}
       {!isLoading && isError && (
-        <div className="rounded-2xl border border-red-200 bg-white p-8 text-center shadow-sm">
+        <div className={`border-red-200 p-8 text-center ${cardClass}`}>
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600">
             <AlertCircle size={22} />
           </div>
@@ -236,20 +219,15 @@ export default function MyTickets() {
             We couldn't load your tickets
           </h2>
 
-          <p className="mx-auto mt-2 max-w-lg text-sm text-slate-500">
-            {errorMessage}
-          </p>
+          <p className="mx-auto mt-2 max-w-lg text-sm text-slate-500">{errorMessage}</p>
 
           <button
             type="button"
-            onClick={refetch}
+            onClick={() => refetch()}
             disabled={isFetching}
-            className={`${goldButton} mt-5 px-5 py-2.5`}
+            className={`${primaryButton} mt-5 px-5 py-2.5`}
           >
-            <RefreshCw
-              size={15}
-              className={isFetching ? "animate-spin" : ""}
-            />
+            <RefreshCw size={15} className={isFetching ? "animate-spin" : ""} />
             Retry
           </button>
         </div>
@@ -259,7 +237,7 @@ export default function MyTickets() {
       {!isLoading && !isError && (
         <>
           {/* Search + filters */}
-          <section className="rounded-2xl border border-amber-200/50 bg-white p-4 shadow-[0_6px_24px_rgba(120,85,10,0.05)] sm:p-5">
+          <section className={`p-4 sm:p-5 ${cardClass}`}>
             <div className="flex flex-col gap-3 sm:flex-row">
               <div className="relative min-w-0 flex-1">
                 <Search
@@ -273,7 +251,7 @@ export default function MyTickets() {
                   onChange={(event) => setSearch(event.target.value)}
                   placeholder="Search by ID, subject or category"
                   aria-label="Search tickets"
-                  className="w-full rounded-xl border border-amber-200/70 bg-white py-3 pl-10 pr-10 text-sm outline-none transition placeholder:text-slate-400 hover:border-amber-300 focus:border-amber-400 focus:ring-4 focus:ring-amber-300/20"
+                  className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-10 text-sm text-slate-800 outline-none transition duration-200 placeholder:text-slate-400 hover:border-slate-300 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10 [&::-webkit-search-cancel-button]:hidden"
                 />
 
                 {search && (
@@ -281,7 +259,7 @@ export default function MyTickets() {
                     type="button"
                     onClick={() => setSearch("")}
                     aria-label="Clear search"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
                   >
                     <X size={16} />
                   </button>
@@ -290,14 +268,11 @@ export default function MyTickets() {
 
               <button
                 type="button"
-                onClick={refetch}
+                onClick={() => refetch()}
                 disabled={isFetching}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-amber-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-amber-50 disabled:opacity-60"
+                className={secondaryButton}
               >
-                <RefreshCw
-                  size={15}
-                  className={isFetching ? "animate-spin" : ""}
-                />
+                <RefreshCw size={15} className={isFetching ? "animate-spin" : ""} />
                 Refresh
               </button>
             </div>
@@ -306,13 +281,8 @@ export default function MyTickets() {
             <div
               role="tablist"
               aria-label="Filter by status"
-              className="mt-4 flex gap-2 overflow-x-auto pb-1"
+              className="mt-4 flex gap-1 overflow-x-auto rounded-2xl bg-slate-100/80 p-1"
             >
-              <SlidersHorizontal
-                size={16}
-                className="mr-1 mt-2.5 shrink-0 text-slate-400"
-              />
-
               {statusTabs.map((tab) => {
                 const active = status === tab.value;
 
@@ -323,18 +293,18 @@ export default function MyTickets() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setStatus(tab.value)}
-                    className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition ${
+                    className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition duration-200 ${focusRing} ${
                       active
-                        ? "border-amber-300 bg-gradient-to-r from-amber-100 to-amber-50 text-amber-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]"
-                        : "border-transparent text-slate-500 hover:bg-amber-50 hover:text-slate-800"
+                        ? "bg-white text-emerald-800 shadow-sm"
+                        : "text-slate-600 hover:text-slate-900"
                     }`}
                   >
                     {tab.label}
                     <span
-                      className={`rounded-full px-2 py-0.5 text-[11px] ${
+                      className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                         active
-                          ? "bg-amber-300/50 text-amber-900"
-                          : "bg-slate-100 text-slate-500"
+                          ? "bg-emerald-100 text-emerald-800"
+                          : "bg-slate-200/70 text-slate-500"
                       }`}
                     >
                       {countFor(tab.value)}
@@ -349,33 +319,26 @@ export default function MyTickets() {
           <section>
             <div className="mb-3 flex items-center justify-between gap-3 px-1">
               <p className="text-sm text-slate-500">
-                <span className="font-semibold text-slate-800">
-                  {filteredTickets.length}
-                </span>{" "}
+                <span className="font-semibold text-slate-900">{filteredTickets.length}</span>{" "}
                 {filteredTickets.length === 1 ? "ticket" : "tickets"} found
               </p>
 
               {isFetching && !isLoading && (
                 <span className="inline-flex items-center gap-2 text-xs text-slate-500">
-                  <LoaderCircle
-                    size={15}
-                    className="animate-spin text-amber-600"
-                  />
+                  <LoaderCircle size={15} className="animate-spin text-emerald-700" />
                   Updating
                 </span>
               )}
             </div>
 
             {filteredTickets.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-amber-300/60 bg-white/60 px-5 py-14 text-center">
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-200/60 bg-gradient-to-br from-amber-50 to-amber-100 text-amber-700">
+              <div className="rounded-3xl border border-dashed border-slate-300 bg-white/60 px-5 py-14 text-center">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100">
                   <Ticket size={26} />
                 </div>
 
                 <h3 className="mt-4 text-base font-semibold text-slate-900">
-                  {tickets.length === 0
-                    ? "No tickets yet"
-                    : "Nothing matches your search"}
+                  {tickets.length === 0 ? "No tickets yet" : "Nothing matches your search"}
                 </h3>
 
                 <p className="mx-auto mt-1.5 max-w-sm text-sm text-slate-500">
@@ -385,10 +348,7 @@ export default function MyTickets() {
                 </p>
 
                 {tickets.length === 0 && (
-                  <Link
-                    to="/user/create-ticket"
-                    className={`${goldButton} mt-5 px-5 py-3`}
-                  >
+                  <Link to="/user/create-ticket" className={`${primaryButton} mt-5 px-5 py-3`}>
                     <Plus size={16} />
                     Raise a request
                   </Link>
@@ -407,7 +367,7 @@ export default function MyTickets() {
                   return (
                     <li
                       key={id ?? ticketNumber}
-                      className="group relative flex flex-col gap-4 overflow-hidden rounded-2xl border border-amber-200/50 bg-white py-4 pl-6 pr-4 shadow-[0_6px_24px_rgba(120,85,10,0.04)] transition hover:border-amber-300 hover:shadow-[0_14px_36px_rgba(120,85,10,0.1)] md:flex-row md:items-center md:pr-5"
+                      className="group relative flex flex-col gap-4 overflow-hidden rounded-2xl border border-slate-200/80 bg-white py-4 pl-6 pr-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition duration-200 hover:border-emerald-200 hover:shadow-[0_12px_30px_-14px_rgba(6,78,59,0.25)] md:flex-row md:items-center md:pr-5"
                     >
                       <span
                         className={`absolute inset-y-0 left-0 w-1.5 ${statusRail(ticketStatus)}`}
@@ -416,22 +376,21 @@ export default function MyTickets() {
                       {/* Main info */}
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="rounded-md border border-amber-200/70 bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-800">
+                          <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">
                             {ticketNumber}
                           </span>
 
-                          <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs text-slate-600">
+                          <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">
                             {getCategory(ticket)}
                           </span>
                         </div>
 
-                        <p className="mt-2 truncate text-base font-semibold text-slate-800">
+                        <p className="mt-2 truncate text-base font-semibold text-slate-900">
                           {subject}
                         </p>
 
                         <p className="mt-1 text-xs text-slate-400">
-                          Opened{" "}
-                          {formatDate(ticket.createdAt ?? ticket.CreatedAt)}
+                          Opened {formatDate(ticket.createdAt ?? ticket.CreatedAt)}
                         </p>
                       </div>
 
@@ -453,7 +412,7 @@ export default function MyTickets() {
                         {id ? (
                           <Link
                             to={`/user/tickets/${id}`}
-                            className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-amber-700 transition hover:bg-amber-100/70 hover:text-amber-900"
+                            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50 hover:text-emerald-900 ${focusRing}`}
                           >
                             View
                             <ArrowRight
@@ -486,13 +445,13 @@ export default function MyTickets() {
 function HeaderStat({ icon, label, value }) {
   return (
     <div className="flex items-center gap-3">
-      <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-amber-300/25 bg-amber-300/10 text-amber-300">
+      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 text-emerald-200 ring-1 ring-white/20">
         {icon}
       </div>
 
       <div className="leading-none">
         <p className="text-2xl font-semibold tracking-tight">{value}</p>
-        <p className="mt-1 text-xs text-white/45">{label}</p>
+        <p className="mt-1 text-xs text-emerald-100/70">{label}</p>
       </div>
     </div>
   );

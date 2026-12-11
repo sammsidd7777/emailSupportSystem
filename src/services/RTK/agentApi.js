@@ -2,7 +2,7 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
 const API = (
-"https://email-support-system-spi.vercel.app/api"
+ "https://email-support-system-spi.vercel.app/api"
 ).replace(/\/$/, "");
 
 export const agentApi = createApi({
@@ -69,10 +69,25 @@ export const agentApi = createApi({
       query: () => "/profile",
       providesTags: ["AgentProfile"],
     }),
+
+getUnassignedTickets: builder.query({
+  query: () => "/tickets/unassigned",
+}),
+
+assignTicketToMe: builder.mutation({
+  query: (ticketId) => ({
+    url: `/tickets/${ticketId}/assign`,
+    method: "PATCH",
+  }),
+}),
+
+
   }),
 });
 
 export const {
+  useAssignTicketToMeMutation,
+  useGetUnassignedTicketsQuery,
   useGetMyAssignedTicketsQuery,
   useGetAgentTicketByIdQuery,
   useReplyToTicketMutation,

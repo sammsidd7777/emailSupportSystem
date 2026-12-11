@@ -1,7 +1,15 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, LoaderCircle } from "lucide-react";
+import {
+  ArrowLeft,
+  LoaderCircle,
+  AlertCircle,
+  ChevronDown,
+  Check,
+  Lightbulb,
+  Send,
+} from "lucide-react";
 import { useCreateTicketMutation } from "../../services/RTK/ticketApi";
 
 const priorityOptions = [
@@ -10,6 +18,22 @@ const priorityOptions = [
   { value: "high", label: "High", hint: "Blocking me", dot: "bg-orange-500" },
   { value: "urgent", label: "Urgent", hint: "Critical", dot: "bg-red-500" },
 ];
+
+const tips = [
+  "Say what you expected, and what happened instead.",
+  "Mention any error message exactly as you saw it.",
+  "List what you've already tried.",
+  "Save Urgent for issues that fully block your work.",
+];
+
+const DESCRIPTION_MAX = 5000;
+const DESCRIPTION_MIN = 10;
+
+/* ---------- Design tokens (shared across the portal) ---------- */
+const focusRing =
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600";
+
+const labelClass = "mb-1.5 block text-[13px] font-medium text-slate-700";
 
 const CreateTicket = () => {
   const navigate = useNavigate();
@@ -32,16 +56,14 @@ const CreateTicket = () => {
   });
 
   const description = watch("description") || "";
+  const subject = watch("subject") || "";
+  const selectedPriority = watch("priority");
 
   const inputClass = (error) =>
-    `w-full rounded-xl border bg-white px-4 py-3 text-sm text-slate-900
-    outline-none transition placeholder:text-slate-400
-    focus:border-amber-400 focus:ring-4 focus:ring-amber-300/20
-    disabled:cursor-not-allowed disabled:bg-slate-50
-    ${
+    `w-full rounded-xl border bg-white px-4 py-3 text-sm text-slate-900 outline-none transition duration-200 placeholder:text-slate-400 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500 ${
       error
-        ? "border-red-400"
-        : "border-amber-200/70 hover:border-amber-300"
+        ? "border-red-400 focus:border-red-500 focus:ring-4 focus:ring-red-500/10"
+        : "border-slate-200 hover:border-slate-300 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10"
     }`;
 
   const onSubmit = async (data) => {
@@ -55,10 +77,7 @@ const CreateTicket = () => {
         Description: data.description.trim(),
       }).unwrap();
 
-      const ticket =
-        result?.ticket ??
-        result?.data?.ticket ??
-        result?.data;
+      const ticket = result?.ticket ?? result?.data?.ticket ?? result?.data;
 
       if (!ticket?._id) {
         setApiError(
@@ -79,19 +98,31 @@ const CreateTicket = () => {
     }
   };
 
+  const FieldError = ({ id, error }) =>
+    error ? (
+      <p id={id} className="mt-1.5 flex items-center gap-1.5 text-xs text-red-600">
+        <AlertCircle size={13} className="shrink-0" />
+        {error.message}
+      </p>
+    ) : null;
+
+  const descLen = description.length;
+  const descTooShort = descLen > 0 && description.trim().length < DESCRIPTION_MIN;
+  const descNearLimit = descLen >= DESCRIPTION_MAX * 0.9;
+
   return (
     <div className="space-y-6 pb-8">
       {/* Page heading */}
       <div>
         <Link
           to="/user/my-tickets"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 transition hover:text-amber-700"
+          className={`inline-flex items-center gap-1.5 rounded-lg text-sm font-medium text-slate-500 transition hover:text-emerald-700 ${focusRing}`}
         >
           <ArrowLeft size={16} />
           Back to my tickets
         </Link>
 
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900">
+        <h1 className="mt-3 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
           Raise a request
         </h1>
 
@@ -102,43 +133,37 @@ const CreateTicket = () => {
 
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_320px]">
         {/* ---------- Form ---------- */}
-        <div className="overflow-hidden rounded-2xl border border-amber-200/50 bg-white shadow-[0_8px_30px_rgba(120,85,10,0.06)]">
-          <div className="h-1 bg-gradient-to-r from-amber-200 via-amber-400 to-amber-600" />
-
-          <div className="border-b border-amber-100 px-5 py-4 sm:px-7">
-            <h2 className="text-base font-semibold text-slate-900">
+        <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)]">
+          <div className="border-b border-slate-100 px-6 py-5 sm:px-8">
+            <h2 className="text-lg font-semibold tracking-tight text-slate-900">
               Request details
             </h2>
 
             <p className="mt-1 text-sm text-slate-500">
-              Fields marked with{" "}
-              <span className="text-red-500">*</span> are required.
+              Fields marked with <span className="text-red-500">*</span> are required.
             </p>
           </div>
 
-          <form
-            onSubmit={handleSubmit(onSubmit)}
-            className="space-y-6 p-5 sm:p-7"
-            noValidate
-          >
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-7 p-6 sm:p-8" noValidate>
             {/* API error */}
             {apiError && (
               <div
                 role="alert"
-                className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
               >
-                {apiError}
+                <AlertCircle size={18} className="mt-0.5 shrink-0" />
+                <p>{apiError}</p>
               </div>
             )}
 
             {/* Subject */}
             <div>
-              <label
-                htmlFor="subject"
-                className="mb-2 block text-sm font-medium text-slate-800"
-              >
-                Subject <span className="text-red-500">*</span>
-              </label>
+              <div className="flex items-center justify-between gap-3">
+                <label htmlFor="subject" className={labelClass}>
+                  Subject <span className="text-red-500">*</span>
+                </label>
+                <span className="mb-1.5 text-xs text-slate-400">{subject.length}/150</span>
+              </div>
 
               <input
                 id="subject"
@@ -146,12 +171,12 @@ const CreateTicket = () => {
                 maxLength={150}
                 placeholder="Give your issue a short title"
                 disabled={isLoading}
+                aria-invalid={!!errors.subject}
+                aria-describedby={errors.subject ? "subject-error" : undefined}
                 className={inputClass(errors.subject)}
                 {...register("subject", {
                   required: "Subject is required.",
-                  validate: (value) =>
-                    value.trim().length > 0 ||
-                    "Subject cannot be empty.",
+                  validate: (value) => value.trim().length > 0 || "Subject cannot be empty.",
                   maxLength: {
                     value: 150,
                     message: "Subject cannot exceed 150 characters.",
@@ -159,145 +184,161 @@ const CreateTicket = () => {
                 })}
               />
 
-              {errors.subject && (
-                <p className="mt-1.5 text-xs text-red-600">
-                  {errors.subject.message}
-                </p>
-              )}
+              <FieldError id="subject-error" error={errors.subject} />
             </div>
 
             {/* Category */}
             <div>
-              <label
-                htmlFor="category"
-                className="mb-2 block text-sm font-medium text-slate-800"
-              >
+              <label htmlFor="category" className={labelClass}>
                 Category <span className="text-red-500">*</span>
               </label>
 
-              <select
-                id="category"
-                disabled={isLoading}
-                className={inputClass(errors.category)}
-                {...register("category", {
-                  required: "Please select a category.",
-                })}
-              >
-                <option value="">Select category</option>
-                <option value="Technical Issue">Technical Issue</option>
-                <option value="Account & Login">Account &amp; Login</option>
-                <option value="Billing & Payment">Billing &amp; Payment</option>
-                <option value="General Inquiry">General Inquiry</option>
-                <option value="Other">Other</option>
-              </select>
+              <div className="relative">
+                <select
+                  id="category"
+                  disabled={isLoading}
+                  aria-invalid={!!errors.category}
+                  aria-describedby={errors.category ? "category-error" : undefined}
+                  className={`${inputClass(errors.category)} appearance-none pr-11`}
+                  {...register("category", {
+                    required: "Please select a category.",
+                  })}
+                >
+                  <option value="">Select category</option>
+                  <option value="Technical Issue">Technical Issue</option>
+                  <option value="Account & Login">Account &amp; Login</option>
+                  <option value="Billing & Payment">Billing &amp; Payment</option>
+                  <option value="General Inquiry">General Inquiry</option>
+                  <option value="Other">Other</option>
+                </select>
 
-              {errors.category && (
-                <p className="mt-1.5 text-xs text-red-600">
-                  {errors.category.message}
-                </p>
-              )}
+                <ChevronDown
+                  size={16}
+                  className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-slate-400"
+                />
+              </div>
+
+              <FieldError id="category-error" error={errors.category} />
             </div>
 
             {/* Priority */}
             <fieldset>
-              <legend className="mb-2 text-sm font-medium text-slate-800">
+              <legend className={labelClass}>
                 How urgent is it? <span className="text-red-500">*</span>
               </legend>
 
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {priorityOptions.map((option) => (
-                  <label
-                    key={option.value}
-                    className={`relative block ${
-                      isLoading ? "cursor-not-allowed opacity-60" : "cursor-pointer"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      value={option.value}
-                      disabled={isLoading}
-                      className="peer sr-only"
-                      {...register("priority", {
-                        required: "Please select a priority.",
-                        validate: (value) =>
-                          ["low", "medium", "high", "urgent"].includes(value) ||
-                          "Please select a valid priority.",
-                      })}
-                    />
+                {priorityOptions.map((option) => {
+                  const checked = selectedPriority === option.value;
 
-                    <div className="rounded-xl border border-amber-200/70 bg-white p-3 transition hover:border-amber-300 peer-checked:border-amber-400 peer-checked:bg-amber-50 peer-checked:shadow-[inset_0_0_0_1px_rgba(229,184,75,0.6)] peer-focus-visible:ring-4 peer-focus-visible:ring-amber-300/30">
-                      <div className="flex items-center gap-2">
-                        <span className={`h-2.5 w-2.5 rounded-full ${option.dot}`} />
-                        <span className="text-sm font-semibold text-slate-800">
-                          {option.label}
-                        </span>
+                  return (
+                    <label
+                      key={option.value}
+                      className={`relative block ${
+                        isLoading ? "cursor-not-allowed opacity-60" : "cursor-pointer"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        value={option.value}
+                        disabled={isLoading}
+                        className="peer sr-only"
+                        {...register("priority", {
+                          required: "Please select a priority.",
+                          validate: (value) =>
+                            ["low", "medium", "high", "urgent"].includes(value) ||
+                            "Please select a valid priority.",
+                        })}
+                      />
+
+                      <div
+                        className={`rounded-2xl border p-3.5 transition duration-200 peer-focus-visible:ring-4 peer-focus-visible:ring-emerald-600/20 ${
+                          checked
+                            ? "border-emerald-600 bg-emerald-50/70 shadow-[0_0_0_1px_rgb(5,150,105)]"
+                            : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <span className={`h-2.5 w-2.5 rounded-full ${option.dot}`} />
+                            <span className="text-sm font-semibold text-slate-900">
+                              {option.label}
+                            </span>
+                          </div>
+
+                          {checked && (
+                            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-white">
+                              <Check size={12} strokeWidth={3} />
+                            </span>
+                          )}
+                        </div>
+
+                        <p className="mt-1 text-xs text-slate-500">{option.hint}</p>
                       </div>
-
-                      <p className="mt-1 text-xs text-slate-500">
-                        {option.hint}
-                      </p>
-                    </div>
-                  </label>
-                ))}
+                    </label>
+                  );
+                })}
               </div>
 
-              {errors.priority && (
-                <p className="mt-1.5 text-xs text-red-600">
-                  {errors.priority.message}
-                </p>
-              )}
+              <FieldError id="priority-error" error={errors.priority} />
             </fieldset>
 
             {/* Description */}
             <div>
-              <div className="mb-2 flex items-center justify-between gap-3">
-                <label
-                  htmlFor="description"
-                  className="text-sm font-medium text-slate-800"
-                >
+              <div className="flex items-center justify-between gap-3">
+                <label htmlFor="description" className={labelClass}>
                   Description <span className="text-red-500">*</span>
                 </label>
 
-                <span className="shrink-0 text-xs text-slate-400">
-                  {description.length}/5000
+                <span
+                  className={`mb-1.5 shrink-0 text-xs ${
+                    descNearLimit ? "font-semibold text-amber-600" : "text-slate-400"
+                  }`}
+                >
+                  {descLen}/{DESCRIPTION_MAX}
                 </span>
               </div>
 
               <textarea
                 id="description"
                 rows={7}
-                maxLength={5000}
+                maxLength={DESCRIPTION_MAX}
                 disabled={isLoading}
                 placeholder="What happened, and what have you already tried?"
-                className={`${inputClass(errors.description)} resize-y`}
+                aria-invalid={!!errors.description}
+                aria-describedby="description-help"
+                className={`${inputClass(errors.description)} resize-y leading-6`}
                 {...register("description", {
                   required: "Description is required.",
                   validate: (value) =>
-                    value.trim().length >= 10 ||
+                    value.trim().length >= DESCRIPTION_MIN ||
                     "Please enter at least 10 characters.",
                   maxLength: {
-                    value: 5000,
+                    value: DESCRIPTION_MAX,
                     message: "Description cannot exceed 5000 characters.",
                   },
                 })}
               />
 
               {errors.description ? (
-                <p className="mt-1.5 text-xs text-red-600">
-                  {errors.description.message}
-                </p>
+                <FieldError id="description-help" error={errors.description} />
               ) : (
-                <p className="mt-1.5 text-xs text-slate-500">
-                  The more detail you share, the faster we can help.
+                <p
+                  id="description-help"
+                  className={`mt-1.5 text-xs ${descTooShort ? "text-amber-600" : "text-slate-500"}`}
+                >
+                  {descTooShort
+                    ? `Add a little more detail (at least ${DESCRIPTION_MIN} characters).`
+                    : "The more detail you share, the faster we can help."}
                 </p>
               )}
             </div>
 
             {/* Form actions */}
-            <div className="flex flex-col-reverse gap-3 border-t border-amber-100 pt-6 sm:flex-row sm:justify-end">
+            <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:justify-end">
               <Link
                 to="/user/my-tickets"
-                className="inline-flex items-center justify-center rounded-xl border border-amber-200 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-amber-50"
+                className={`inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition duration-200 hover:border-slate-300 hover:bg-slate-50 active:scale-[0.98] ${focusRing}`}
               >
                 Cancel
               </Link>
@@ -305,10 +346,12 @@ const CreateTicket = () => {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-amber-200/50 bg-gradient-to-r from-amber-200 via-amber-400 to-amber-600 px-6 py-3 text-sm font-bold text-neutral-950 shadow-[0_10px_30px_rgba(217,160,40,0.3),inset_0_1px_0_rgba(255,255,255,0.5)] transition hover:-translate-y-0.5 hover:brightness-110 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/40 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+                className={`inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-6 py-3 text-sm font-semibold text-white shadow-sm shadow-emerald-900/10 transition duration-200 hover:bg-emerald-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100 ${focusRing}`}
               >
-                {isLoading && (
+                {isLoading ? (
                   <LoaderCircle size={16} className="animate-spin" />
+                ) : (
+                  <Send size={16} />
                 )}
 
                 {isLoading ? "Sending..." : "Submit request"}
@@ -318,41 +361,38 @@ const CreateTicket = () => {
         </div>
 
         {/* ---------- Side panel ---------- */}
-        <aside className="relative overflow-hidden rounded-2xl border border-amber-200/15 bg-[#0a0907] p-6 text-white shadow-[0_18px_40px_rgba(20,15,5,0.25),inset_0_1px_0_rgba(253,234,168,0.1)] lg:sticky lg:top-[100px]">
-          <div className="pointer-events-none absolute -right-12 -top-14 h-44 w-44 rounded-full bg-amber-500/25 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-16 -left-10 h-40 w-40 rounded-full bg-yellow-500/10 blur-3xl" />
-
+        <aside
+          className="relative overflow-hidden rounded-3xl p-6 text-white shadow-[0_20px_50px_-20px_rgba(6,78,59,0.55)] lg:sticky lg:top-[100px]"
+          style={{
+            backgroundColor: "#064e3b",
+            backgroundImage:
+              "radial-gradient(circle at 15% 10%, rgba(52,211,153,.35), transparent 45%), radial-gradient(circle at 90% 90%, rgba(16,185,129,.3), transparent 42%), linear-gradient(135deg, #064e3b, #047857)",
+          }}
+        >
           <div className="relative">
-            <h3 className="text-lg font-semibold">
-              Get a faster answer
-            </h3>
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 text-emerald-100 ring-1 ring-white/20">
+              <Lightbulb size={19} />
+            </span>
 
-            <p className="mt-1.5 text-sm leading-6 text-white/55">
+            <h3 className="mt-4 text-lg font-semibold tracking-tight">Get a faster answer</h3>
+
+            <p className="mt-1.5 text-sm leading-6 text-emerald-50/75">
               A few details up front save everyone a round of questions.
             </p>
 
-            <ul className="mt-5 space-y-4 text-sm leading-6 text-white/75">
-              <li className="flex gap-3">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-300" />
-                Say what you expected, and what happened instead.
-              </li>
-              <li className="flex gap-3">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-300" />
-                Mention any error message exactly as you saw it.
-              </li>
-              <li className="flex gap-3">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-300" />
-                List what you've already tried.
-              </li>
-              <li className="flex gap-3">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-300" />
-                Save Urgent for issues that fully block your work.
-              </li>
+            <ul className="mt-5 space-y-3.5 text-sm leading-6 text-emerald-50/90">
+              {tips.map((tip) => (
+                <li key={tip} className="flex gap-3">
+                  <span className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/15 text-emerald-200">
+                    <Check size={12} strokeWidth={3} />
+                  </span>
+                  {tip}
+                </li>
+              ))}
             </ul>
 
-            <div className="mt-6 rounded-xl border border-white/10 bg-white/[0.05] p-4 text-xs leading-5 text-white/55 backdrop-blur">
-              After you submit, you'll land on your ticket where you can
-              follow replies.
+            <div className="mt-6 rounded-2xl border border-white/15 bg-white/10 p-4 text-xs leading-5 text-emerald-50/80 backdrop-blur">
+              After you submit, you'll land on your ticket where you can follow replies.
             </div>
           </div>
         </aside>

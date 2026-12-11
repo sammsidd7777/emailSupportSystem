@@ -29,27 +29,15 @@ const getConversationData = (result) => {
 };
 
 const getMessageText = (message) =>
-  message?.Body ??
-  message?.body ??
-  message?.message ??
-  message?.text ??
-  "";
+  message?.Body ?? message?.body ?? message?.message ?? message?.text ?? "";
 
 const getSenderRole = (message) =>
-  String(
-    message?.SenderRole ??
-      message?.senderRole ??
-      message?.role ??
-      ""
-  )
+  String(message?.SenderRole ?? message?.senderRole ?? message?.role ?? "")
     .trim()
     .toLowerCase();
 
 const getSenderEmail = (message) =>
-  message?.SenderEmail ??
-  message?.senderEmail ??
-  message?.email ??
-  "";
+  message?.SenderEmail ?? message?.senderEmail ?? message?.email ?? "";
 
 const getMessageDate = (message) => {
   const date = message?.createdAt ?? message?.CreatedAt;
@@ -96,14 +84,10 @@ export default function TicketChat({
     skip: !ticketId,
   });
 
-  const conversation = useMemo(
-    () => getConversationData(messageResult),
-    [messageResult]
-  );
+  const conversation = useMemo(() => getConversationData(messageResult), [messageResult]);
 
   const messages = useMemo(() => {
-    const embeddedMessages =
-      conversation?.Messages ?? conversation?.messages;
+    const embeddedMessages = conversation?.Messages ?? conversation?.messages;
 
     if (!Array.isArray(embeddedMessages)) return [];
 
@@ -177,7 +161,10 @@ export default function TicketChat({
 
   if (!ticketId) {
     return (
-      <div className="flex items-center gap-3 rounded-2xl border border-red-200 bg-red-50 p-5 text-sm font-medium text-red-700">
+      <div
+        role="alert"
+        className="flex items-center gap-3 rounded-2xl border border-red-200 bg-red-50 p-5 text-sm font-medium text-red-700"
+      >
         <AlertCircle className="h-5 w-5 shrink-0" />
         The ticket ID is missing.
       </div>
@@ -187,9 +174,9 @@ export default function TicketChat({
   return (
     <section className="flex h-[min(680px,75vh)] min-h-[420px] w-full min-w-0 flex-col overflow-hidden bg-white">
       {/* Chat header */}
-      <header className="flex shrink-0 items-center justify-between gap-3 border-b border-amber-100 bg-gradient-to-r from-amber-50/80 to-white px-4 py-4 sm:px-6">
+      <header className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-100 bg-white px-4 py-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-amber-200/70 bg-amber-50 text-amber-700">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-100">
             <MessagesSquare className="h-5 w-5" />
           </div>
 
@@ -200,15 +187,14 @@ export default function TicketChat({
 
             <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.7)]" />
+                <span className="h-2 w-2 rounded-full bg-emerald-500 ring-4 ring-emerald-500/15" />
                 Support thread
               </span>
 
               <span className="text-slate-300">•</span>
 
               <span>
-                {messages.length}{" "}
-                {messages.length === 1 ? "reply" : "replies"}
+                {messages.length} {messages.length === 1 ? "reply" : "replies"}
               </span>
             </div>
           </div>
@@ -220,14 +206,10 @@ export default function TicketChat({
           disabled={isFetching}
           title="Refresh conversation"
           aria-label="Refresh conversation"
-          className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-amber-200 bg-white px-3 text-sm font-medium text-slate-600 transition hover:border-amber-300 hover:bg-amber-50 hover:text-amber-800 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-600 transition duration-200 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          <RefreshCw
-            className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`}
-          />
-          <span className="hidden sm:inline">
-            {isFetching ? "Refreshing" : "Refresh"}
-          </span>
+          <RefreshCw className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} />
+          <span className="hidden sm:inline">{isFetching ? "Refreshing" : "Refresh"}</span>
         </button>
       </header>
 
@@ -235,28 +217,26 @@ export default function TicketChat({
       <div
         ref={messagesContainerRef}
         onScroll={handleScroll}
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#faf7f0] px-3 py-5 sm:px-6 sm:py-6"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-slate-50/70 px-3 py-5 sm:px-6 sm:py-6"
         style={{
           scrollbarWidth: "thin",
-          scrollbarColor: "#e5c97a transparent",
+          scrollbarColor: "#a7f3d0 transparent",
         }}
       >
         {isLoading ? (
           <div className="flex min-h-60 flex-col items-center justify-center gap-3 text-sm text-slate-500">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow-sm ring-1 ring-amber-200/70">
-              <RefreshCw className="h-5 w-5 animate-spin text-amber-600" />
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
+              <RefreshCw className="h-5 w-5 animate-spin text-emerald-700" />
             </div>
             <p className="font-medium">Loading conversation...</p>
           </div>
         ) : isError ? (
           <div className="mx-auto flex min-h-60 max-w-sm flex-col items-center justify-center text-center">
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-red-50 text-red-500">
+            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-500">
               <AlertCircle className="h-6 w-6" />
             </div>
 
-            <p className="font-semibold text-slate-800">
-              We couldn't load the messages
-            </p>
+            <p className="font-semibold text-slate-900">We couldn't load the messages</p>
 
             <p className="mt-2 text-sm leading-6 text-slate-500">
               {error?.data?.message || "Something went wrong while loading messages."}
@@ -265,7 +245,7 @@ export default function TicketChat({
             <button
               type="button"
               onClick={() => refetch()}
-              className="mt-4 inline-flex items-center gap-2 rounded-xl border border-amber-200/50 bg-gradient-to-r from-amber-200 via-amber-400 to-amber-600 px-4 py-2.5 text-sm font-bold text-neutral-950 shadow-md shadow-amber-500/20 transition hover:brightness-110"
+              className="mt-4 inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-emerald-900/10 transition duration-200 hover:bg-emerald-800 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
             >
               <RefreshCw className="h-4 w-4" />
               Retry
@@ -276,21 +256,19 @@ export default function TicketChat({
             {/* Original ticket description */}
             {ticketDescription && (
               <div className="flex items-start gap-2.5 sm:gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-amber-200 bg-white text-amber-700 shadow-sm">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-slate-500 shadow-sm ring-1 ring-slate-200">
                   <UserRound className="h-4 w-4" />
                 </div>
 
                 <div className="min-w-0 max-w-[calc(100%-44px)] flex-1 sm:max-w-[85%]">
                   <div className="mb-2 flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-semibold text-slate-800">
-                      You
-                    </span>
-                    <span className="rounded-full border border-amber-300/60 bg-amber-100/70 px-2 py-0.5 text-[11px] font-medium text-amber-800">
+                    <span className="text-xs font-semibold text-slate-800">You</span>
+                    <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700 ring-1 ring-inset ring-emerald-100">
                       Original request
                     </span>
                   </div>
 
-                  <div className="rounded-2xl rounded-tl-md border border-dashed border-amber-300/70 bg-white px-4 py-3.5 shadow-sm">
+                  <div className="rounded-2xl rounded-tl-md border border-dashed border-slate-300 bg-white px-4 py-3.5 shadow-sm">
                     <p className="whitespace-pre-wrap break-words text-sm leading-6 text-slate-700">
                       {ticketDescription}
                     </p>
@@ -316,7 +294,7 @@ export default function TicketChat({
                   }`}
                 >
                   {isCustomer && (
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-amber-200 bg-white text-amber-700 shadow-sm">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-slate-500 shadow-sm ring-1 ring-slate-200">
                       <UserRound className="h-4 w-4" />
                     </div>
                   )}
@@ -332,11 +310,7 @@ export default function TicketChat({
                       }`}
                     >
                       <span className="text-xs font-semibold text-slate-700">
-                        {isCustomer
-                          ? "You"
-                          : isAdmin
-                            ? "Admin"
-                            : "Support agent"}
+                        {isCustomer ? "You" : isAdmin ? "Admin" : "Support agent"}
                       </span>
 
                       {email && (
@@ -349,20 +323,18 @@ export default function TicketChat({
                     <div
                       className={`rounded-2xl px-4 py-3.5 ${
                         isCustomer
-                          ? "rounded-tl-md border border-amber-200/60 bg-white text-slate-700 shadow-sm"
-                          : "rounded-tr-md border border-amber-200/15 bg-[#0a0907] text-white shadow-[0_10px_24px_rgba(20,15,5,0.25),inset_0_1px_0_rgba(253,234,168,0.12)]"
+                          ? "rounded-tl-md border border-slate-200 bg-white text-slate-700 shadow-sm"
+                          : "rounded-tr-md bg-emerald-700 text-white shadow-[0_10px_24px_-12px_rgba(6,78,59,0.6)]"
                       }`}
                     >
-                      <p className="whitespace-pre-wrap break-words text-sm leading-6">
-                        {text}
-                      </p>
+                      <p className="whitespace-pre-wrap break-words text-sm leading-6">{text}</p>
 
                       {date && (
                         <div
                           className={`mt-3 flex items-center gap-1.5 text-[10px] ${
                             isCustomer
                               ? "justify-start text-slate-400"
-                              : "justify-end text-amber-100/50"
+                              : "justify-end text-emerald-100/75"
                           }`}
                         >
                           <Clock3 className="h-3 w-3" />
@@ -373,7 +345,7 @@ export default function TicketChat({
                   </div>
 
                   {!isCustomer && (
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-amber-200/50 bg-gradient-to-br from-amber-200 via-amber-400 to-amber-600 text-neutral-950 shadow-md shadow-amber-500/20">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-800 ring-1 ring-emerald-200">
                       <Headset className="h-4 w-4" />
                     </div>
                   )}
@@ -383,13 +355,11 @@ export default function TicketChat({
 
             {!ticketDescription && messages.length === 0 && (
               <div className="flex min-h-64 flex-col items-center justify-center px-4 text-center">
-                <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-amber-600 shadow-sm ring-1 ring-amber-200/70">
+                <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100">
                   <MessageCircle className="h-7 w-7" />
                 </div>
 
-                <h3 className="font-semibold text-slate-800">
-                  No messages yet
-                </h3>
+                <h3 className="font-semibold text-slate-900">No messages yet</h3>
 
                 <p className="mt-2 max-w-xs text-sm leading-6 text-slate-500">
                   Replies from you and our support team will appear here.
@@ -404,19 +374,19 @@ export default function TicketChat({
 
       {/* Optional reply composer */}
       {!readOnly && onSendReply && (
-        <footer className="shrink-0 border-t border-amber-100 bg-white p-3 sm:p-5">
-          <form
-            onSubmit={handleSend}
-            className="mx-auto w-full max-w-4xl"
-          >
+        <footer className="shrink-0 border-t border-slate-100 bg-white p-3 sm:p-5">
+          <form onSubmit={handleSend} className="mx-auto w-full max-w-4xl">
             {sendError && (
-              <div className="mb-3 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700">
+              <div
+                role="alert"
+                className="mb-3 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700"
+              >
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <p>{sendError}</p>
               </div>
             )}
 
-            <div className="flex items-end gap-2 rounded-2xl border border-amber-200/70 bg-amber-50/40 p-2 transition focus-within:border-amber-400 focus-within:bg-white focus-within:ring-4 focus-within:ring-amber-300/20">
+            <div className="flex items-end gap-2 rounded-2xl border border-slate-200 bg-white p-2 transition duration-200 focus-within:border-emerald-600 focus-within:ring-4 focus-within:ring-emerald-600/10">
               <textarea
                 value={reply}
                 onChange={(event) => setReply(event.target.value)}
@@ -440,7 +410,7 @@ export default function TicketChat({
               <button
                 type="submit"
                 disabled={!reply.trim() || isLoading}
-                className="mb-0.5 inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-amber-200/50 bg-gradient-to-r from-amber-200 via-amber-400 to-amber-600 px-4 text-sm font-bold text-neutral-950 shadow-md shadow-amber-500/20 transition hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:border-transparent disabled:bg-none disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none"
+                className="mb-0.5 inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 text-sm font-semibold text-white shadow-sm shadow-emerald-900/10 transition duration-200 hover:bg-emerald-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none"
               >
                 <Send className="h-4 w-4" />
                 <span className="hidden sm:inline">Send</span>
@@ -451,9 +421,7 @@ export default function TicketChat({
               <p className="text-[11px] text-slate-400">
                 Enter to send · Shift + Enter for a new line
               </p>
-              <span className="shrink-0 text-[11px] text-slate-400">
-                {reply.length}/5000
-              </span>
+              <span className="shrink-0 text-[11px] text-slate-400">{reply.length}/5000</span>
             </div>
           </form>
         </footer>

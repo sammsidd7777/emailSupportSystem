@@ -13,6 +13,8 @@ import {
   CalendarDays,
   ShieldCheck,
   Headphones,
+  ChevronDown,
+  X,
 } from "lucide-react";
 
 import {
@@ -21,59 +23,63 @@ import {
   useUpdateTicketStatusMutation,
 } from "../../services/RTK/agentApi";
 
+/* ------------------------------------------------------------------ */
+/* Style tokens                                                        */
+/* ------------------------------------------------------------------ */
+const glass = "border border-white/80 bg-white/70 backdrop-blur";
+const blackBtn =
+  "inline-flex items-center justify-center gap-2 rounded-full bg-[#0d0d0d] px-5 py-3 text-sm font-medium text-white transition hover:bg-neutral-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-black/40 disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-400";
+const whiteBtn =
+  "inline-flex items-center justify-center gap-2 rounded-full border border-white/80 bg-white/80 px-5 py-3 text-sm font-medium text-neutral-800 transition hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-black/40 disabled:opacity-60";
+
+const statusPill = {
+  open: "bg-sky-200 text-sky-900",
+  in_progress: "bg-orange-200 text-orange-900",
+  progress: "bg-orange-200 text-orange-900",
+  resolved: "bg-emerald-200 text-emerald-900",
+  closed: "bg-neutral-200 text-neutral-700",
+};
+
+const priorityPill = {
+  low: "bg-neutral-100 text-neutral-600",
+  medium: "bg-sky-100 text-sky-700",
+  high: "bg-orange-100 text-orange-700",
+  urgent: "bg-red-100 text-red-700",
+};
+
 export default function AgentTicketDetails() {
   const { ticketId } = useParams();
   const navigate = useNavigate();
 
   const [message, setMessage] = useState("");
   const [newStatus, setNewStatus] = useState("");
-  const [feedback, setFeedback] = useState({
-    type: "",
-    text: "",
-  });
+  const [feedback, setFeedback] = useState({ type: "", text: "" });
 
-  const {
-    data,
-    isLoading,
-    isError,
-    refetch,
-    isFetching,
-  } = useGetAgentTicketByIdQuery(ticketId, {
-    skip: !ticketId,
-  });
+  const { data, isLoading, isError, refetch, isFetching } =
+    useGetAgentTicketByIdQuery(ticketId, { skip: !ticketId });
 
-  const [replyToTicket, { isLoading: sending }] =
-    useReplyToTicketMutation();
-
+  const [replyToTicket, { isLoading: sending }] = useReplyToTicketMutation();
   const [updateTicketStatus, { isLoading: updatingStatus }] =
     useUpdateTicketStatusMutation();
 
   // Support API response wrappers
   const ticket =
-    data?.ticket ||
-    data?.data?.ticket ||
-    data?.data?.data?.ticket ||
-    null;
+    data?.ticket || data?.data?.ticket || data?.data?.data?.ticket || null;
 
   // Messages are nested in the TICKETMESSAGE document
   const rawMessages = ticket?.Messages;
-
   const messages = Array.isArray(rawMessages)
     ? rawMessages
     : Array.isArray(rawMessages?.Messages)
       ? rawMessages.Messages
       : [];
 
-  const currentStatus = String(
-    ticket?.Status || ticket?.status || "open"
-  )
+  const currentStatus = String(ticket?.Status || ticket?.status || "open")
     .trim()
     .toLowerCase()
     .replace(/\s+/g, "_");
 
-  const currentPriority =
-    ticket?.Priority || ticket?.priority || "low";
-
+  const currentPriority = ticket?.Priority || ticket?.priority || "low";
   const isClosed = ["resolved", "closed"].includes(currentStatus);
 
   const requester =
@@ -85,37 +91,31 @@ export default function AgentTicketDetails() {
     ticket?.requester?.email ||
     "Customer";
 
-  const showFeedback = (type, text) => {
-    setFeedback({ type, text });
-  };
+  const showFeedback = (type, text) => setFeedback({ type, text });
 
   const handleReply = async (e) => {
-  e.preventDefault();
+    e.preventDefault();
 
-  const trimmedMessage = message.trim();
+    const trimmedMessage = message.trim();
+    if (!trimmedMessage) {
+      showFeedback("error", "Please enter a reply.");
+      return;
+    }
 
-  if (!trimmedMessage) {
-    showFeedback("error", "Please enter a reply.");
-    return;
-  }
+    try {
+      await replyToTicket({
+        ticketId,
+        ticketNumber: ticket.TicketNumber,
+        message: trimmedMessage,
+      }).unwrap();
 
-  try {
-    await replyToTicket({
-      ticketId,
-      ticketNumber: ticket.TicketNumber,
-      message: trimmedMessage,
-    }).unwrap();
-
-    setMessage("");
-    showFeedback("success", "Reply sent successfully.");
-    await refetch();
-  } catch (error) {
-    showFeedback(
-      "error",
-      error?.data?.message || "Failed to send reply."
-    );
-  }
-};
+      setMessage("");
+      showFeedback("success", "Reply sent successfully.");
+      await refetch();
+    } catch (error) {
+      showFeedback("error", error?.data?.message || "Failed to send reply.");
+    }
+  };
 
   const handleStatusUpdate = async (e) => {
     e.preventDefault();
@@ -126,14 +126,10 @@ export default function AgentTicketDetails() {
     }
 
     try {
-      await updateTicketStatus({
-        ticketId,
-        status: newStatus,
-      }).unwrap();
+      await updateTicketStatus({ ticketId, status: newStatus }).unwrap();
 
       setNewStatus("");
       showFeedback("success", "Ticket status updated successfully.");
-
       await refetch();
     } catch (error) {
       showFeedback(
@@ -145,27 +141,6 @@ export default function AgentTicketDetails() {
     }
   };
 
-  const statusStyle = (status) => {
-    switch (
-      String(status || "open")
-        .toLowerCase()
-        .replace(/\s+/g, "_")
-    ) {
-      case "resolved":
-        return "bg-emerald-400/10 text-emerald-300 ring-emerald-400/30";
-
-      case "in_progress":
-      case "progress":
-        return "bg-[#d4af37]/15 text-[#f5d77a] ring-[#d4af37]/40";
-
-      case "closed":
-        return "bg-neutral-800 text-neutral-400 ring-neutral-600";
-
-      default:
-        return "bg-amber-400/10 text-amber-300 ring-amber-400/30";
-    }
-  };
-
   const formatStatus = (status) =>
     String(status || "open")
       .replace(/_/g, " ")
@@ -173,12 +148,8 @@ export default function AgentTicketDetails() {
 
   const formatDate = (date) => {
     if (!date) return "Date unavailable";
-
     const parsedDate = new Date(date);
-
-    if (Number.isNaN(parsedDate.getTime())) {
-      return "Date unavailable";
-    }
+    if (Number.isNaN(parsedDate.getTime())) return "Date unavailable";
 
     return parsedDate.toLocaleString("en-IN", {
       day: "2-digit",
@@ -189,60 +160,39 @@ export default function AgentTicketDetails() {
     });
   };
 
-  const priorityStyle = (priority) => {
-    switch (String(priority || "low").toLowerCase()) {
-      case "urgent":
-        return "bg-red-500/10 text-red-300 ring-red-400/30";
-      case "high":
-        return "bg-orange-500/10 text-orange-300 ring-orange-400/30";
-      case "medium":
-        return "bg-yellow-400/10 text-yellow-200 ring-yellow-400/30";
-      default:
-        return "bg-neutral-800 text-neutral-400 ring-neutral-600";
-    }
-  };
-
+  /* ------------------------------ loading ---------------------------- */
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#050505] p-5 sm:p-8">
-        <div className="mx-auto max-w-7xl animate-pulse space-y-6">
-          <div className="h-12 w-40 rounded-xl bg-neutral-900" />
-          <div className="h-64 rounded-3xl bg-neutral-950 ring-1 ring-[#d4af37]/15" />
-          <div className="h-96 rounded-3xl bg-neutral-950 ring-1 ring-[#d4af37]/15" />
-        </div>
+      <div className="animate-pulse space-y-5">
+        <div className="h-12 w-44 rounded-full bg-white/60" />
+        <div className="h-72 rounded-[28px] bg-white/60" />
+        <div className="h-96 rounded-[28px] bg-white/60" />
       </div>
     );
   }
 
+  /* ------------------------------- error ----------------------------- */
   if (isError || !ticket?._id) {
     return (
-      <div className="flex min-h-[70vh] items-center justify-center bg-[#050505] p-5">
-        <div className="w-full max-w-md rounded-3xl border border-[#d4af37]/25 bg-neutral-950 p-8 text-center">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-red-400/30 bg-red-500/10 text-red-400">
-            <AlertCircle size={32} />
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <div className={`w-full max-w-md rounded-[28px] ${glass} p-8 text-center`}>
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-red-100 text-red-500">
+            <AlertCircle size={30} />
           </div>
 
-          <h2 className="mt-5 text-xl font-bold text-white">
-            Unable to load ticket
-          </h2>
-
-          <p className="mt-2 text-sm leading-6 text-neutral-400">
+          <h2 className="mt-5 text-xl font-medium">Unable to load ticket</h2>
+          <p className="mt-2 text-sm leading-6 text-neutral-500">
             The ticket may not exist, or you may not have permission to access it.
           </p>
 
           <div className="mt-6 flex justify-center gap-3">
-            <button
-              type="button"
-              onClick={() => refetch()}
-              className="rounded-xl border border-[#d4af37]/40 px-4 py-2.5 text-sm font-semibold text-[#f5d77a] hover:bg-[#d4af37]/10"
-            >
+            <button type="button" onClick={() => refetch()} className={whiteBtn}>
               Retry
             </button>
-
             <button
               type="button"
               onClick={() => navigate("/agent/my-tickets")}
-              className="rounded-xl bg-gradient-to-r from-[#d4af37] to-[#b8892b] px-4 py-2.5 text-sm font-semibold text-black"
+              className={blackBtn}
             >
               Back to Tickets
             </button>
@@ -252,113 +202,111 @@ export default function AgentTicketDetails() {
     );
   }
 
+  /* ------------------------------- page ------------------------------ */
   return (
-    <div className="min-h-screen min-w-0 bg-[#050505]">
-      <header className="sticky top-0 z-20 border-b border-[#d4af37]/20 bg-black/85 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-4 sm:px-7">
-          <button
-            type="button"
-            onClick={() => navigate("/agent/my-tickets")}
-            className="inline-flex items-center gap-2.5 rounded-xl border border-[#d4af37]/30 bg-black px-4 py-2.5 text-sm font-semibold text-neutral-300 hover:bg-[#d4af37]/10 hover:text-[#f5d77a]"
-          >
-            <ArrowLeft size={17} />
-            <span className="hidden sm:inline">Back to My Tickets</span>
-            <span className="sm:hidden">Back</span>
-          </button>
+    <div className="min-w-0 space-y-6">
+      {/* Top actions */}
+      <div className="flex items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={() => navigate("/agent/my-tickets")}
+          className={whiteBtn}
+        >
+          <ArrowLeft size={16} />
+          <span className="hidden sm:inline">Back to My Tickets</span>
+          <span className="sm:hidden">Back</span>
+        </button>
 
-          <button
-            type="button"
-            onClick={() => refetch()}
-            disabled={isFetching}
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#d4af37] to-[#b8892b] px-4 py-2.5 text-sm font-semibold text-black disabled:opacity-50"
-          >
-            <RefreshCw
-              size={16}
-              className={isFetching ? "animate-spin" : ""}
-            />
-            <span>{isFetching ? "Refreshing..." : "Refresh"}</span>
-          </button>
-        </div>
-      </header>
+        <button
+          type="button"
+          onClick={() => refetch()}
+          disabled={isFetching}
+          className={blackBtn}
+        >
+          <RefreshCw size={15} className={isFetching ? "animate-spin" : ""} />
+          {isFetching ? "Refreshing..." : "Refresh"}
+        </button>
+      </div>
 
-      <main className="mx-auto max-w-7xl space-y-6 p-4 sm:p-7">
-        {/* Ticket overview */}
-        <section className="overflow-hidden rounded-3xl border border-[#d4af37]/30 border-t-[3px] border-t-[#d4af37] bg-gradient-to-br from-neutral-900 to-black">
-          <div className="flex flex-col xl:flex-row">
-            <div className="min-w-0 flex-1 p-5 sm:p-8">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-2 rounded-xl bg-[#d4af37]/10 px-3.5 py-2 text-xs font-bold text-[#f5d77a] ring-1 ring-inset ring-[#d4af37]/40">
-                  <Ticket size={15} />
-                  #{ticket.TicketNumber || ticket._id}
-                </span>
+      {/* Ticket overview */}
+      <section className="overflow-hidden rounded-[28px] border border-white/80 bg-gradient-to-br from-[#fdeee6] via-[#f6f2fc] to-[#e2ebfc]">
+        <div className="flex flex-col xl:flex-row">
+          <div className="min-w-0 flex-1 p-5 sm:p-8">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-2 rounded-full bg-[#0d0d0d] px-4 py-2 text-xs font-medium text-white">
+                <Ticket size={14} />#{ticket.TicketNumber || ticket._id}
+              </span>
 
-                <span
-                  className={`rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ring-inset ${statusStyle(currentStatus)}`}
-                >
-                  {formatStatus(currentStatus)}
-                </span>
+              <span
+                className={`rounded-full px-3.5 py-2 text-xs font-medium ${
+                  statusPill[currentStatus] || statusPill.closed
+                }`}
+              >
+                {formatStatus(currentStatus)}
+              </span>
 
-                <span
-                  className={`rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ring-inset ${priorityStyle(currentPriority)}`}
-                >
-                  {formatStatus(currentPriority)} Priority
-                </span>
+              <span
+                className={`rounded-full px-3.5 py-2 text-xs font-medium ${
+                  priorityPill[String(currentPriority).toLowerCase()] ||
+                  priorityPill.low
+                }`}
+              >
+                {formatStatus(currentPriority)} Priority
+              </span>
+            </div>
+
+            <h1 className="mt-6 break-words text-3xl font-medium leading-tight tracking-tight sm:text-4xl">
+              {ticket.Subject || ticket.subject || "Untitled ticket"}
+            </h1>
+
+            <p className="mt-4 max-w-2xl whitespace-pre-wrap break-words text-sm leading-7 text-neutral-600 sm:text-base">
+              {ticket.Description ||
+                ticket.description ||
+                "No description provided."}
+            </p>
+
+            <div className="mt-7 grid gap-3 sm:grid-cols-2">
+              <div className="flex min-w-0 items-center gap-3 rounded-3xl border border-white/80 bg-white/70 p-4">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-neutral-600">
+                  <CalendarDays size={17} strokeWidth={1.8} />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs text-neutral-400">Created on</p>
+                  <p className="mt-0.5 break-words text-sm font-medium">
+                    {formatDate(ticket.createdAt)}
+                  </p>
+                </div>
               </div>
 
-              <h1 className="mt-6 break-words text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                {ticket.Subject || ticket.subject || "Untitled ticket"}
-              </h1>
-
-              <p className="mt-4 whitespace-pre-wrap break-words text-sm leading-7 text-neutral-400 sm:text-base">
-                {ticket.Description ||
-                  ticket.description ||
-                  "No description provided."}
-              </p>
-
-              <div className="mt-7 grid gap-3 sm:grid-cols-2">
-                <div className="flex min-w-0 items-center gap-3 rounded-2xl border border-[#d4af37]/15 bg-black p-4">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#d4af37]/10 text-[#d4af37]">
-                    <CalendarDays size={18} />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-xs text-neutral-500">Created on</p>
-                    <p className="mt-1 break-words text-sm font-semibold text-neutral-200">
-                      {formatDate(ticket.createdAt)}
-                    </p>
-                  </div>
+              <div className="flex min-w-0 items-center gap-3 rounded-3xl border border-white/80 bg-white/70 p-4">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-neutral-600">
+                  <UserRound size={17} strokeWidth={1.8} />
                 </div>
-
-                <div className="flex min-w-0 items-center gap-3 rounded-2xl border border-[#d4af37]/15 bg-black p-4">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#d4af37]/10 text-[#d4af37]">
-                    <UserRound size={18} />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-xs text-neutral-500">Requested by</p>
-                    <p className="mt-1 break-words text-sm font-semibold text-neutral-200">
-                      {requester}
-                    </p>
-                  </div>
+                <div className="min-w-0">
+                  <p className="text-xs text-neutral-400">Requested by</p>
+                  <p className="mt-0.5 break-words text-sm font-medium">
+                    {requester}
+                  </p>
                 </div>
               </div>
             </div>
+          </div>
 
-            <aside className="flex w-full flex-col border-t-2 border-dashed border-[#d4af37]/30 bg-[#d4af37]/[0.06] p-5 sm:p-8 xl:w-[340px] xl:shrink-0 xl:border-l-2 xl:border-t-0">
-              <p className="text-[11px] font-semibold text-[#d4af37]/80">
-                Ticket reference
-              </p>
-              <p className="mt-1 break-all font-mono text-base font-bold text-[#f5d77a]">
+          {/* Manage status */}
+          <aside className="flex w-full flex-col p-3 sm:p-4 xl:w-[340px] xl:shrink-0">
+            <div className="flex h-full flex-col rounded-3xl border border-white/80 bg-white/70 p-5 backdrop-blur">
+              <p className="text-xs text-neutral-400">Ticket reference</p>
+              <p className="mt-1 break-all text-base font-medium">
                 {ticket.TicketNumber || ticket._id}
               </p>
 
               <div className="mt-5 flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#f5d77a] via-[#d4af37] to-[#9a7420] text-black">
-                  <CheckCircle2 size={21} />
+                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#0d0d0d] text-white">
+                  <CheckCircle2 size={19} />
                 </div>
                 <div>
-                  <h2 className="text-sm font-bold text-white">
-                    Manage Status
-                  </h2>
-                  <p className="mt-1 text-xs text-neutral-500">
+                  <h2 className="text-sm font-medium">Manage status</h2>
+                  <p className="mt-0.5 text-xs text-neutral-400">
                     Update ticket progress
                   </p>
                 </div>
@@ -367,257 +315,253 @@ export default function AgentTicketDetails() {
               <form onSubmit={handleStatusUpdate} className="mt-5 space-y-3">
                 <label
                   htmlFor="ticket-status"
-                  className="block text-xs font-semibold text-neutral-300"
+                  className="block text-xs font-medium text-neutral-600"
                 >
                   Ticket status
                 </label>
 
-                <select
-                  id="ticket-status"
-                  value={newStatus || currentStatus}
-                  onChange={(e) => setNewStatus(e.target.value)}
-                  disabled={updatingStatus}
-                  className="w-full rounded-xl border border-neutral-800 bg-black px-3.5 py-3 text-sm text-white outline-none focus:border-[#d4af37] disabled:opacity-60"
-                >
-                  <option value="open">Open</option>
-                  <option value="in_progress">In Progress</option>
-                  <option value="resolved">Resolved</option>
-                  <option value="closed">Closed</option>
-                </select>
+                <div className="relative">
+                  <select
+                    id="ticket-status"
+                    value={newStatus || currentStatus}
+                    onChange={(e) => setNewStatus(e.target.value)}
+                    disabled={updatingStatus}
+                    className="w-full appearance-none rounded-full border border-white/80 bg-white py-3 pl-4 pr-10 text-sm font-medium text-neutral-700 outline-none focus:border-black/30 focus:ring-4 focus:ring-black/5 disabled:opacity-60"
+                  >
+                    <option value="open">Open</option>
+                    <option value="in_progress">In Progress</option>
+                    <option value="resolved">Resolved</option>
+                    <option value="closed">Closed</option>
+                  </select>
+                  <ChevronDown
+                    size={15}
+                    className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-neutral-500"
+                  />
+                </div>
 
                 <button
                   type="submit"
                   disabled={
-                    updatingStatus ||
-                    !newStatus ||
-                    newStatus === currentStatus
+                    updatingStatus || !newStatus || newStatus === currentStatus
                   }
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#d4af37] to-[#b8892b] px-4 py-3 text-sm font-semibold text-black disabled:cursor-not-allowed disabled:bg-none disabled:bg-neutral-800 disabled:text-neutral-500"
+                  className={`${blackBtn} w-full`}
                 >
                   {updatingStatus ? (
-                    <RefreshCw size={16} className="animate-spin" />
+                    <RefreshCw size={15} className="animate-spin" />
                   ) : (
-                    <CheckCircle2 size={16} />
+                    <CheckCircle2 size={15} />
                   )}
                   {updatingStatus ? "Updating..." : "Update Status"}
                 </button>
               </form>
 
-              <div className="mt-auto border-t border-[#d4af37]/15 pt-4">
-                <div className="flex items-start gap-2 text-xs leading-5 text-neutral-500">
-                  <ShieldCheck
-                    size={15}
-                    className="mt-0.5 shrink-0 text-[#d4af37]"
-                  />
+              <div className="mt-auto pt-5">
+                <div className="flex items-start gap-2 border-t border-black/5 pt-4 text-xs leading-5 text-neutral-500">
+                  <ShieldCheck size={15} className="mt-0.5 shrink-0" />
                   Changes are saved to your ticket record.
                 </div>
               </div>
-            </aside>
-          </div>
-        </section>
+            </div>
+          </aside>
+        </div>
+      </section>
 
-        {/* Feedback */}
-        {feedback.text && (
-          <div
-            role="status"
-            className={`flex items-start gap-3 rounded-2xl border p-4 ${
-              feedback.type === "success"
-                ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-300"
-                : "border-red-400/30 bg-red-500/10 text-red-300"
-            }`}
+      {/* Feedback */}
+      {feedback.text && (
+        <div
+          role="status"
+          className={`flex items-start gap-3 rounded-3xl border p-4 ${
+            feedback.type === "success"
+              ? "border-emerald-200 bg-[#e3f5e7] text-emerald-800"
+              : "border-red-200 bg-[#fdeceb] text-red-700"
+          }`}
+        >
+          {feedback.type === "success" ? (
+            <CheckCircle2 size={20} className="shrink-0" />
+          ) : (
+            <AlertCircle size={20} className="shrink-0" />
+          )}
+
+          <p className="flex-1 text-sm font-medium">{feedback.text}</p>
+
+          <button
+            type="button"
+            onClick={() => setFeedback({ type: "", text: "" })}
+            className="rounded-full p-1 hover:bg-black/5"
+            aria-label="Dismiss message"
           >
-            {feedback.type === "success" ? (
-              <CheckCircle2 size={20} className="shrink-0" />
-            ) : (
-              <AlertCircle size={20} className="shrink-0" />
-            )}
+            <X size={16} />
+          </button>
+        </div>
+      )}
 
-            <p className="flex-1 text-sm font-medium">{feedback.text}</p>
-
-            <button
-              type="button"
-              onClick={() => setFeedback({ type: "", text: "" })}
-              className="rounded-lg px-2 text-lg leading-none hover:bg-white/10"
-              aria-label="Dismiss message"
-            >
-              ×
-            </button>
-          </div>
-        )}
-
-        {/* Conversation */}
-        <section className="overflow-hidden rounded-3xl border border-[#d4af37]/20 bg-neutral-950">
-          <div className="flex flex-col justify-between gap-4 border-b border-[#d4af37]/15 px-5 py-5 sm:flex-row sm:items-center sm:px-7">
-            <div className="flex items-center gap-3.5">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#d4af37]/10 text-[#d4af37]">
-                <MessageSquare size={22} />
-              </div>
-              <div>
-                <h2 className="text-lg font-bold text-white">
-                  Conversation
-                </h2>
-                <p className="mt-1 text-sm text-neutral-500">
-                  Customer and support messages
-                </p>
-              </div>
+      {/* Conversation */}
+      <section className="overflow-hidden rounded-[28px] border border-white/80 bg-gradient-to-b from-white/80 to-white/40">
+        <div className="flex flex-col justify-between gap-4 px-5 py-5 sm:flex-row sm:items-center sm:px-7">
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#0d0d0d] text-white">
+              <MessageSquare size={20} />
             </div>
-
-            <div className="inline-flex w-fit items-center gap-2 rounded-xl bg-black px-3.5 py-2 text-xs font-semibold text-[#f5d77a] ring-1 ring-inset ring-[#d4af37]/30">
-              <MessageSquare size={14} />
-              {messages.length}{" "}
-              {messages.length === 1 ? "message" : "messages"}
+            <div>
+              <h2 className="text-2xl font-medium tracking-tight">
+                Conversation
+              </h2>
+              <p className="mt-0.5 text-sm text-neutral-500">
+                Customer and support messages
+              </p>
             </div>
           </div>
 
-          <div className="max-h-[650px] min-h-64 space-y-6 overflow-y-auto bg-black p-4 sm:p-7">
-            {messages.length === 0 ? (
-              <div className="flex min-h-56 flex-col items-center justify-center rounded-2xl border border-dashed border-[#d4af37]/30 bg-neutral-950 px-5 text-center">
-                <MessageSquare size={26} className="text-[#d4af37]" />
-                <h3 className="mt-4 font-bold text-white">
-                  No messages yet
-                </h3>
-                <p className="mt-2 max-w-sm text-sm leading-6 text-neutral-500">
-                  Start the conversation by sending a helpful reply to the customer.
-                </p>
+          <span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/80 bg-white/80 px-4 py-2 text-xs font-medium text-neutral-700">
+            <MessageSquare size={14} />
+            {messages.length} {messages.length === 1 ? "message" : "messages"}
+          </span>
+        </div>
+
+        <div className="max-h-[650px] min-h-64 space-y-6 overflow-y-auto px-4 pb-6 sm:px-7">
+          {messages.length === 0 ? (
+            <div className="flex min-h-56 flex-col items-center justify-center rounded-3xl border border-dashed border-black/15 bg-white/50 px-5 text-center">
+              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#fdebe0] text-neutral-700">
+                <MessageSquare size={24} />
               </div>
-            ) : (
-              messages.map((item, index) => {
-                const role = String(item.SenderRole || "")
-                  .toLowerCase()
-                  .replace(/[\s_-]/g, "");
+              <h3 className="mt-4 font-medium">No messages yet</h3>
+              <p className="mt-2 max-w-sm text-sm leading-6 text-neutral-500">
+                Start the conversation by sending a helpful reply to the customer.
+              </p>
+            </div>
+          ) : (
+            messages.map((item, index) => {
+              const role = String(item.SenderRole || "")
+                .toLowerCase()
+                .replace(/[\s_-]/g, "");
 
-                const isAgent = [
-                  "supportagent",
-                  "agent",
-                  "admin",
-                ].includes(role);
+              const isAgent = ["supportagent", "agent", "admin"].includes(role);
 
-                const senderName =
-                  item.SenderEmail ||
-                  item.SenderId?.Email ||
-                  item.SenderId?.Name ||
-                  (isAgent ? "Support Agent" : "Customer");
+              const senderName =
+                item.SenderEmail ||
+                item.SenderId?.Email ||
+                item.SenderId?.Name ||
+                (isAgent ? "Support Agent" : "Customer");
 
-                const body =
-                  item.Body || item.message || item.text || item.content || "";
+              const body =
+                item.Body || item.message || item.text || item.content || "";
 
-                return (
+              return (
+                <div
+                  key={item._id || `${item.createdAt || "message"}-${index}`}
+                  className={`flex items-end gap-3 ${
+                    isAgent ? "justify-end" : "justify-start"
+                  }`}
+                >
+                  {!isAgent && (
+                    <div className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-neutral-500 sm:flex">
+                      <UserRound size={17} />
+                    </div>
+                  )}
+
                   <div
-                    key={item._id || `${item.createdAt || "message"}-${index}`}
-                    className={`flex items-end gap-3 ${
-                      isAgent ? "justify-end" : "justify-start"
+                    className={`flex min-w-0 max-w-[90%] flex-col sm:max-w-[75%] ${
+                      isAgent ? "items-end" : "items-start"
                     }`}
                   >
-                    {!isAgent && (
-                      <div className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-900 text-neutral-400 sm:flex">
-                        <UserRound size={17} />
-                      </div>
-                    )}
-
-                    <div
-                      className={`flex min-w-0 max-w-[90%] flex-col sm:max-w-[75%] ${
-                        isAgent ? "items-end" : "items-start"
-                      }`}
-                    >
-                      <div className="mb-2 flex flex-wrap items-center gap-2 px-1">
-                        <span className="text-xs font-bold text-neutral-200">
-                          {senderName}
-                        </span>
-                        <span className="inline-flex items-center gap-1 text-[11px] text-neutral-500">
-                          <Clock3 size={11} />
-                          {formatDate(item.createdAt)}
-                        </span>
-                      </div>
-
-                      <div
-                        className={`rounded-2xl px-4 py-3.5 ${
-                          isAgent
-                            ? "rounded-br-md bg-gradient-to-br from-[#e6c35c] to-[#b8892b] text-black"
-                            : "rounded-bl-md border border-neutral-800 bg-neutral-900 text-neutral-200"
-                        }`}
-                      >
-                        <p className="whitespace-pre-wrap break-words text-sm leading-6">
-                          {body}
-                        </p>
-                      </div>
+                    <div className="mb-2 flex flex-wrap items-center gap-2 px-1">
+                      <span className="text-xs font-medium text-neutral-800">
+                        {senderName}
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-[11px] text-neutral-400">
+                        <Clock3 size={11} />
+                        {formatDate(item.createdAt)}
+                      </span>
                     </div>
 
-                    {isAgent && (
-                      <div className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#f5d77a] via-[#d4af37] to-[#9a7420] text-black sm:flex">
-                        <Headphones size={17} />
-                      </div>
-                    )}
+                    <div
+                      className={`rounded-3xl px-5 py-3.5 ${
+                        isAgent
+                          ? "rounded-br-lg bg-[#0d0d0d] text-white"
+                          : "rounded-bl-lg border border-white/80 bg-white text-neutral-800"
+                      }`}
+                    >
+                      <p className="whitespace-pre-wrap break-words text-sm leading-6">
+                        {body}
+                      </p>
+                    </div>
                   </div>
-                );
-              })
-            )}
-          </div>
 
-          {/* Reply composer */}
-          <div className="border-t border-[#d4af37]/20 bg-neutral-950 p-4 sm:p-7">
-            {isClosed ? (
-              <div className="flex items-start gap-3 rounded-2xl border border-amber-400/30 bg-amber-400/10 p-5 text-amber-200">
-                <AlertCircle size={20} />
+                  {isAgent && (
+                    <div className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0d0d0d] text-white sm:flex">
+                      <Headphones size={16} />
+                    </div>
+                  )}
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Reply composer */}
+        <div className="border-t border-white/80 bg-white/40 p-4 sm:p-7">
+          {isClosed ? (
+            <div className="flex items-start gap-3 rounded-3xl bg-[#fdebe0] p-5 text-orange-900">
+              <AlertCircle size={20} />
+              <div>
+                <p className="font-medium">
+                  This ticket is {formatStatus(currentStatus)}.
+                </p>
+                <p className="mt-1 text-sm leading-6 text-orange-800/80">
+                  Replies are disabled for resolved or closed tickets.
+                </p>
+              </div>
+            </div>
+          ) : (
+            <form onSubmit={handleReply}>
+              <div className="mb-4 flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-neutral-700">
+                  <Headphones size={18} />
+                </div>
                 <div>
-                  <p className="font-bold">
-                    This ticket is {formatStatus(currentStatus)}.
-                  </p>
-                  <p className="mt-1 text-sm leading-6 text-amber-300/80">
-                    Replies are disabled for resolved or closed tickets.
+                  <label
+                    htmlFor="agent-reply"
+                    className="block text-sm font-medium"
+                  >
+                    Write a reply
+                  </label>
+                  <p className="mt-0.5 text-xs text-neutral-400">
+                    Your response will be added to the conversation.
                   </p>
                 </div>
               </div>
-            ) : (
-              <form onSubmit={handleReply}>
-                <div className="mb-4 flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#d4af37]/10 text-[#d4af37]">
-                    <Headphones size={19} />
-                  </div>
-                  <div>
-                    <label
-                      htmlFor="agent-reply"
-                      className="block text-sm font-bold text-white"
-                    >
-                      Write a reply
-                    </label>
-                    <p className="mt-1 text-xs text-neutral-500">
-                      Your response will be added to the conversation.
-                    </p>
-                  </div>
-                </div>
 
-                <textarea
-                  id="agent-reply"
-                  rows={4}
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Type your message to the customer..."
-                  disabled={sending}
-                  className="w-full resize-y rounded-2xl border border-neutral-800 bg-black p-4 text-sm leading-6 text-white outline-none placeholder:text-neutral-600 focus:border-[#d4af37] disabled:opacity-60"
-                />
+              <textarea
+                id="agent-reply"
+                rows={4}
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                placeholder="Type your message to the customer..."
+                disabled={sending}
+                className="w-full resize-y rounded-3xl border border-white/80 bg-white/90 p-4 text-sm leading-6 outline-none placeholder:text-neutral-400 focus:border-black/30 focus:ring-4 focus:ring-black/5 disabled:opacity-60"
+              />
 
-                <div className="mt-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-                  <p className="text-xs leading-5 text-neutral-500">
-                    Be clear, professional and helpful.
-                  </p>
-                  <button
-                    type="submit"
-                    disabled={sending || !message.trim()}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#d4af37] to-[#b8892b] px-5 py-3 text-sm font-semibold text-black disabled:cursor-not-allowed disabled:bg-none disabled:bg-neutral-800 disabled:text-neutral-500"
-                  >
-                    {sending ? (
-                      <RefreshCw size={17} className="animate-spin" />
-                    ) : (
-                      <Send size={17} />
-                    )}
-                    {sending ? "Sending reply..." : "Send Reply"}
-                  </button>
-                </div>
-              </form>
-            )}
-          </div>
-        </section>
-      </main>
+              <div className="mt-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                <p className="text-xs leading-5 text-neutral-500">
+                  Be clear, professional and helpful.
+                </p>
+                <button
+                  type="submit"
+                  disabled={sending || !message.trim()}
+                  className={blackBtn}
+                >
+                  {sending ? (
+                    <RefreshCw size={16} className="animate-spin" />
+                  ) : (
+                    <Send size={16} />
+                  )}
+                  {sending ? "Sending reply..." : "Send Reply"}
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
+      </section>
     </div>
   );
 }

@@ -54,6 +54,25 @@ export const ticketApi = createApi({
     unassignTicketList: builder.query({
       query: () => "/tickets/unassigned-tickets",
     }),
+
+
+bulkAssignTickets: builder.mutation({
+  query: ({ ticketIds, agentId }) => ({
+    url: "/admin/tickets/bulk-assign",
+    method: "PUT",
+    body: { ticketIds, agentId },
+  }),
+  invalidatesTags: ["Tickets"],
+}),
+
+autoAssignTickets: builder.mutation({
+  query: () => ({
+    url: "/admin/tickets/auto-assign",
+    method: "PUT",
+  }),
+  invalidatesTags: ["Tickets"],
+}),
+
   }),
 });
 
@@ -69,4 +88,6 @@ export const {
   useUnassignTicketListQuery,
   useAssignTicketQuery,
   useUnassignTicketQuery,
+  useBulkAssignTicketsMutation,
+  useAutoAssignTicketsMutation
 } = ticketApi;

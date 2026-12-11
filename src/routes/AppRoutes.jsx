@@ -39,6 +39,10 @@ import {
   AgentProtectRoute,
   AdminProtectRoute,
 } from "./ProtectedRoute";
+import AdminProfile from "../pages/admin/AdminProfile";
+import AgentProfile from "../pages/agent/AgentProfile";
+import UnassignedTicketsAgent from "../pages/agent/UnassignedTickets";
+
 
 const AppRoutes = () => {
   return (
@@ -180,10 +184,15 @@ const AppRoutes = () => {
         <Route
           path="profile"
           element={
-            <UnderConstruction
-              title="Agent Profile"
-              description="Agent profile management is coming soon."
+            <AgentProfile
             />
+          }
+        />
+
+        <Route
+          path="unassignTicket"
+          element={
+            <UnassignedTicketsAgent />
           }
         />
 
@@ -277,9 +286,7 @@ const AppRoutes = () => {
         <Route
           path="profile"
           element={
-            <UnderConstruction
-              title="Admin Profile"
-              description="Admin profile management is currently under development."
+            <AdminProfile
             />
           }
         />

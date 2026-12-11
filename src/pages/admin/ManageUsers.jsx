@@ -1,5 +1,4 @@
-
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   Search,
   RefreshCw,
@@ -17,16 +16,9 @@ import {
   Clock3,
   Hash,
   X,
-  ChevronLeft,
-  ChevronRight,
-  ChevronsLeft,
-  ChevronsRight,
 } from "lucide-react";
 
-
 import { useGetUserListQuery } from "../../services/RTK/adminApi";
-
-import {toast} from 'react-toastify'
 
 const API = (
   import.meta.env.VITE_API_URL || "http://localhost:5000/api"
@@ -49,10 +41,6 @@ export default function ManageUsers() {
   const [success, setSuccess] = useState("");
   const [selectedUser, setSelectedUser] = useState(null);
 
-  // Pagination
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
-
   // Extract users from common API response structures.
   const users = useMemo(() => {
     const list = Array.isArray(userData?.users)
@@ -72,32 +60,22 @@ export default function ManageUsers() {
   }, [userData]);
 
   const getName = (user) =>
-    user.name ||
-    user.Name ||
-    user.fullName ||
-    user.FullName ||
-    "Unnamed customer";
+    user.name || user.Name || user.fullName || user.FullName || "Unnamed customer";
 
   const getEmail = (user) => user.email || user.Email || "";
 
   const getPhone = (user) =>
-    user.phone ||
-    user.Phone ||
-    user.phoneNumber ||
-    user.PhoneNumber ||
-    "";
+    user.phone || user.Phone || user.phoneNumber || user.PhoneNumber || "";
 
   const getCreatedAt = (user) =>
     user.createdAt || user.CreatedAt || user.created_at;
 
+  /* display-only getters for the details panel (shown only if the API sends them) */
   const getUpdatedAt = (user) =>
     user.updatedAt || user.UpdatedAt || user.updated_at;
 
   const getLastLogin = (user) =>
-    user.lastLogin ||
-    user.LastLogin ||
-    user.lastLoginAt ||
-    user.LastLoginAt;
+    user.lastLogin || user.LastLogin || user.lastLoginAt || user.LastLoginAt;
 
   const getLocation = (user) => {
     const address = user.address || user.Address;
@@ -152,37 +130,6 @@ export default function ManageUsers() {
     });
   }, [users, search, status]);
 
-  // Pagination calculations
-  const totalItems = filteredUsers.length;
-  const totalPages = Math.ceil(totalItems / pageSize);
-  const safeCurrentPage = Math.min(
-    currentPage,
-    Math.max(totalPages, 1)
-  );
-
-  const startIndex = (safeCurrentPage - 1) * pageSize;
-  const endIndex = Math.min(startIndex + pageSize, totalItems);
-
-  const paginatedUsers = filteredUsers.slice(startIndex, endIndex);
-
-  // Reset page when search, status or page size changes.
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [search, status, pageSize]);
-
-  // Keep the page valid when the result count decreases.
-  useEffect(() => {
-    if (currentPage > Math.max(totalPages, 1)) {
-      setCurrentPage(Math.max(totalPages, 1));
-    }
-  }, [currentPage, totalPages]);
-
-  const goToPage = (page) => {
-    setCurrentPage(
-      Math.min(Math.max(page, 1), Math.max(totalPages, 1))
-    );
-  };
-
   const activeCount = users.filter(isActive).length;
   const inactiveCount = users.length - activeCount;
 
@@ -228,20 +175,21 @@ export default function ManageUsers() {
 
       const result = await res.json();
 
-      toast.success("status updated")
-
       if (!res.ok || result.success === false) {
         throw new Error(result.message || "Unable to update customer.");
       }
 
-    
+      setSuccess(
+        `${name} has been ${
+          currentlyActive ? "deactivated" : "activated"
+        } successfully.`
+      );
 
       setSelectedUser(null);
 
       // Refresh the source of truth from the backend.
       await refetch();
     } catch (err) {
-      toast.error("status update fail")
       setError(err.message || "Unable to update customer.");
     } finally {
       setBusyId(null);
@@ -281,6 +229,7 @@ export default function ManageUsers() {
   return (
     <div className="min-h-full">
       <div className="space-y-5">
+
         {/* Page header */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
@@ -303,7 +252,7 @@ export default function ManageUsers() {
               size={16}
               className={isFetching ? "animate-spin" : ""}
             />
-            {isFetching ? "Refreshing..." : "Refresh"}
+            Refresh
           </button>
         </div>
 
@@ -366,7 +315,7 @@ export default function ManageUsers() {
           </div>
         )}
 
-        {isError && !error && (
+        {(isError || queryError) && !error && (
           <div className="flex items-center gap-3 rounded-3xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
             <AlertCircle size={19} />
             {queryError?.data?.message ||
@@ -377,6 +326,7 @@ export default function ManageUsers() {
 
         {/* Main content */}
         <div className="overflow-hidden rounded-3xl bg-white">
+
           {/* Search toolbar */}
           <div className="flex flex-col gap-4 p-4 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
             <div>
@@ -421,11 +371,11 @@ export default function ManageUsers() {
             <span>
               Showing{" "}
               <strong className="text-[#0f3d28]">
-                {totalItems > 0 ? startIndex + 1 : 0}–{endIndex}
+                {filteredUsers.length}
               </strong>{" "}
               of{" "}
               <strong className="text-[#0f3d28]">
-                {totalItems}
+                {users.length}
               </strong>{" "}
               customers
             </span>
@@ -486,7 +436,6 @@ export default function ManageUsers() {
                   onClick={() => {
                     setSearch("");
                     setStatus("all");
-                    setCurrentPage(1);
                   }}
                   className="mt-4 text-sm font-semibold text-[#1f7a4d] hover:text-[#0f3d28]"
                 >
@@ -512,7 +461,7 @@ export default function ManageUsers() {
                 </thead>
 
                 <tbody className="divide-y divide-neutral-100">
-                  {paginatedUsers.map((user) => {
+                  {filteredUsers.map((user) => {
                     const active = isActive(user);
                     const name = getName(user);
                     const email = getEmail(user);
@@ -523,12 +472,11 @@ export default function ManageUsers() {
                         key={user._id}
                         className="transition-colors hover:bg-[#f7f7f5]"
                       >
+                        {/* Customer information */}
                         <td className="px-5 py-4">
                           <div className="flex items-center gap-3">
                             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#63c192] to-[#1f7a4d] text-sm font-bold text-white">
-                              {getInitials(user) || (
-                                <UserRound size={20} />
-                              )}
+                              {getInitials(user) || <UserRound size={20} />}
                             </div>
 
                             <div className="min-w-0">
@@ -545,6 +493,7 @@ export default function ManageUsers() {
                           </div>
                         </td>
 
+                        {/* Phone */}
                         <td className="px-5 py-4">
                           <span className="inline-flex items-center gap-2 text-sm text-neutral-600">
                             <Phone size={14} className="text-neutral-400" />
@@ -552,6 +501,7 @@ export default function ManageUsers() {
                           </span>
                         </td>
 
+                        {/* Joined date */}
                         <td className="px-5 py-4">
                           <span className="inline-flex items-center gap-2 text-sm text-neutral-600">
                             <CalendarDays
@@ -562,6 +512,7 @@ export default function ManageUsers() {
                           </span>
                         </td>
 
+                        {/* Status */}
                         <td className="px-5 py-4">
                           <span
                             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ring-inset ${
@@ -579,6 +530,7 @@ export default function ManageUsers() {
                           </span>
                         </td>
 
+                        {/* Actions */}
                         <td className="px-5 py-4 text-right">
                           <div className="flex items-center justify-end gap-2">
                             <button
@@ -615,7 +567,7 @@ export default function ManageUsers() {
             </div>
           )}
 
-          {/* Table footer */}
+          {/* Footer */}
           {!isLoading && filteredUsers.length > 0 && (
             <div className="bg-[#f7f7f5] px-5 py-3 text-xs text-neutral-500 sm:px-6">
               Customer management
@@ -626,93 +578,6 @@ export default function ManageUsers() {
             </div>
           )}
         </div>
-
-        {/* Pagination controls */}
-        {!isLoading && totalItems > 0 && (
-          <div className="flex flex-col gap-4 rounded-3xl bg-white p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-            <div className="flex flex-wrap items-center gap-2 text-sm text-neutral-500">
-              <label htmlFor="userPageSize">Rows per page</label>
-
-              <select
-                id="userPageSize"
-                value={pageSize}
-                onChange={(e) => setPageSize(Number(e.target.value))}
-                className="rounded-lg border border-neutral-200 bg-[#f7f7f5] px-3 py-2 text-sm text-neutral-700 outline-none focus:border-[#1f7a4d]"
-              >
-                <option value={10}>10</option>
-                <option value={20}>20</option>
-                <option value={50}>50</option>
-              </select>
-
-              <span className="ml-1">
-                Page {safeCurrentPage} of {Math.max(totalPages, 1)}
-              </span>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-1.5">
-              <PaginationButton
-                label="First page"
-                disabled={safeCurrentPage === 1}
-                onClick={() => goToPage(1)}
-              >
-                <ChevronsLeft size={17} />
-              </PaginationButton>
-
-              <PaginationButton
-                label="Previous page"
-                disabled={safeCurrentPage === 1}
-                onClick={() => goToPage(safeCurrentPage - 1)}
-              >
-                <ChevronLeft size={17} />
-              </PaginationButton>
-
-              {Array.from(
-                { length: Math.min(5, totalPages) },
-                (_, index) => {
-                  const startPage = Math.max(
-                    1,
-                    Math.min(safeCurrentPage - 2, totalPages - 4)
-                  );
-                  const page = startPage + index;
-
-                  return (
-                    <button
-                      key={page}
-                      type="button"
-                      onClick={() => goToPage(page)}
-                      aria-current={
-                        page === safeCurrentPage ? "page" : undefined
-                      }
-                      className={`h-9 min-w-9 rounded-xl px-3 text-sm font-semibold transition ${
-                        page === safeCurrentPage
-                          ? "bg-gradient-to-r from-[#1b7048] to-[#0d3b27] text-white shadow-sm"
-                          : "text-neutral-600 hover:bg-[#1f7a4d]/10 hover:text-[#0f3d28]"
-                      }`}
-                    >
-                      {page}
-                    </button>
-                  );
-                }
-              )}
-
-              <PaginationButton
-                label="Next page"
-                disabled={safeCurrentPage >= totalPages}
-                onClick={() => goToPage(safeCurrentPage + 1)}
-              >
-                <ChevronRight size={17} />
-              </PaginationButton>
-
-              <PaginationButton
-                label="Last page"
-                disabled={safeCurrentPage >= totalPages}
-                onClick={() => goToPage(totalPages)}
-              >
-                <ChevronsRight size={17} />
-              </PaginationButton>
-            </div>
-          </div>
-        )}
       </div>
 
       {/* Customer details modal */}
@@ -751,9 +616,7 @@ export default function ManageUsers() {
 
               <div className="relative mt-4 flex items-center gap-4">
                 <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#63c192] text-xl font-bold text-[#06190f]">
-                  {getInitials(selectedUser) || (
-                    <UserRound size={26} />
-                  )}
+                  {getInitials(selectedUser) || <UserRound size={26} />}
                 </div>
 
                 <div className="min-w-0">
@@ -874,21 +737,6 @@ export default function ManageUsers() {
   );
 }
 
-function PaginationButton({ children, disabled, onClick, label }) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      disabled={disabled}
-      onClick={onClick}
-      className="flex h-9 min-w-9 items-center justify-center rounded-xl border border-neutral-200 text-neutral-600 transition hover:border-[#1f7a4d]/30 hover:bg-[#1f7a4d]/10 hover:text-[#0f3d28] disabled:cursor-not-allowed disabled:opacity-35"
-    >
-      {children}
-    </button>
-  );
-}
-
 function StatCard({
   title,
   value,
@@ -924,7 +772,6 @@ function StatCard({
       <p className="mt-4 text-5xl font-semibold tracking-tight">
         {value}
       </p>
-
       <p
         className={`mt-3 text-xs ${
           featured ? "text-[#9ee6bd]" : "text-[#1f7a4d]"
@@ -946,7 +793,6 @@ function DetailRow({ icon, label, value, wide = false }) {
       <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1f7a4d]/10 text-[#1f7a4d]">
         {icon}
       </div>
-
       <div className="min-w-0 flex-1">
         <p className="text-xs font-medium text-neutral-500">{label}</p>
         <p className="mt-1 break-words text-sm font-semibold text-[#0f3d28]">

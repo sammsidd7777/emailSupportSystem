@@ -12,7 +12,6 @@ import {
   AlertCircle,
   RefreshCw,
   Headset,
-  Sparkles,
   CalendarDays,
 } from "lucide-react";
 
@@ -22,23 +21,22 @@ import { selectCurrentUser } from "../../services/authSlice";
 const normalizeStatus = (status = "") =>
   String(status).toLowerCase().replaceAll("_", " ").trim();
 
+/* ---------- Design tokens (shared with AdminProfile / UserLayout) ---------- */
+const focusRing =
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600";
+
+const cardClass =
+  "rounded-3xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)]";
+
+const primaryButton = `inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white shadow-sm shadow-emerald-900/10 transition duration-200 hover:bg-emerald-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 ${focusRing}`;
+
 const UserDashboard = () => {
   const user = useSelector(selectCurrentUser);
 
-  const {
-    data,
-    isLoading,
-    isFetching,
-    isError,
-    error,
-    refetch,
-  } = useGetMyTicketsQuery();
+  const { data, isLoading, isFetching, isError, error, refetch } =
+    useGetMyTicketsQuery();
 
-  const userName =
-    user?.name ||
-    user?.Name ||
-    user?.fullName ||
-    "there";
+  const userName = user?.name || user?.Name || user?.fullName || "there";
 
   const tickets = Array.isArray(data)
     ? data
@@ -50,15 +48,11 @@ const UserDashboard = () => {
   const resolvedStatuses = ["resolved", "closed"];
 
   const openTickets = tickets.filter((ticket) =>
-    openStatuses.includes(
-      normalizeStatus(ticket.status ?? ticket.Status)
-    )
+    openStatuses.includes(normalizeStatus(ticket.status ?? ticket.Status))
   ).length;
 
   const resolvedTickets = tickets.filter((ticket) =>
-    resolvedStatuses.includes(
-      normalizeStatus(ticket.status ?? ticket.Status)
-    )
+    resolvedStatuses.includes(normalizeStatus(ticket.status ?? ticket.Status))
   ).length;
 
   const recentTickets = [...tickets]
@@ -83,11 +77,8 @@ const UserDashboard = () => {
 
   const formatDate = (date) => {
     if (!date) return "—";
-
     const parsedDate = new Date(date);
-
     if (Number.isNaN(parsedDate.getTime())) return "—";
-
     return parsedDate.toLocaleDateString("en-IN", {
       day: "2-digit",
       month: "short",
@@ -103,11 +94,7 @@ const UserDashboard = () => {
       resolved: "bg-emerald-50 text-emerald-700 ring-emerald-200",
       closed: "bg-slate-100 text-slate-600 ring-slate-200",
     };
-
-    return (
-      styles[normalizeStatus(status)] ||
-      "bg-slate-100 text-slate-600 ring-slate-200"
-    );
+    return styles[normalizeStatus(status)] || "bg-slate-100 text-slate-600 ring-slate-200";
   };
 
   const getStatusRail = (status = "") => {
@@ -115,10 +102,9 @@ const UserDashboard = () => {
       open: "bg-blue-400",
       pending: "bg-amber-400",
       "in progress": "bg-violet-400",
-      resolved: "bg-emerald-400",
+      resolved: "bg-emerald-500",
       closed: "bg-slate-300",
     };
-
     return rails[normalizeStatus(status)] || "bg-slate-300";
   };
 
@@ -130,7 +116,6 @@ const UserDashboard = () => {
       normal: "bg-blue-50 text-blue-700 ring-blue-200",
       low: "bg-slate-100 text-slate-600 ring-slate-200",
     };
-
     return (
       styles[String(priority).toLowerCase().trim()] ||
       "bg-slate-100 text-slate-600 ring-slate-200"
@@ -146,17 +131,21 @@ const UserDashboard = () => {
   return (
     <div className="space-y-8 pb-8">
       {/* ---------- Hero ---------- */}
-      <section className="relative overflow-hidden rounded-[28px] border border-amber-200/15 bg-[#0a0907] text-white shadow-[0_25px_60px_rgba(20,15,5,0.35),inset_0_1px_0_rgba(253,234,168,0.12)]">
-        <div className="pointer-events-none absolute -left-24 -top-28 h-80 w-80 rounded-full bg-amber-600/25 blur-[110px]" />
-        <div className="pointer-events-none absolute -bottom-32 right-10 h-72 w-72 rounded-full bg-yellow-500/15 blur-[110px]" />
+      <section
+        className="relative overflow-hidden rounded-[28px] text-white shadow-[0_20px_50px_-20px_rgba(6,78,59,0.55)]"
+        style={{
+          backgroundColor: "#064e3b",
+          backgroundImage:
+            "radial-gradient(circle at 15% 10%, rgba(52,211,153,.35), transparent 45%), radial-gradient(circle at 90% 90%, rgba(16,185,129,.3), transparent 42%), linear-gradient(135deg, #064e3b, #047857)",
+        }}
+      >
         <div
-          className="pointer-events-none absolute inset-0 opacity-[0.06]"
+          className="pointer-events-none absolute inset-0 opacity-[0.07]"
           style={{
             backgroundImage:
-              "linear-gradient(to right, #f5d78a 1px, transparent 1px), linear-gradient(to bottom, #f5d78a 1px, transparent 1px)",
+              "linear-gradient(to right, #fff 1px, transparent 1px), linear-gradient(to bottom, #fff 1px, transparent 1px)",
             backgroundSize: "48px 48px",
-            maskImage:
-              "radial-gradient(ellipse at 75% 50%, black 15%, transparent 70%)",
+            maskImage: "radial-gradient(ellipse at 75% 50%, black 15%, transparent 70%)",
             WebkitMaskImage:
               "radial-gradient(ellipse at 75% 50%, black 15%, transparent 70%)",
           }}
@@ -165,8 +154,8 @@ const UserDashboard = () => {
         <div className="relative grid gap-8 p-6 sm:p-8 lg:grid-cols-[1.35fr_1fr] lg:items-center lg:p-10">
           {/* Left: greeting */}
           <div>
-            <p className="inline-flex items-center gap-2 text-sm text-amber-100/70">
-              <CalendarDays size={15} className="text-amber-300" />
+            <p className="inline-flex items-center gap-2 text-sm text-emerald-100/80">
+              <CalendarDays size={15} className="text-emerald-300" />
               {new Date().toLocaleDateString("en-IN", {
                 weekday: "long",
                 day: "numeric",
@@ -177,10 +166,10 @@ const UserDashboard = () => {
             <h1 className="mt-4 text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl">
               {greeting},
               <br />
-              <span className="text-amber-100">{userName}.</span>
+              {userName}.
             </h1>
 
-            <p className="mt-4 max-w-md text-sm leading-7 text-white/55 sm:text-base">
+            <p className="mt-4 max-w-md text-sm leading-7 text-emerald-50/75 sm:text-base">
               {tickets.length === 0
                 ? "You have no requests yet. Tell us what you need and we'll take it from there."
                 : openTickets > 0
@@ -191,7 +180,7 @@ const UserDashboard = () => {
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link
                 to="/user/create-ticket"
-                className="group inline-flex items-center justify-center gap-2 rounded-xl border border-amber-200/50 bg-gradient-to-r from-amber-200 via-amber-400 to-amber-600 px-5 py-3.5 text-sm font-bold text-neutral-950 shadow-[0_10px_30px_rgba(217,160,40,0.35),inset_0_1px_0_rgba(255,255,255,0.5)] transition hover:-translate-y-0.5 hover:brightness-110"
+                className={`group inline-flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3.5 text-sm font-semibold text-emerald-900 shadow-lg shadow-emerald-950/20 transition duration-200 hover:bg-emerald-50 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white`}
               >
                 <Plus size={18} />
                 Raise a request
@@ -203,7 +192,7 @@ const UserDashboard = () => {
 
               <Link
                 to="/user/my-tickets"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.05] px-5 py-3.5 text-sm font-semibold text-white/80 backdrop-blur transition hover:bg-white/10 hover:text-white"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-5 py-3.5 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
                 See all requests
               </Link>
@@ -211,27 +200,16 @@ const UserDashboard = () => {
           </div>
 
           {/* Right: resolution ring */}
-          <div className="rounded-3xl border border-white/10 bg-white/[0.05] p-6 backdrop-blur-xl shadow-[inset_0_1px_0_rgba(253,234,168,0.1)]">
+          <div className="rounded-3xl border border-white/15 bg-white/10 p-6 backdrop-blur-xl">
             <div className="flex items-center gap-6">
               <div className="relative h-32 w-32 shrink-0">
-                <svg
-                  viewBox="0 0 120 120"
-                  className="h-full w-full -rotate-90"
-                  aria-hidden="true"
-                >
-                  <defs>
-                    <linearGradient id="ring-g" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0" stopColor="#fdeaa8" />
-                      <stop offset="0.5" stopColor="#e5b84b" />
-                      <stop offset="1" stopColor="#a8761a" />
-                    </linearGradient>
-                  </defs>
+                <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90" aria-hidden="true">
                   <circle
                     cx="60"
                     cy="60"
                     r={RING_R}
                     fill="none"
-                    stroke="rgba(255,255,255,0.1)"
+                    stroke="rgba(255,255,255,0.15)"
                     strokeWidth="9"
                   />
                   <circle
@@ -239,7 +217,7 @@ const UserDashboard = () => {
                     cy="60"
                     r={RING_R}
                     fill="none"
-                    stroke="url(#ring-g)"
+                    stroke="#6ee7b7"
                     strokeWidth="9"
                     strokeLinecap="round"
                     strokeDasharray={RING_C}
@@ -252,26 +230,26 @@ const UserDashboard = () => {
                   <span className="text-3xl font-semibold tracking-tight">
                     {resolvedPercent}%
                   </span>
-                  <span className="text-[11px] text-white/45">resolved</span>
+                  <span className="text-[11px] text-emerald-100/70">resolved</span>
                 </div>
               </div>
 
-              <div className="min-w-0 space-y-3 text-sm">
+              <div className="min-w-0 flex-1 space-y-3 text-sm">
                 <div className="flex items-center gap-2.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-amber-300" />
-                  <span className="text-white/60">Resolved</span>
+                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-300" />
+                  <span className="text-emerald-50/75">Resolved</span>
                   <span className="ml-auto font-semibold">{resolvedTickets}</span>
                 </div>
 
                 <div className="flex items-center gap-2.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-white/25" />
-                  <span className="text-white/60">In progress</span>
+                  <span className="h-2.5 w-2.5 rounded-full bg-white/35" />
+                  <span className="text-emerald-50/75">In progress</span>
                   <span className="ml-auto font-semibold">{openTickets}</span>
                 </div>
 
-                <div className="flex items-center gap-2.5 border-t border-white/10 pt-3">
-                  <Ticket size={14} className="text-amber-300" />
-                  <span className="text-white/60">All time</span>
+                <div className="flex items-center gap-2.5 border-t border-white/15 pt-3">
+                  <Ticket size={14} className="text-emerald-300" />
+                  <span className="text-emerald-50/75">All time</span>
                   <span className="ml-auto font-semibold">{tickets.length}</span>
                 </div>
               </div>
@@ -282,32 +260,23 @@ const UserDashboard = () => {
 
       {/* ---------- Loading ---------- */}
       {isLoading && (
-        <div className="flex min-h-64 flex-col items-center justify-center rounded-2xl border border-amber-200/50 bg-white shadow-sm">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50">
-            <LoaderCircle
-              size={30}
-              className="animate-spin text-amber-600"
-            />
+        <div className={`flex min-h-64 flex-col items-center justify-center ${cardClass}`}>
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50">
+            <LoaderCircle size={30} className="animate-spin text-emerald-700" />
           </div>
-
-          <p className="mt-4 font-semibold text-slate-800">
-            Getting things ready
-          </p>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Pulling in your latest requests...
-          </p>
+          <p className="mt-4 font-semibold text-slate-900">Getting things ready</p>
+          <p className="mt-1 text-sm text-slate-500">Pulling in your latest requests...</p>
         </div>
       )}
 
       {/* ---------- Error ---------- */}
       {!isLoading && isError && (
-        <div className="rounded-2xl border border-red-200 bg-white p-8 text-center shadow-sm">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 text-red-600">
+        <div className={`border-red-200 p-8 text-center ${cardClass}`}>
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-50 text-red-600">
             <AlertCircle size={28} />
           </div>
 
-          <h2 className="mt-4 text-lg font-bold text-slate-900">
+          <h2 className="mt-4 text-lg font-semibold text-slate-900">
             We couldn't load your dashboard
           </h2>
 
@@ -317,14 +286,11 @@ const UserDashboard = () => {
 
           <button
             type="button"
-            onClick={refetch}
+            onClick={() => refetch()}
             disabled={isFetching}
-            className="mt-5 inline-flex items-center gap-2 rounded-xl border border-amber-200/50 bg-gradient-to-r from-amber-200 via-amber-400 to-amber-600 px-5 py-3 text-sm font-bold text-neutral-950 shadow-md shadow-amber-500/20 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+            className={`${primaryButton} mt-5`}
           >
-            <RefreshCw
-              size={16}
-              className={isFetching ? "animate-spin" : ""}
-            />
+            <RefreshCw size={16} className={isFetching ? "animate-spin" : ""} />
             Retry
           </button>
         </div>
@@ -334,28 +300,28 @@ const UserDashboard = () => {
       {!isLoading && !isError && (
         <>
           {/* Overview band */}
-          <section className="overflow-hidden rounded-2xl border border-amber-200/50 bg-white shadow-[0_8px_30px_rgba(120,85,10,0.06)]">
-            <div className="grid grid-cols-2 divide-amber-100 lg:grid-cols-4 lg:divide-x">
+          <section className={`overflow-hidden ${cardClass}`}>
+            <div className="grid grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-slate-100">
               <OverviewStat
                 label="All requests"
                 value={tickets.length}
                 icon={Ticket}
                 hint="Since you joined"
-                className="border-b border-r border-amber-100 lg:border-b-0 lg:border-r-0"
+                className="border-b border-r border-slate-100 lg:border-b-0 lg:border-r-0"
               />
               <OverviewStat
                 label="Waiting on us"
                 value={openTickets}
                 icon={FolderOpen}
                 hint="Open or in progress"
-                className="border-b border-amber-100 lg:border-b-0"
+                className="border-b border-slate-100 lg:border-b-0"
               />
               <OverviewStat
                 label="Wrapped up"
                 value={resolvedTickets}
                 icon={CheckCircle2}
                 hint="Resolved or closed"
-                className="border-r border-amber-100 lg:border-r-0"
+                className="border-r border-slate-100 lg:border-r-0"
               />
               <OverviewStat
                 label="Latest"
@@ -368,7 +334,7 @@ const UserDashboard = () => {
 
           {/* Shortcuts */}
           <section>
-            <h2 className="mb-4 text-lg font-semibold text-slate-900">
+            <h2 className="mb-4 text-lg font-semibold tracking-tight text-slate-900">
               What would you like to do?
             </h2>
 
@@ -396,18 +362,13 @@ const UserDashboard = () => {
             <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2">
-                  <h2 className="text-lg font-semibold text-slate-900">
+                  <h2 className="text-lg font-semibold tracking-tight text-slate-900">
                     Latest activity
                   </h2>
-
                   {isFetching && (
-                    <LoaderCircle
-                      size={16}
-                      className="animate-spin text-amber-600"
-                    />
+                    <LoaderCircle size={16} className="animate-spin text-emerald-700" />
                   )}
                 </div>
-
                 <p className="mt-1 text-sm text-slate-500">
                   Your five most recently updated requests.
                 </p>
@@ -415,7 +376,7 @@ const UserDashboard = () => {
 
               <Link
                 to="/user/my-tickets"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-amber-700 transition hover:text-amber-900"
+                className={`inline-flex items-center gap-1.5 rounded-lg text-sm font-semibold text-emerald-700 transition hover:text-emerald-900 ${focusRing}`}
               >
                 View everything
                 <ArrowRight size={15} />
@@ -423,24 +384,20 @@ const UserDashboard = () => {
             </div>
 
             {recentTickets.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-amber-300/60 bg-white/60 px-5 py-14 text-center">
-                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-amber-200/60 bg-gradient-to-br from-amber-50 to-amber-100 text-amber-700">
+              <div className="rounded-3xl border border-dashed border-slate-300 bg-white/60 px-5 py-14 text-center">
+                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100">
                   <Headset size={30} />
                 </div>
 
-                <h3 className="mt-5 text-base font-bold text-slate-900">
+                <h3 className="mt-5 text-base font-semibold text-slate-900">
                   Nothing here yet
                 </h3>
 
                 <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-slate-500">
-                  Your requests will show up here once you raise one.
-                  It only takes a minute.
+                  Your requests will show up here once you raise one. It only takes a minute.
                 </p>
 
-                <Link
-                  to="/user/create-ticket"
-                  className="mt-5 inline-flex items-center gap-2 rounded-xl border border-amber-200/50 bg-gradient-to-r from-amber-200 via-amber-400 to-amber-600 px-5 py-3 text-sm font-bold text-neutral-950 shadow-md shadow-amber-500/20 transition hover:brightness-110"
-                >
+                <Link to="/user/create-ticket" className={`${primaryButton} mt-5`}>
                   <Plus size={17} />
                   Raise your first request
                 </Link>
@@ -449,29 +406,18 @@ const UserDashboard = () => {
               <ul className="space-y-3">
                 {recentTickets.map((ticket) => {
                   const id = ticket._id ?? ticket.id;
-
-                  const status =
-                    ticket.status ?? ticket.Status ?? "open";
-
-                  const priority =
-                    ticket.priority ?? ticket.Priority ?? "normal";
-
-                  const subject =
-                    ticket.subject ??
-                    ticket.Subject ??
-                    "Untitled ticket";
-
+                  const status = ticket.status ?? ticket.Status ?? "open";
+                  const priority = ticket.priority ?? ticket.Priority ?? "normal";
+                  const subject = ticket.subject ?? ticket.Subject ?? "Untitled ticket";
                   const ticketNumber =
                     ticket.ticketNumber ??
                     ticket.TicketNumber ??
-                    (id
-                      ? `TKT-${String(id).slice(-6).toUpperCase()}`
-                      : "—");
+                    (id ? `TKT-${String(id).slice(-6).toUpperCase()}` : "—");
 
                   return (
                     <li
                       key={id ?? ticketNumber}
-                      className="group relative flex flex-col gap-3 overflow-hidden rounded-2xl border border-amber-200/50 bg-white py-4 pl-6 pr-4 shadow-[0_6px_24px_rgba(120,85,10,0.04)] transition hover:border-amber-300 hover:shadow-[0_14px_36px_rgba(120,85,10,0.1)] sm:flex-row sm:items-center sm:pr-5"
+                      className="group relative flex flex-col gap-3 overflow-hidden rounded-2xl border border-slate-200/80 bg-white py-4 pl-6 pr-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition duration-200 hover:border-emerald-200 hover:shadow-[0_12px_30px_-14px_rgba(6,78,59,0.25)] sm:flex-row sm:items-center sm:pr-5"
                     >
                       {/* status rail */}
                       <span
@@ -480,16 +426,15 @@ const UserDashboard = () => {
 
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="rounded-md border border-amber-200/70 bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-800">
+                          <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">
                             {ticketNumber}
                           </span>
-
                           <span className="text-xs text-slate-400">
                             Opened {formatDate(ticket.createdAt ?? ticket.CreatedAt)}
                           </span>
                         </div>
 
-                        <p className="mt-1.5 truncate text-base font-semibold text-slate-800">
+                        <p className="mt-1.5 truncate text-base font-semibold text-slate-900">
                           {subject}
                         </p>
                       </div>
@@ -510,7 +455,7 @@ const UserDashboard = () => {
                         {id ? (
                           <Link
                             to={`/user/tickets/${id}`}
-                            className="ml-1 inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-amber-700 transition hover:bg-amber-100/70 hover:text-amber-900"
+                            className={`ml-1 inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50 hover:text-emerald-900 ${focusRing}`}
                           >
                             Open
                             <ArrowRight
@@ -540,55 +485,39 @@ const UserDashboard = () => {
   );
 };
 
-const OverviewStat = ({
-  label,
-  value,
-  icon: Icon,
-  hint,
-  className = "",
-}) => (
+const OverviewStat = ({ label, value, icon: Icon, hint, className = "" }) => (
   <div className={`p-5 sm:p-6 ${className}`}>
     <div className="flex items-center gap-2 text-sm text-slate-500">
-      <Icon size={16} className="text-amber-600" strokeWidth={2} />
+      <Icon size={16} className="text-emerald-700" strokeWidth={2} />
       {label}
     </div>
 
-    <p className="mt-3 text-4xl font-semibold tracking-tight text-slate-900">
-      {value}
-    </p>
+    <p className="mt-3 text-4xl font-semibold tracking-tight text-slate-900">{value}</p>
 
     <p className="mt-1.5 text-xs text-slate-400">{hint}</p>
   </div>
 );
 
-const ShortcutTile = ({
-  to,
-  title,
-  description,
-  icon: Icon,
-  variant,
-}) => {
+const ShortcutTile = ({ to, title, description, icon: Icon, variant }) => {
   const dark = variant === "dark";
 
   return (
     <Link
       to={to}
-      className={`group relative overflow-hidden rounded-2xl border p-6 transition duration-200 hover:-translate-y-0.5 ${
+      className={`group relative overflow-hidden rounded-3xl border p-6 transition duration-200 hover:-translate-y-0.5 ${focusRing} ${
         dark
-          ? "border-amber-200/20 bg-[#0a0907] text-white shadow-[0_18px_40px_rgba(20,15,5,0.25)] hover:shadow-[0_22px_50px_rgba(20,15,5,0.35)]"
-          : "border-amber-200/60 bg-white text-slate-800 shadow-[0_6px_24px_rgba(120,85,10,0.05)] hover:border-amber-300 hover:shadow-[0_14px_36px_rgba(120,85,10,0.1)]"
+          ? "border-emerald-800 bg-emerald-900 text-white shadow-[0_18px_40px_-18px_rgba(6,78,59,0.6)] hover:bg-emerald-800"
+          : "border-slate-200/80 bg-white text-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)] hover:border-emerald-200 hover:shadow-[0_14px_36px_-14px_rgba(6,78,59,0.25)]"
       }`}
     >
       {dark && (
-        <div className="pointer-events-none absolute -right-10 -top-12 h-40 w-40 rounded-full bg-amber-500/25 blur-3xl" />
+        <div className="pointer-events-none absolute -right-10 -top-12 h-40 w-40 rounded-full bg-emerald-400/25 blur-3xl" />
       )}
 
       <div className="relative flex items-start gap-4">
         <div
           className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${
-            dark
-              ? "bg-gradient-to-br from-amber-200 via-amber-400 to-amber-600 text-neutral-950"
-              : "bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-200/70"
+            dark ? "bg-white text-emerald-800" : "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-100"
           }`}
         >
           <Icon size={22} />
@@ -596,12 +525,7 @@ const ShortcutTile = ({
 
         <div className="min-w-0 flex-1">
           <h3 className="text-base font-semibold">{title}</h3>
-
-          <p
-            className={`mt-1 text-sm leading-6 ${
-              dark ? "text-white/55" : "text-slate-500"
-            }`}
-          >
+          <p className={`mt-1 text-sm leading-6 ${dark ? "text-emerald-50/75" : "text-slate-500"}`}>
             {description}
           </p>
         </div>
@@ -609,7 +533,7 @@ const ShortcutTile = ({
         <ArrowRight
           size={20}
           className={`mt-1 shrink-0 transition group-hover:translate-x-1 ${
-            dark ? "text-amber-300" : "text-slate-400 group-hover:text-amber-600"
+            dark ? "text-emerald-200" : "text-slate-400 group-hover:text-emerald-700"
           }`}
         />
       </div>

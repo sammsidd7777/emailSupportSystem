@@ -49,13 +49,13 @@ const formatDate = (date) => {
   });
 };
 
-/* Badges sit on a dark panel, so they use translucent colours */
+/* Solid chips: they sit on the emerald summary panel */
 const statusStyles = {
-  open: "bg-sky-400/15 text-sky-100 ring-sky-300/25",
-  pending: "bg-amber-400/15 text-amber-100 ring-amber-300/25",
-  "in progress": "bg-violet-400/15 text-violet-100 ring-violet-300/25",
-  resolved: "bg-emerald-400/15 text-emerald-100 ring-emerald-300/25",
-  closed: "bg-slate-400/15 text-slate-200 ring-white/15",
+  open: "bg-blue-50 text-blue-700",
+  pending: "bg-amber-50 text-amber-700",
+  "in progress": "bg-violet-50 text-violet-700",
+  resolved: "bg-emerald-50 text-emerald-700",
+  closed: "bg-slate-100 text-slate-600",
 };
 
 const priorityDots = {
@@ -65,10 +65,13 @@ const priorityDots = {
   urgent: "bg-red-500",
 };
 
+const cardClass =
+  "overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)]";
+
 function InfoItem({ icon: Icon, label, value, children }) {
   return (
     <div className="flex min-w-0 items-center gap-3.5 px-5 py-4">
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-200/70 bg-amber-50 text-amber-700">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-100">
         <Icon size={18} />
       </div>
 
@@ -77,7 +80,7 @@ function InfoItem({ icon: Icon, label, value, children }) {
 
         {children ?? (
           <p
-            className="mt-0.5 break-words text-sm font-semibold text-slate-800"
+            className="mt-0.5 break-words text-sm font-semibold text-slate-900"
             title={String(value || "")}
           >
             {value || "Not available"}
@@ -93,13 +96,11 @@ export default function TicketInfo({ ticket, ticketId }) {
 
   if (!ticket) {
     return (
-      <div className="flex min-h-64 flex-col items-center justify-center rounded-2xl border border-amber-200/50 bg-white p-8 text-center">
-        <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
+      <div className={`flex min-h-64 flex-col items-center justify-center p-8 text-center ${cardClass}`}>
+        <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
           <Ticket size={27} />
         </div>
-        <h2 className="font-semibold text-slate-800">
-          Ticket not found
-        </h2>
+        <h2 className="font-semibold text-slate-900">Ticket not found</h2>
         <p className="mt-1 text-sm text-slate-500">
           We couldn't find the details for this ticket.
         </p>
@@ -110,44 +111,24 @@ export default function TicketInfo({ ticket, ticketId }) {
   const id = getValue(ticket, "_id", "id") || ticketId;
 
   const ticketNumber =
-    getValue(
-      ticket,
-      "TicketNumber",
-      "ticketNumber",
-      "ticketToken",
-      "TicketToken"
-    ) ||
+    getValue(ticket, "TicketNumber", "ticketNumber", "ticketToken", "TicketToken") ||
     (id ? `TKT-${String(id).slice(-6).toUpperCase()}` : "N/A");
 
-  const token = getValue(
-    ticket,
-    "token",
-    "Token",
-    "ticketToken",
-    "TicketToken"
-  );
+  const token = getValue(ticket, "token", "Token", "ticketToken", "TicketToken");
 
-  const subject =
-    getValue(ticket, "Subject", "subject") || "Untitled ticket";
+  const subject = getValue(ticket, "Subject", "subject") || "Untitled ticket";
 
   const description =
-    getValue(ticket, "Description", "description") ||
-    "No description provided.";
+    getValue(ticket, "Description", "description") || "No description provided.";
 
-  const status = normalize(
-    getValue(ticket, "Status", "status") || "open"
-  );
+  const status = normalize(getValue(ticket, "Status", "status") || "open");
 
-  const priority = normalize(
-    getValue(ticket, "Priority", "priority") || "medium"
-  );
+  const priority = normalize(getValue(ticket, "Priority", "priority") || "medium");
 
   const category = getValue(ticket, "Category", "category");
 
   const categoryName =
-    typeof category === "object"
-      ? getValue(category, "Name", "name", "title")
-      : category;
+    typeof category === "object" ? getValue(category, "Name", "name", "title") : category;
 
   const assignedAgent = getValue(
     ticket,
@@ -160,23 +141,10 @@ export default function TicketInfo({ ticket, ticketId }) {
 
   const agentName =
     typeof assignedAgent === "object"
-      ? getValue(
-          assignedAgent,
-          "Name",
-          "name",
-          "FullName",
-          "fullName",
-          "Email",
-          "email"
-        )
+      ? getValue(assignedAgent, "Name", "name", "FullName", "fullName", "Email", "email")
       : assignedAgent;
 
-  const createdAt = getValue(
-    ticket,
-    "createdAt",
-    "CreatedAt",
-    "createdOn"
-  );
+  const createdAt = getValue(ticket, "createdAt", "CreatedAt", "createdOn");
 
   const handleCopy = async () => {
     try {
@@ -191,12 +159,16 @@ export default function TicketInfo({ ticket, ticketId }) {
   return (
     <section className="min-w-0 space-y-5">
       {/* Summary panel */}
-      <div className="relative isolate overflow-hidden rounded-2xl border border-amber-200/15 bg-[#0a0907] text-white shadow-[0_18px_40px_rgba(20,15,5,0.25),inset_0_1px_0_rgba(253,234,168,0.12)]">
-        <div className="pointer-events-none absolute -right-14 -top-20 -z-10 h-56 w-56 rounded-full bg-amber-500/25 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-20 -left-10 -z-10 h-44 w-44 rounded-full bg-yellow-500/10 blur-3xl" />
-
+      <div
+        className="relative isolate overflow-hidden rounded-3xl text-white shadow-[0_20px_50px_-20px_rgba(6,78,59,0.55)]"
+        style={{
+          backgroundColor: "#064e3b",
+          backgroundImage:
+            "radial-gradient(circle at 15% 10%, rgba(52,211,153,.35), transparent 45%), radial-gradient(circle at 90% 90%, rgba(16,185,129,.3), transparent 42%), linear-gradient(135deg, #064e3b, #047857)",
+        }}
+      >
         <div className="p-5 sm:p-6">
-          <p className="text-xs text-amber-100/55">Your request</p>
+          <p className="text-xs text-emerald-100/70">Your request</p>
 
           <h1 className="mt-1.5 break-words text-lg font-semibold leading-snug tracking-tight sm:text-xl">
             {subject}
@@ -207,21 +179,21 @@ export default function TicketInfo({ ticket, ticketId }) {
               type="button"
               onClick={handleCopy}
               title="Copy ticket number"
-              className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/10 px-3 py-2 font-mono text-xs font-semibold text-amber-100 transition hover:bg-white/20"
+              aria-label={`Copy ticket number ${ticketNumber}`}
+              className="inline-flex items-center gap-2 rounded-lg bg-white/15 px-3 py-2 font-mono text-xs font-semibold text-emerald-50 ring-1 ring-white/20 transition hover:bg-white/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
-              <CircleDot size={14} className="text-amber-300" />
+              <CircleDot size={14} className="text-emerald-200" />
               {ticketNumber}
               {copied ? (
-                <Check size={14} className="text-emerald-300" />
+                <Check size={14} className="text-emerald-200" />
               ) : (
-                <Copy size={13} className="text-white/50" />
+                <Copy size={13} className="text-white/60" />
               )}
             </button>
 
             <span
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold capitalize ring-1 ring-inset ${
-                statusStyles[status] ||
-                "bg-white/10 text-white ring-white/20"
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold capitalize ${
+                statusStyles[status] || "bg-white text-slate-700"
               }`}
             >
               <span className="h-1.5 w-1.5 rounded-full bg-current" />
@@ -230,19 +202,17 @@ export default function TicketInfo({ ticket, ticketId }) {
           </div>
 
           {token && (
-            <div className="mt-5 rounded-xl border border-white/10 bg-white/[0.05] px-4 py-3 backdrop-blur">
-              <p className="text-xs text-white/45">Ticket token</p>
-              <p className="mt-1 break-all font-mono text-sm text-amber-100">
-                {token}
-              </p>
+            <div className="mt-5 rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur">
+              <p className="text-xs text-emerald-100/70">Ticket token</p>
+              <p className="mt-1 break-all font-mono text-sm text-emerald-50">{token}</p>
             </div>
           )}
         </div>
       </div>
 
       {/* Details list */}
-      <div className="overflow-hidden rounded-2xl border border-amber-200/50 bg-white shadow-[0_8px_30px_rgba(120,85,10,0.06)]">
-        <div className="divide-y divide-amber-100">
+      <div className={cardClass}>
+        <div className="divide-y divide-slate-100">
           <InfoItem
             icon={Tag}
             label="Category"
@@ -250,11 +220,9 @@ export default function TicketInfo({ ticket, ticketId }) {
           />
 
           <InfoItem icon={Flag} label="Priority">
-            <p className="mt-0.5 flex items-center gap-2 text-sm font-semibold capitalize text-slate-800">
+            <p className="mt-0.5 flex items-center gap-2 text-sm font-semibold capitalize text-slate-900">
               <span
-                className={`h-2 w-2 rounded-full ${
-                  priorityDots[priority] || "bg-slate-400"
-                }`}
+                className={`h-2 w-2 rounded-full ${priorityDots[priority] || "bg-slate-400"}`}
               />
               {priority}
             </p>
@@ -266,25 +234,19 @@ export default function TicketInfo({ ticket, ticketId }) {
             value={formatLabel(agentName || "Not assigned yet")}
           />
 
-          <InfoItem
-            icon={CalendarDays}
-            label="Created on"
-            value={formatDate(createdAt)}
-          />
+          <InfoItem icon={CalendarDays} label="Created on" value={formatDate(createdAt)} />
         </div>
       </div>
 
       {/* Description */}
-      <div className="overflow-hidden rounded-2xl border border-amber-200/50 bg-white shadow-[0_8px_30px_rgba(120,85,10,0.06)]">
-        <div className="flex items-center gap-3 border-b border-amber-100 px-5 py-4">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-200/70 bg-amber-50 text-amber-700">
+      <div className={cardClass}>
+        <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-4">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-100">
             <FileText size={19} />
           </div>
 
           <div className="min-w-0">
-            <h2 className="font-semibold text-slate-900">
-              What you reported
-            </h2>
+            <h2 className="font-semibold text-slate-900">What you reported</h2>
             <p className="mt-0.5 text-xs text-slate-500">
               The original message sent with this ticket
             </p>
@@ -292,7 +254,7 @@ export default function TicketInfo({ ticket, ticketId }) {
         </div>
 
         <div className="p-4 sm:p-5">
-          <div className="rounded-xl border border-amber-100 bg-amber-50/40 p-4">
+          <div className="rounded-2xl bg-slate-50/80 p-4 ring-1 ring-inset ring-slate-100">
             <p className="whitespace-pre-wrap break-words text-sm leading-7 text-slate-700">
               {description}
             </p>

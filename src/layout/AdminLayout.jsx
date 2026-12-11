@@ -22,6 +22,7 @@ import {
   ShieldCheck,
   LifeBuoy,
   PanelLeftClose,
+  ChevronDown,
 } from "lucide-react";
 import AdminPushListener from "../pages/admin/AdminPushListener";
 import EnablePushNotifications from "../components/EnablePushNotifications";
@@ -72,6 +73,7 @@ const navGroups = [
 
 const AdminLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -243,18 +245,9 @@ const AdminLayout = () => {
           </div>
         </div>
 
-        {/* Logout */}
-        <div className="p-3 pb-4">
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-[14px] font-medium text-neutral-500 transition hover:bg-rose-50 hover:text-rose-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
-          >
-            <LogOut size={19} />
-            <span>Sign out</span>
-          </button>
-
-          <p className="mt-2 text-center text-[10px] text-neutral-400">
+        {/* Sidebar footer */}
+        <div className="px-3 pb-4 pt-3">
+          <p className="text-center text-[10px] text-neutral-400">
             BitMax Support Portal · Admin
           </p>
         </div>
@@ -303,24 +296,86 @@ const AdminLayout = () => {
                 </span>
               </div>
 
-              <button
-                type="button"
-                onClick={() => navigate("/admin/profile")}
-                className="flex items-center gap-3 rounded-full bg-white p-1.5 pr-2 shadow-sm transition hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1f7a4d]/50 sm:pr-5"
-              >
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[#63c192] to-[#1f7a4d] text-sm font-bold text-white">
-                  A
-                </div>
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setAccountMenuOpen((open) => !open)}
+                  aria-expanded={accountMenuOpen}
+                  aria-haspopup="menu"
+                  className="flex items-center gap-3 rounded-full bg-white p-1.5 pr-3 shadow-sm transition hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1f7a4d]/50 sm:pr-4"
+                >
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[#63c192] to-[#1f7a4d] text-sm font-bold text-white">
+                    A
+                  </div>
 
-                <div className="hidden text-left sm:block">
-                  <p className="text-sm font-semibold text-[#0f3d28]">
-                    Admin Account
-                  </p>
-                  <p className="text-[11px] text-neutral-500">
-                    Manage profile
-                  </p>
-                </div>
-              </button>
+                  <div className="hidden text-left sm:block">
+                    <p className="text-sm font-semibold text-[#0f3d28]">
+                      Admin Account
+                    </p>
+                    <p className="text-[11px] text-neutral-500">
+                      Manage account
+                    </p>
+                  </div>
+
+                  <ChevronDown
+                    size={16}
+                    className={`text-neutral-500 transition-transform ${
+                      accountMenuOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+
+                {accountMenuOpen && (
+                  <>
+                    <button
+                      type="button"
+                      aria-label="Close account menu"
+                      className="fixed inset-0 z-40 cursor-default"
+                      onClick={() => setAccountMenuOpen(false)}
+                    />
+
+                    <div
+                      role="menu"
+                      className="absolute right-0 top-[calc(100%+12px)] z-50 w-56 overflow-hidden rounded-2xl border border-neutral-100 bg-white p-2 shadow-xl shadow-black/10"
+                    >
+                      <div className="border-b border-neutral-100 px-3 py-2.5">
+                        <p className="text-sm font-semibold text-[#0f3d28]">
+                          Administrator
+                        </p>
+                        <p className="mt-0.5 text-xs text-neutral-400">
+                          Admin account
+                        </p>
+                      </div>
+
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setAccountMenuOpen(false);
+                          navigate("/admin/profile");
+                        }}
+                        className="mt-1 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-neutral-600 transition hover:bg-[#1f7a4d]/10 hover:text-[#0f3d28]"
+                      >
+                        <UserRound size={17} />
+                        <span>Profile</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setAccountMenuOpen(false);
+                          handleLogout();
+                        }}
+                        className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-rose-600 transition hover:bg-rose-50"
+                      >
+                        <LogOut size={17} />
+                        <span>Sign out</span>
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
             </div>
           </div>
         </header>
@@ -332,7 +387,6 @@ const AdminLayout = () => {
       </div>
     </div>
 
-  
     </>
   );
 };
