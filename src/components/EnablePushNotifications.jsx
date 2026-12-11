@@ -1,9 +1,7 @@
 
 import { useState } from "react";
 import { getAdminPushToken } from "../firebase/firebase";
-
-// Replace with your existing RTK Query API hook if available.
-const API_URL = import.meta.env.VITE_API_URL;
+import { API_URL } from "../services/api";
 
 export default function EnablePushNotifications() {
   const [status, setStatus] = useState("");

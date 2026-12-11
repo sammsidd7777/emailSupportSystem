@@ -10,8 +10,7 @@ import {
   Tag,
   RefreshCw,
 } from "lucide-react";
-
-const API_URL = "http://localhost:8000/api";
+import { API_URL } from "../../services/api";
 
 const initialForm = {
   name: "",

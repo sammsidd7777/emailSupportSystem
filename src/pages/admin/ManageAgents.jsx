@@ -14,6 +14,8 @@ import {
   CalendarDays,
   AlertCircle,
   CheckCircle2,
+  KeyRound,
+  Ban,
 } from "lucide-react";
 
 import {
@@ -22,10 +24,14 @@ import {
   useMakeAgentMutation,
   useRemoveAgentMutation,
 } from "../../services/RTK/adminApi";
-
-const API = (
-  import.meta.env.VITE_API_URL || "http://localhost:8000/api"
-).replace(/\/$/, "");
+import {
+  useGetAdminImpersonationRequestsQuery,
+  useRequestAgentAccessMutation,
+  useCancelImpersonationRequestMutation,
+} from "../../services/RTK/impersonationApi";
+import { API_URL as API } from "../../services/api";
+import RequestAccessModal from "../../components/impersonation/RequestAccessModal";
+import ImpersonationStatusBadge from "../../components/impersonation/ImpersonationStatusBadge";
 
 export default function ManageAgents() {
   const {
@@ -48,14 +54,31 @@ export default function ManageAgents() {
 
   const [removeAgent] = useRemoveAgentMutation();
 
+  const {
+    data: impReqData,
+    refetch: refetchImpRequests,
+  } = useGetAdminImpersonationRequestsQuery(undefined, {
+    pollingInterval: 5000,
+    skipPollingIfUnfocused: true,
+  });
+
+  const [requestAgentAccess, { isLoading: requestingAccess }] =
+    useRequestAgentAccessMutation();
+  const [cancelImpersonationRequest] =
+    useCancelImpersonationRequestMutation();
+
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
   const [modalOpen, setModalOpen] = useState(false);
+  const [accessModalAgent, setAccessModalAgent] = useState(null);
+  const [accessModalError, setAccessModalError] = useState("");
   const [userSearch, setUserSearch] = useState("");
   const [selectedUserId, setSelectedUserId] = useState("");
   const [busyId, setBusyId] = useState(null);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+
+  const latestAccessByAgent = impReqData?.latestByAgent || {};
 
   // Extract agents from API response
   const agents = useMemo(() => {
@@ -186,9 +209,47 @@ export default function ManageAgents() {
       await Promise.all([
         refetchAgents(),
         refetchUsers(),
+        refetchImpRequests(),
       ]);
     } catch {
       setError("Unable to refresh the lists.");
+    }
+  };
+
+  const handleSendAccessRequest = async (reason) => {
+    if (!accessModalAgent) return;
+    try {
+      setAccessModalError("");
+      setError("");
+      setSuccess("");
+      const res = await requestAgentAccess({
+        agentId: accessModalAgent._id,
+        reason,
+      }).unwrap();
+      setAccessModalAgent(null);
+      setSuccess(
+        res?.message || `Access request sent to ${getName(accessModalAgent)}.`
+      );
+    } catch (err) {
+      setAccessModalError(
+        err?.data?.message || err?.message || "Failed to send access request."
+      );
+    }
+  };
+
+  const handleCancelAccessRequest = async (requestId, agentName) => {
+    try {
+      setBusyId(requestId);
+      setError("");
+      setSuccess("");
+      await cancelImpersonationRequest(requestId).unwrap();
+      setSuccess(`Pending access request for ${agentName} cancelled.`);
+    } catch (err) {
+      setError(
+        err?.data?.message || err?.message || "Unable to cancel access request."
+      );
+    } finally {
+      setBusyId(null);
     }
   };
 
@@ -539,6 +600,9 @@ export default function ManageAgents() {
                   <th className="px-5 py-4 font-semibold">
                     Status
                   </th>
+                  <th className="px-5 py-4 font-semibold">
+                    Access Request
+                  </th>
                   <th className="px-5 py-4 text-right font-semibold">
                     Actions
                   </th>
@@ -549,6 +613,12 @@ export default function ManageAgents() {
                 {filteredAgents.map((agent) => {
                   const active = isActive(agent);
                   const busy = busyId === agent._id;
+                  const latestReq = latestAccessByAgent[String(agent._id)];
+                  const reqStatus = latestReq?.Status;
+                  const hasPending = reqStatus === "pending";
+                  const hasActiveOrApproved =
+                    reqStatus === "approved" || reqStatus === "active";
+                  const cancellingThis = busyId === latestReq?._id;
 
                   return (
                     <tr
@@ -618,7 +688,61 @@ export default function ManageAgents() {
                       </td>
 
                       <td className="px-5 py-4">
-                        <div className="flex justify-end gap-2">
+                        {latestReq ? (
+                          <div className="space-y-1">
+                            <ImpersonationStatusBadge status={reqStatus} />
+                            {latestReq.Reason && (
+                              <p
+                                title={latestReq.Reason}
+                                className="max-w-[180px] truncate text-[11px] text-neutral-400"
+                              >
+                                {latestReq.Reason}
+                              </p>
+                            )}
+                          </div>
+                        ) : (
+                          <span className="text-xs text-neutral-400">No requests</span>
+                        )}
+                      </td>
+
+                      <td className="px-5 py-4">
+                        <div className="flex flex-wrap justify-end gap-2">
+                          {hasPending ? (
+                            <button
+                              type="button"
+                              disabled={cancellingThis}
+                              onClick={() =>
+                                handleCancelAccessRequest(
+                                  latestReq._id,
+                                  getName(agent)
+                                )
+                              }
+                              className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-4 py-2 text-xs font-semibold text-amber-800 transition hover:bg-amber-100 disabled:opacity-50"
+                            >
+                              <Ban size={13} />
+                              {cancellingThis ? "Cancelling..." : "Cancel Request"}
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              disabled={!active || hasActiveOrApproved}
+                              onClick={() => {
+                                setAccessModalError("");
+                                setAccessModalAgent(agent);
+                              }}
+                              title={
+                                !active
+                                  ? "Agent account is inactive"
+                                  : hasActiveOrApproved
+                                    ? "Access session already approved or active"
+                                    : "Request temporary access to this agent's workspace"
+                              }
+                              className="inline-flex items-center gap-1.5 rounded-full bg-brand-700 px-4 py-2 text-xs font-semibold text-white transition hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                              <KeyRound size={13} />
+                              {hasActiveOrApproved ? "Access Active" : "Request Access"}
+                            </button>
+                          )}
                           <button
                             type="button"
                             disabled={busy}
@@ -666,6 +790,18 @@ export default function ManageAgents() {
       </div>
 
       {/* Add agent modal */}
+      <RequestAccessModal
+        key={accessModalAgent?._id || "closed"}
+        open={Boolean(accessModalAgent)}
+        agent={accessModalAgent}
+        isSubmitting={requestingAccess}
+        errorMessage={accessModalError}
+        onClose={() => {
+          if (!requestingAccess) setAccessModalAgent(null);
+        }}
+        onConfirm={handleSendAccessRequest}
+      />
+
       {modalOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#071b12]/50 p-4 backdrop-blur-sm"

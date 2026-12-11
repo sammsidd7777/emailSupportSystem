@@ -25,11 +25,16 @@ import {
   PanelLeftOpen,
   ChevronDown,
   Palette,
+  History,
 } from "lucide-react";
+import { useDispatch } from "react-redux";
 import AdminPushListener from "../pages/admin/AdminPushListener";
 import EnablePushNotifications from "../components/EnablePushNotifications";
 import FloatingDock from "../components/common/FloatingDock";
+import NotificationBell from "../components/impersonation/NotificationBell";
 import useSidebarCollapse from "../hooks/useSidebarCollapse";
+import { useLogoutMutation } from "../services/RTK/authApi";
+import { logoutSuccess } from "../services/authSlice";
 
 const navGroups = [
   {
@@ -81,6 +86,12 @@ const navGroups = [
         path: "/admin/theme",
         icon: Palette,
       },
+      {
+        name: "Impersonation Logs",
+        short: "Audit Logs",
+        path: "/admin/impersonation-history",
+        icon: History,
+      },
     
     ],
   },
@@ -93,6 +104,8 @@ const AdminLayout = () => {
 
   const navigate = useNavigate();
   const location = useLocation();
+  const dispatch = useDispatch();
+  const [logoutApi] = useLogoutMutation();
 
   const allItems = navGroups.flatMap((group) => group.items);
 
@@ -106,10 +119,13 @@ const AdminLayout = () => {
     ? "My Profile"
     : activeItem?.name || "Admin Panel";
 
-  const handleLogout = () => {
-    localStorage.removeItem("accessToken");
-    localStorage.removeItem("user");
-
+  const handleLogout = async () => {
+    try {
+      await logoutApi().unwrap();
+    } catch {
+      // Clear local session state even if network request fails.
+    }
+    dispatch(logoutSuccess());
     navigate("/login", { replace: true });
   };
 
@@ -323,6 +339,8 @@ const AdminLayout = () => {
 
             {/* Right actions */}
             <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+              <NotificationBell role="admin" />
+
               <div className="hidden items-center gap-2 rounded-full bg-gradient-to-r from-brand-600 to-brand-900 px-4 py-2.5 sm:flex">
                 <span className="h-2 w-2 rounded-full bg-brand-400" />
                 <span className="text-xs font-semibold text-white">

@@ -1,6 +1,9 @@
-
 import { Navigate, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
+import {
+  selectIsBootstrapping,
+  selectIsImpersonating,
+} from "../services/authSlice";
 
 const getRole = (user) =>
   String(user?.role || user?.Role || "").toLowerCase();
@@ -13,19 +16,20 @@ const getDashboard = (role) => {
   return "/user/dashboard";
 };
 
-function ProtectedRoute({ allowedRoles, children }) {
-  // Assumes your Redux auth slice stores user and authentication status.
+function ProtectedRoute({ allowedRoles, children, blockDuringImpersonation = false }) {
   const { user, isAuthenticated, isLoading } = useSelector(
     (state) => state.auth
   );
+  const isBootstrapping = useSelector(selectIsBootstrapping);
+  const isImpersonating = useSelector(selectIsImpersonating);
 
   const location = useLocation();
   const role = getRole(user);
 
-  if (isLoading) {
+  if (isLoading || isBootstrapping) {
     return (
       <div className="flex min-h-[40vh] items-center justify-center">
-        <p className="text-sm text-slate-500">Checking authentication...</p>
+        <p className="text-sm text-neutral-500">Checking authentication...</p>
       </div>
     );
   }
@@ -38,6 +42,10 @@ function ProtectedRoute({ allowedRoles, children }) {
         state={{ from: location }}
       />
     );
+  }
+
+  if (blockDuringImpersonation && isImpersonating) {
+    return <Navigate to="/agent/dashboard" replace />;
   }
 
   if (!allowedRoles.includes(role)) {
@@ -67,7 +75,7 @@ export function AgentProtectRoute({ children }) {
 
 export function AdminProtectRoute({ children }) {
   return (
-    <ProtectedRoute allowedRoles={["admin"]}>
+    <ProtectedRoute allowedRoles={["admin"]} blockDuringImpersonation>
       {children}
     </ProtectedRoute>
   );
