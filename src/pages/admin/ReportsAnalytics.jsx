@@ -150,12 +150,12 @@ export default function ReportsAnalytics() {
       {/* Page header */}
       <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
         <div>
-          <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#1f7a4d]">
+          <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-brand-600">
             <BarChart3 size={17} />
             Business Intelligence
           </p>
 
-          <h1 className="text-3xl font-semibold tracking-tight text-[#0f3d28] sm:text-4xl">
+          <h1 className="text-3xl font-semibold tracking-tight text-brand-900 sm:text-4xl">
             Reports & Analytics
           </h1>
 
@@ -168,7 +168,7 @@ export default function ReportsAnalytics() {
           <button
             onClick={handleRefresh}
             disabled={refreshing}
-            className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-white px-5 py-3 text-sm font-semibold text-[#0f3d28] transition hover:bg-[#f7f7f5] disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-white px-5 py-3 text-sm font-semibold text-brand-900 transition hover:bg-surface-muted disabled:opacity-50"
           >
             <RefreshCw
               size={16}
@@ -179,7 +179,7 @@ export default function ReportsAnalytics() {
 
           <button
             onClick={exportCSV}
-            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#1b7048] to-[#0d3b27] px-5 py-3 text-sm font-semibold text-white shadow-md shadow-[#0d3b27]/20 transition hover:brightness-110"
+            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-brand-600 to-brand-900 px-5 py-3 text-sm font-semibold text-white shadow-md shadow-brand-900/20 transition hover:brightness-110"
           >
             <Download size={16} />
             Export CSV
@@ -190,11 +190,11 @@ export default function ReportsAnalytics() {
       {/* Period selector */}
       <div className="flex flex-col justify-between gap-4 rounded-3xl border border-neutral-200/80 bg-white p-4 sm:flex-row sm:items-center sm:p-5">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#1f7a4d]/10 text-[#1f7a4d]">
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-600/10 text-brand-600">
             <CalendarDays size={21} />
           </div>
           <div>
-            <p className="font-semibold text-[#0f3d28]">
+            <p className="font-semibold text-brand-900">
               Reporting Period
             </p>
             <p className="mt-1 text-xs text-neutral-500">
@@ -214,8 +214,8 @@ export default function ReportsAnalytics() {
               onClick={() => setPeriod(option.value)}
               className={`rounded-full px-5 py-2.5 text-sm font-semibold transition ${
                 period === option.value
-                  ? "bg-[#0f3d28] text-white shadow-sm"
-                  : "border border-neutral-200 bg-white text-neutral-600 hover:bg-[#f7f7f5]"
+                  ? "bg-brand-900 text-white shadow-sm"
+                  : "border border-neutral-200 bg-white text-neutral-600 hover:bg-surface-muted"
               }`}
             >
               {option.label}
@@ -290,7 +290,7 @@ export default function ReportsAnalytics() {
         <section className="rounded-3xl border border-neutral-200/80 bg-white p-5 shadow-sm sm:p-6 xl:col-span-2">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 className="text-lg font-semibold text-[#0f3d28]">
+              <h2 className="text-lg font-semibold text-brand-900">
                 Ticket Activity
               </h2>
               <p className="mt-1 text-sm text-neutral-500">
@@ -300,7 +300,7 @@ export default function ReportsAnalytics() {
 
             <div className="flex gap-4 text-xs font-medium text-neutral-600">
               <span className="flex items-center gap-2">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#1f7a4d]" />
+                <span className="h-2.5 w-2.5 rounded-full bg-brand-600" />
                 Created
               </span>
               <span className="flex items-center gap-2">
@@ -319,7 +319,7 @@ export default function ReportsAnalytics() {
                 <div className="mb-3 flex h-full w-full items-end justify-center gap-1.5 sm:gap-2">
                   <div
                     title={`Created: ${item.created}`}
-                    className="w-[42%] max-w-8 rounded-t-lg bg-[#1f7a4d] transition-all duration-300 hover:opacity-80"
+                    className="w-[42%] max-w-8 rounded-t-lg bg-brand-600 transition-all duration-300 hover:opacity-80"
                     style={{
                       height: `${(item.created / maxWeekly) * 88}%`,
                     }}
@@ -342,20 +342,20 @@ export default function ReportsAnalytics() {
           </div>
 
           <div className="mt-5 grid grid-cols-2 gap-3">
-            <div className="rounded-2xl bg-[#f7f7f5] p-4">
+            <div className="rounded-2xl bg-surface-muted p-4">
               <p className="text-xs text-neutral-500">
                 Total Created
               </p>
-              <p className="mt-1 text-xl font-semibold text-[#0f3d28]">
+              <p className="mt-1 text-xl font-semibold text-brand-900">
                 {weeklyData.reduce((sum, item) => sum + item.created, 0)}
               </p>
             </div>
 
-            <div className="rounded-2xl bg-[#f7f7f5] p-4">
+            <div className="rounded-2xl bg-surface-muted p-4">
               <p className="text-xs text-neutral-500">
                 Total Resolved
               </p>
-              <p className="mt-1 text-xl font-semibold text-[#0f3d28]">
+              <p className="mt-1 text-xl font-semibold text-brand-900">
                 {weeklyData.reduce((sum, item) => sum + item.resolved, 0)}
               </p>
             </div>
@@ -364,7 +364,7 @@ export default function ReportsAnalytics() {
 
         <section className="rounded-3xl border border-neutral-200/80 bg-white p-5 shadow-sm sm:p-6">
           <div>
-            <h2 className="text-lg font-semibold text-[#0f3d28]">
+            <h2 className="text-lg font-semibold text-brand-900">
               Ticket Status
             </h2>
             <p className="mt-1 text-sm text-neutral-500">
@@ -385,7 +385,7 @@ export default function ReportsAnalytics() {
               }}
             >
               <div className="flex h-32 w-32 flex-col items-center justify-center rounded-full bg-white">
-                <p className="text-3xl font-semibold text-[#0f3d28]">
+                <p className="text-3xl font-semibold text-brand-900">
                   {statusData.reduce((sum, item) => sum + item.value, 0)}
                 </p>
                 <p className="mt-1 text-xs text-neutral-500">
@@ -409,7 +409,7 @@ export default function ReportsAnalytics() {
                     {item.label}
                   </span>
                 </div>
-                <span className="text-sm font-semibold text-[#0f3d28]">
+                <span className="text-sm font-semibold text-brand-900">
                   {item.value}
                 </span>
               </div>
@@ -426,7 +426,7 @@ export default function ReportsAnalytics() {
               <AlertTriangle size={21} />
             </div>
             <div>
-              <h2 className="text-lg font-semibold text-[#0f3d28]">
+              <h2 className="text-lg font-semibold text-brand-900">
                 Priority Analysis
               </h2>
               <p className="mt-1 text-sm text-neutral-500">
@@ -442,7 +442,7 @@ export default function ReportsAnalytics() {
                   <span className="text-sm font-medium text-neutral-600">
                     {item.label}
                   </span>
-                  <span className="text-sm font-semibold text-[#0f3d28]">
+                  <span className="text-sm font-semibold text-brand-900">
                     {item.value}
                   </span>
                 </div>
@@ -473,11 +473,11 @@ export default function ReportsAnalytics() {
         <section className="rounded-3xl border border-neutral-200/80 bg-white p-5 shadow-sm sm:p-6">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#1f7a4d]/10 text-[#1f7a4d]">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-600/10 text-brand-600">
                 <Headset size={21} />
               </div>
               <div>
-                <h2 className="text-lg font-semibold text-[#0f3d28]">
+                <h2 className="text-lg font-semibold text-brand-900">
                   Agent Performance
                 </h2>
                 <p className="mt-1 text-sm text-neutral-500">
@@ -496,7 +496,7 @@ export default function ReportsAnalytics() {
               return (
                 <div key={agent.name}>
                   <div className="mb-2 flex items-center gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#1b7048] to-[#0d3b27] text-xs font-bold text-white">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-600 to-brand-900 text-xs font-bold text-white">
                       {agent.name
                         .split(" ")
                         .map((part) => part[0])
@@ -504,7 +504,7 @@ export default function ReportsAnalytics() {
                     </div>
 
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold text-[#0f3d28]">
+                      <p className="truncate text-sm font-semibold text-brand-900">
                         {agent.name}
                       </p>
                       <p className="text-xs text-neutral-500">
@@ -512,14 +512,14 @@ export default function ReportsAnalytics() {
                       </p>
                     </div>
 
-                    <span className="text-sm font-semibold text-[#1f7a4d]">
+                    <span className="text-sm font-semibold text-brand-600">
                       {percentage}%
                     </span>
                   </div>
 
                   <div className="h-2 overflow-hidden rounded-full bg-neutral-100">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-[#1f7a4d] to-[#8dc8a5] transition-all duration-500"
+                      className="h-full rounded-full bg-gradient-to-r from-brand-600 to-[#8dc8a5] transition-all duration-500"
                       style={{ width: `${percentage}%` }}
                     />
                   </div>
@@ -528,7 +528,7 @@ export default function ReportsAnalytics() {
             })}
           </div>
 
-          <p className="mt-6 rounded-2xl bg-[#f7f7f5] p-4 text-xs leading-5 text-neutral-500">
+          <p className="mt-6 rounded-2xl bg-surface-muted p-4 text-xs leading-5 text-neutral-500">
             Performance percentages are calculated from the demo values
             shown above.
           </p>
@@ -536,13 +536,13 @@ export default function ReportsAnalytics() {
       </div>
 
       {/* Footer note */}
-      <div className="flex items-start gap-3 rounded-2xl border border-[#1f7a4d]/15 bg-[#1f7a4d]/5 p-4">
+      <div className="flex items-start gap-3 rounded-2xl border border-brand-600/15 bg-brand-600/5 p-4">
         <Activity
           size={19}
-          className="mt-0.5 shrink-0 text-[#1f7a4d]"
+          className="mt-0.5 shrink-0 text-brand-600"
         />
         <div>
-          <p className="text-sm font-semibold text-[#0f3d28]">
+          <p className="text-sm font-semibold text-brand-900">
             Analytics overview
           </p>
           <p className="mt-1 text-xs leading-5 text-neutral-600">
@@ -567,7 +567,7 @@ function MetricCard({
   positive,
 }) {
   const iconStyles = {
-    green: "bg-[#1f7a4d]/10 text-[#1f7a4d]",
+    green: "bg-brand-600/10 text-brand-600",
     amber: "bg-amber-50 text-amber-600",
     blue: "bg-blue-50 text-blue-600",
   };
@@ -576,8 +576,8 @@ function MetricCard({
     <div
       className={`relative overflow-hidden rounded-3xl p-5 transition duration-200 hover:-translate-y-0.5 sm:p-6 ${
         featured
-          ? "bg-gradient-to-br from-[#1b7048] via-[#115236] to-[#0a2e1e] text-white"
-          : "border border-neutral-200/80 bg-white text-[#0f3d28] shadow-sm"
+          ? "bg-gradient-to-br from-brand-600 via-brand-800 to-brand-950 text-white"
+          : "border border-neutral-200/80 bg-white text-brand-900 shadow-sm"
       }`}
     >
       {featured && (
@@ -610,7 +610,7 @@ function MetricCard({
         <div
           className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${
             featured
-              ? "bg-white text-[#0f3d28]"
+              ? "bg-white text-brand-900"
               : iconStyles[color] || iconStyles.green
           }`}
         >

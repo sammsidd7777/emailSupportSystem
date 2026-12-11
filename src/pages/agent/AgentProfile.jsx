@@ -58,7 +58,7 @@ const inputClass =
 
 const labelClass = "mb-1.5 block text-[13px] font-medium text-neutral-600";
 
-const primaryButton = `inline-flex items-center justify-center gap-2 rounded-full bg-[#0d0d0d] px-5 py-3 text-sm font-medium text-white transition duration-200 hover:bg-neutral-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-400 disabled:active:scale-100 ${focusRing}`;
+const primaryButton = `inline-flex items-center justify-center gap-2 rounded-full bg-brand-900 px-5 py-3 text-sm font-medium text-white transition duration-200 hover:bg-neutral-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-400 disabled:active:scale-100 ${focusRing}`;
 
 const secondaryButton = `inline-flex items-center justify-center gap-2 rounded-full border border-white/80 bg-white/80 px-5 py-3 text-sm font-medium text-neutral-800 transition duration-200 hover:bg-white active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100 ${focusRing}`;
 
@@ -160,7 +160,7 @@ function Stepper({ step }) {
                 aria-current={current ? "step" : undefined}
                 className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-medium transition-colors duration-300 ${
                   done
-                    ? "bg-[#0d0d0d] text-white"
+                    ? "bg-brand-900 text-white"
                     : current
                       ? "bg-white text-neutral-900 ring-2 ring-black"
                       : "bg-white/70 text-neutral-400"
@@ -706,7 +706,7 @@ export default function AgentProfile() {
           >
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-3">
-                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#0d0d0d] text-white">
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-900 text-white">
                   <LockKeyhole size={19} />
                 </span>
                 <div>
@@ -800,7 +800,7 @@ export default function AgentProfile() {
           <div className="flex flex-col gap-6 lg:flex-row lg:items-center">
             {/* Identity */}
             <div className="flex items-center gap-5 lg:w-[360px] lg:shrink-0">
-              <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-[28px] bg-[#0d0d0d] text-3xl font-medium text-white sm:h-28 sm:w-28 sm:text-4xl">
+              <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-[28px] bg-brand-900 text-3xl font-medium text-white sm:h-28 sm:w-28 sm:text-4xl">
                 {initials}
               </div>
 
@@ -907,7 +907,7 @@ export default function AgentProfile() {
                 }}
                 className={`inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition duration-200 ${focusRing} ${
                   active
-                    ? "bg-[#0d0d0d] text-white"
+                    ? "bg-brand-900 text-white"
                     : "border border-white/80 bg-white/70 text-neutral-600 hover:bg-white"
                 }`}
               >

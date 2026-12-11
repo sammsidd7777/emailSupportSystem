@@ -26,14 +26,14 @@ const navItems = [
   { name: "My Profile", short: "Profile", path: "/user/profile", icon: UserRound },
 ];
 
-/* BitMax logo mark (inline SVG, emerald version) */
+/* BitMax logo mark (inline SVG). Colors follow the active role theme. */
 const LogoMark = ({ size = 40 }) => (
   <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
     <defs>
       <linearGradient id="ul-logo-g" x1="6" y1="4" x2="42" y2="44">
-        <stop offset="0" stopColor="#34d399" />
-        <stop offset="0.5" stopColor="#059669" />
-        <stop offset="1" stopColor="#064e3b" />
+        <stop offset="0" style={{ stopColor: "var(--brand-400)" }} />
+        <stop offset="0.5" style={{ stopColor: "var(--brand-600)" }} />
+        <stop offset="1" style={{ stopColor: "var(--brand-900)" }} />
       </linearGradient>
     </defs>
     <path

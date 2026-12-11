@@ -92,7 +92,7 @@ const priorityTabs = [
 
 const glass = "border border-white/80 bg-white/70 backdrop-blur";
 const blackBtn =
-  "inline-flex items-center justify-center gap-2 rounded-full bg-[#0d0d0d] px-5 py-3 text-sm font-medium text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:text-neutral-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-black/40";
+  "inline-flex items-center justify-center gap-2 rounded-full bg-brand-900 px-5 py-3 text-sm font-medium text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:text-neutral-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-black/40";
 const whiteBtn =
   "inline-flex items-center justify-center gap-2 rounded-full border border-white/80 bg-white/80 px-5 py-3 text-sm font-medium text-neutral-800 transition hover:bg-white disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-black/40";
 
@@ -149,7 +149,7 @@ function UnassignedCard({ ticket, claiming, disabled, onClaim }) {
         </p>
 
         <div className="mt-3 flex items-center gap-2.5">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#0d0d0d] text-xs font-medium uppercase text-white">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-900 text-xs font-medium uppercase text-white">
             {customer.charAt(0)}
           </div>
           <span className="truncate text-xs text-neutral-500">{customer}</span>
@@ -371,7 +371,7 @@ export default function UnassignedTicketsAgent() {
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <h2 className="text-2xl font-medium tracking-tight">Open queue</h2>
-            <span className="rounded-full bg-[#0d0d0d] px-3 py-1 text-xs font-medium text-white">
+            <span className="rounded-full bg-brand-900 px-3 py-1 text-xs font-medium text-white">
               {filteredTickets.length}
             </span>
           </div>
@@ -421,7 +421,7 @@ export default function UnassignedTicketsAgent() {
                 onClick={() => setPriorityFilter(tab.value)}
                 className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition ${
                   active
-                    ? "bg-[#0d0d0d] text-white"
+                    ? "bg-brand-900 text-white"
                     : "border border-white/80 bg-white/70 text-neutral-600 hover:bg-white"
                 }`}
               >

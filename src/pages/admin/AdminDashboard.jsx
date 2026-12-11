@@ -86,7 +86,7 @@ const priorityStyles = {
 };
 
 const greenButton =
-  "inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#1b7048] to-[#0d3b27] text-sm font-semibold text-white shadow-md shadow-[#0d3b27]/20 transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1f7a4d]/50 disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-brand-600 to-brand-900 text-sm font-semibold text-white shadow-md shadow-brand-900/20 transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/50 disabled:cursor-not-allowed disabled:opacity-60";
 
 function StatCard({
   label,
@@ -99,10 +99,10 @@ function StatCard({
   return (
     <Link
       to={link}
-      className={`group relative overflow-hidden rounded-3xl p-5 transition duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-[#0d3b27]/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1f7a4d]/50 sm:p-6 ${
+      className={`group relative overflow-hidden rounded-3xl p-5 transition duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-brand-900/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/50 sm:p-6 ${
         featured
-          ? "bg-gradient-to-br from-[#1b7048] via-[#115236] to-[#0a2e1e] text-white"
-          : "bg-white text-[#0f3d28]"
+          ? "bg-gradient-to-br from-brand-600 via-brand-800 to-brand-950 text-white"
+          : "bg-white text-brand-900"
       }`}
     >
       {featured && (
@@ -113,7 +113,7 @@ function StatCard({
         <div className="flex items-center gap-2.5">
           <Icon
             size={18}
-            className={featured ? "text-[#9ee6bd]" : "text-[#1f7a4d]"}
+            className={featured ? "text-brand-200" : "text-brand-600"}
           />
           <p className="text-base font-medium">{label}</p>
         </div>
@@ -121,8 +121,8 @@ function StatCard({
         <span
           className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition group-hover:rotate-45 ${
             featured
-              ? "bg-white text-[#0f3d28]"
-              : "border border-[#0f3d28]/40 text-[#0f3d28]"
+              ? "bg-white text-brand-900"
+              : "border border-brand-900/40 text-brand-900"
           }`}
         >
           <ArrowUpRight size={16} />
@@ -143,7 +143,7 @@ function StatCard({
 
       <p
         className={`mt-3 text-xs ${
-          featured ? "text-[#9ee6bd]" : "text-[#1f7a4d]"
+          featured ? "text-brand-200" : "text-brand-600"
         }`}
       >
         View details
@@ -164,7 +164,7 @@ function AttentionCard({
   return (
     <Link
       to={link}
-      className="group flex items-center gap-4 rounded-3xl bg-white p-5 transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-[#0d3b27]/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1f7a4d]/50 sm:p-6"
+      className="group flex items-center gap-4 rounded-3xl bg-white p-5 transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-brand-900/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/50 sm:p-6"
     >
       <div
         className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${color.icon}`}
@@ -175,7 +175,7 @@ function AttentionCard({
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium text-neutral-500">{title}</p>
 
-        <p className="mt-1 text-3xl font-semibold tracking-tight text-[#0f3d28]">
+        <p className="mt-1 text-3xl font-semibold tracking-tight text-brand-900">
           {loading ? "—" : Number(value ?? 0).toLocaleString("en-IN")}
         </p>
 
@@ -184,7 +184,7 @@ function AttentionCard({
 
       <ArrowRight
         size={17}
-        className="shrink-0 text-neutral-300 transition group-hover:translate-x-1 group-hover:text-[#1f7a4d]"
+        className="shrink-0 text-neutral-300 transition group-hover:translate-x-1 group-hover:text-brand-600"
       />
     </Link>
   );
@@ -200,13 +200,13 @@ function ResolutionGauge({ percent, resolvedCount, link, loading }) {
   return (
     <Link
       to={link}
-      className="group flex flex-col rounded-3xl bg-white p-5 transition hover:shadow-lg hover:shadow-[#0d3b27]/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1f7a4d]/50 sm:p-6"
+      className="group flex flex-col rounded-3xl bg-white p-5 transition hover:shadow-lg hover:shadow-brand-900/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/50 sm:p-6"
     >
       <div className="flex items-start justify-between gap-3">
-        <h3 className="text-lg font-medium text-[#0f3d28]">
+        <h3 className="text-lg font-medium text-brand-900">
           Resolution rate
         </h3>
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#0f3d28]/40 text-[#0f3d28] transition group-hover:rotate-45">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-brand-900/40 text-brand-900 transition group-hover:rotate-45">
           <ArrowUpRight size={16} />
         </span>
       </div>
@@ -216,14 +216,14 @@ function ResolutionGauge({ percent, resolvedCount, link, loading }) {
           <path
             d="M 20 100 A 80 80 0 0 1 180 100"
             fill="none"
-            stroke="#e4e8e5"
+            className="stroke-line"
             strokeWidth="22"
             strokeLinecap="round"
           />
           <path
             d="M 20 100 A 80 80 0 0 1 180 100"
             fill="none"
-            stroke="#1f7a4d"
+            className="stroke-brand-600"
             strokeWidth="22"
             strokeLinecap="round"
             strokeDasharray={`${
@@ -233,10 +233,10 @@ function ResolutionGauge({ percent, resolvedCount, link, loading }) {
         </svg>
 
         <div className="absolute inset-x-0 bottom-0 text-center">
-          <p className="text-4xl font-semibold tracking-tight text-[#0f3d28]">
+          <p className="text-4xl font-semibold tracking-tight text-brand-900">
             {loading ? "—" : `${safePercent}%`}
           </p>
-          <p className="text-xs text-[#1f7a4d]">Resolved</p>
+          <p className="text-xs text-brand-600">Resolved</p>
         </div>
       </div>
 
@@ -450,28 +450,28 @@ export default function AdminDashboard() {
       description: "View and manage customer accounts.",
       path: "/admin/users",
       icon: Users,
-      iconColor: "bg-[#1f7a4d]/10 text-[#1f7a4d]",
+      iconColor: "bg-brand-600/10 text-brand-600",
     },
     {
       title: "Manage Agents",
       description: "View your support team.",
       path: "/admin/agents",
       icon: Headset,
-      iconColor: "bg-[#1f7a4d]/10 text-[#1f7a4d]",
+      iconColor: "bg-brand-600/10 text-brand-600",
     },
     {
       title: "Assign Tickets",
       description: "Review tickets awaiting assignment.",
       path: "/admin/unassigned",
       icon: Inbox,
-      iconColor: "bg-[#1f7a4d]/10 text-[#1f7a4d]",
+      iconColor: "bg-brand-600/10 text-brand-600",
     },
     {
       title: "Categories",
       description: "Manage ticket categories.",
       path: "/admin/categories",
       icon: Activity,
-      iconColor: "bg-[#1f7a4d]/10 text-[#1f7a4d]",
+      iconColor: "bg-brand-600/10 text-brand-600",
     },
   ];
 
@@ -481,7 +481,7 @@ export default function AdminDashboard() {
         {/* Page heading */}
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-4xl font-semibold tracking-tight text-[#0f3d28] sm:text-5xl">
+            <h1 className="text-4xl font-semibold tracking-tight text-brand-900 sm:text-5xl">
               Admin Dashboard
             </h1>
 
@@ -533,8 +533,8 @@ export default function AdminDashboard() {
           </div>
 
           {!isLoading && !isError && (
-            <p className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-[#1f7a4d]">
-              <span className="h-2 w-2 rounded-full bg-[#63c192]" />
+            <p className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-brand-600">
+              <span className="h-2 w-2 rounded-full bg-brand-400" />
               Dashboard connected
             </p>
           )}
@@ -543,7 +543,7 @@ export default function AdminDashboard() {
         {/* Attention / operational metrics */}
         <section>
           <div className="mb-4">
-            <h2 className="text-xl font-semibold text-[#0f3d28]">
+            <h2 className="text-xl font-semibold text-brand-900">
               Needs attention
             </h2>
             <p className="mt-1 text-sm text-neutral-500">
@@ -594,10 +594,10 @@ export default function AdminDashboard() {
           <div className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <div>
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1f7a4d]/10 text-[#1f7a4d]">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-600/10 text-brand-600">
                   <Ticket size={18} />
                 </div>
-                <h2 className="text-xl font-semibold text-[#0f3d28]">
+                <h2 className="text-xl font-semibold text-brand-900">
                   Recent Tickets
                 </h2>
               </div>
@@ -609,7 +609,7 @@ export default function AdminDashboard() {
 
             <Link
               to="/admin/tickets"
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-[#1f7a4d]/60 px-5 py-2.5 text-sm font-semibold text-[#0f3d28] transition hover:bg-[#1f7a4d]/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1f7a4d]/50"
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-brand-600/60 px-5 py-2.5 text-sm font-semibold text-brand-900 transition hover:bg-brand-600/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/50"
             >
               View All Tickets <ArrowRight size={16} />
             </Link>
@@ -626,7 +626,7 @@ export default function AdminDashboard() {
             </div>
           ) : recentTickets.length === 0 ? (
             <div className="px-6 py-14 text-center">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#1f7a4d]/10 text-[#1f7a4d]">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand-600/10 text-brand-600">
                 <Ticket size={27} />
               </div>
 
@@ -641,7 +641,7 @@ export default function AdminDashboard() {
           ) : (
             <div className="overflow-x-auto px-3 pb-3 sm:px-4 sm:pb-4">
               <table className="w-full min-w-[850px] text-left text-sm">
-                <thead className="bg-[#f7f7f5] text-xs text-neutral-500">
+                <thead className="bg-surface-muted text-xs text-neutral-500">
                   <tr>
                     <th className="rounded-l-2xl px-5 py-3.5 font-medium">
                       Ticket ID
@@ -671,16 +671,16 @@ export default function AdminDashboard() {
                     return (
                       <tr
                         key={ticket._id || getTicketNumber(ticket) || index}
-                        className="transition hover:bg-[#f7f7f5]"
+                        className="transition hover:bg-surface-muted"
                       >
                         <td className="whitespace-nowrap px-5 py-4">
-                          <span className="rounded-full bg-[#1f7a4d]/10 px-2.5 py-1 text-xs font-bold text-[#1f7a4d]">
+                          <span className="rounded-full bg-brand-600/10 px-2.5 py-1 text-xs font-bold text-brand-600">
                             {getTicketNumber(ticket)}
                           </span>
                         </td>
 
                         <td className="max-w-[240px] px-5 py-4">
-                          <p className="truncate font-medium text-[#0f3d28]">
+                          <p className="truncate font-medium text-brand-900">
                             {getTicketSubject(ticket)}
                           </p>
                           <p className="mt-1 text-xs text-neutral-400">
@@ -722,7 +722,7 @@ export default function AdminDashboard() {
                         <td className="whitespace-nowrap px-5 py-4">
                           <Link
                             to={`/admin/tickets/${ticket._id}`}
-                            className="inline-flex items-center gap-1 rounded-full border border-[#1f7a4d]/50 px-4 py-2 text-xs font-semibold text-[#0f3d28] transition hover:bg-[#0f3d28] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1f7a4d]/50"
+                            className="inline-flex items-center gap-1 rounded-full border border-brand-600/50 px-4 py-2 text-xs font-semibold text-brand-900 transition hover:bg-brand-900 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/50"
                           >
                             View <ArrowRight size={13} />
                           </Link>
@@ -736,7 +736,7 @@ export default function AdminDashboard() {
           )}
 
           {isFetching && !isLoading && (
-            <div className="bg-[#1f7a4d]/10 px-5 py-2 text-xs font-medium text-[#1f7a4d]">
+            <div className="bg-brand-600/10 px-5 py-2 text-xs font-medium text-brand-600">
               Updating dashboard data...
             </div>
           )}
@@ -745,7 +745,7 @@ export default function AdminDashboard() {
         {/* Quick actions */}
         <section>
           <div className="mb-4">
-            <h2 className="text-xl font-semibold text-[#0f3d28]">
+            <h2 className="text-xl font-semibold text-brand-900">
               Quick Actions
             </h2>
             <p className="mt-1 text-sm text-neutral-500">
@@ -761,7 +761,7 @@ export default function AdminDashboard() {
                 <Link
                   key={action.path}
                   to={action.path}
-                  className="group rounded-3xl bg-white p-5 transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-[#0d3b27]/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1f7a4d]/50"
+                  className="group rounded-3xl bg-white p-5 transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-brand-900/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/50"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div
@@ -770,12 +770,12 @@ export default function AdminDashboard() {
                       <Icon size={21} />
                     </div>
 
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[#0f3d28]/30 text-[#0f3d28] transition group-hover:rotate-45 group-hover:bg-[#0f3d28] group-hover:text-white">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full border border-brand-900/30 text-brand-900 transition group-hover:rotate-45 group-hover:bg-brand-900 group-hover:text-white">
                       <ArrowUpRight size={16} />
                     </span>
                   </div>
 
-                  <h3 className="mt-4 font-semibold text-[#0f3d28]">
+                  <h3 className="mt-4 font-semibold text-brand-900">
                     {action.title}
                   </h3>
 

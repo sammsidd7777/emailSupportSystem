@@ -65,7 +65,7 @@ const pillBase =
   "flex w-full items-center gap-3 rounded-2xl px-4 text-[13px] font-medium transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-black/40";
 const pillIdle =
   "bg-white/70 text-neutral-800 border border-white/80 hover:bg-white";
-const pillActive = "bg-[#0d0d0d] text-white border border-[#0d0d0d]";
+const pillActive = "bg-brand-900 text-white border border-brand-900";
 
 const SoonBadge = ({ dark }) => (
   <span
@@ -208,7 +208,7 @@ const AgentLayout = () => {
   /* ------------------------------ render ----------------------------- */
   return (
     <div
-      className="min-h-screen bg-gradient-to-br from-[#fdebe3] via-[#f4f1fb] to-[#dfe9fb] text-neutral-900"
+      className="min-h-screen bg-app text-neutral-900"
       style={{ fontFamily: "'Outfit', 'Inter', system-ui, sans-serif" }}
     >
       <style>{`@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');`}</style>
@@ -226,7 +226,7 @@ const AgentLayout = () => {
       {/* Sidebar */}
       <aside
         className={`fixed inset-y-0 left-0 z-50 flex w-[272px] flex-col border-r border-white/70
-          bg-gradient-to-b from-[#fdeee7]/95 via-[#f6f2fb]/95 to-[#eef2fc]/95 backdrop-blur-xl
+          bg-surface-muted/95 backdrop-blur-xl
           transition-[transform,opacity,visibility] duration-300 ease-in-out
           ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}
           ${
@@ -245,7 +245,7 @@ const AgentLayout = () => {
             }}
             className="flex items-center gap-3 rounded-2xl text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-black/40"
           >
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0d0d0d] text-white">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-900 text-white">
               <Headset size={21} strokeWidth={2} />
             </div>
             <div>
@@ -277,7 +277,7 @@ const AgentLayout = () => {
         <div className="px-4 pb-5">
           <div className="mb-3 flex items-center gap-3 rounded-2xl border border-white/80 bg-white/70 p-3">
             <div className="relative">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0d0d0d] text-sm font-semibold text-white">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-900 text-sm font-semibold text-white">
                 A
               </div>
               <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white bg-emerald-400" />
@@ -359,7 +359,7 @@ const AgentLayout = () => {
               className="hidden items-center gap-2 text-[13px] md:flex"
             >
              
-              <span className="flex items-center gap-2 rounded-full bg-[#0d0d0d] px-4 py-2 font-medium text-white">
+              <span className="flex items-center gap-2 rounded-full bg-brand-900 px-4 py-2 font-medium text-white">
                 <span className="h-1.5 w-1.5 rounded-full bg-white" />
                 {activePage}
               </span>
@@ -374,7 +374,7 @@ const AgentLayout = () => {
             </button>
 
             <div className="flex items-center gap-2 rounded-full border border-white/80 bg-white/70 p-1 pr-4">
-              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0d0d0d] text-sm font-semibold text-white">
+              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-900 text-sm font-semibold text-white">
                 A
               </div>
               <div className="hidden text-left sm:block">

@@ -617,7 +617,7 @@ export default function AdminProfile() {
                 className="relative h-32 bg-emerald-900"
                 style={{
                   backgroundImage:
-                    "radial-gradient(circle at 20% 20%, rgba(52,211,153,.35), transparent 45%), radial-gradient(circle at 85% 80%, rgba(16,185,129,.3), transparent 40%), linear-gradient(135deg, #064e3b, #047857)",
+                    "radial-gradient(circle at 20% 20%, color-mix(in srgb, var(--brand-400) 35%, transparent), transparent 45%), radial-gradient(circle at 85% 80%, color-mix(in srgb, var(--brand-500) 30%, transparent), transparent 40%), linear-gradient(135deg, var(--brand-900), var(--brand-700))",
                 }}
               >
                 <span className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold capitalize text-white backdrop-blur">

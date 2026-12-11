@@ -51,7 +51,7 @@ const statusTabs = [
 
 const glass = "border border-white/80 bg-white/70 backdrop-blur";
 const blackBtn =
-  "inline-flex items-center justify-center gap-2 rounded-full bg-[#0d0d0d] px-5 py-3 text-sm font-medium text-white transition hover:bg-neutral-800 disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-black/40";
+  "inline-flex items-center justify-center gap-2 rounded-full bg-brand-900 px-5 py-3 text-sm font-medium text-white transition hover:bg-neutral-800 disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-black/40";
 const whiteBtn =
   "inline-flex items-center justify-center gap-2 rounded-full border border-white/80 bg-white/80 px-5 py-3 text-sm font-medium text-neutral-800 transition hover:bg-white disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-black/40";
 
@@ -156,7 +156,7 @@ export default function MyAssignedTickets() {
       <section className="rounded-[28px] border border-white/80 bg-gradient-to-b from-white/80 to-white/40 p-4 sm:p-6">
         <div className="mb-5 flex items-center gap-3">
           <h2 className="text-2xl font-medium tracking-tight">Ticket list</h2>
-          <span className="rounded-full bg-[#0d0d0d] px-3 py-1 text-xs font-medium text-white">
+          <span className="rounded-full bg-brand-900 px-3 py-1 text-xs font-medium text-white">
             {filteredTickets.length}
           </span>
         </div>
@@ -221,7 +221,7 @@ export default function MyAssignedTickets() {
                 onClick={() => setStatus(tab.value)}
                 className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition ${
                   active
-                    ? "bg-[#0d0d0d] text-white"
+                    ? "bg-brand-900 text-white"
                     : "border border-white/80 bg-white/70 text-neutral-600 hover:bg-white"
                 }`}
               >

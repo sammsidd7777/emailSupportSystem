@@ -45,7 +45,7 @@ const Tooltip = ({ children, lifted }) => (
   <span
     role="tooltip"
     style={{ bottom: lifted ? "calc(100% + 34px)" : "calc(100% + 12px)" }}
-    className="pointer-events-none absolute left-1/2 z-20 hidden -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-full bg-[#0f3d28] px-3 py-1.5 text-[11px] font-medium text-white opacity-0 shadow-lg transition duration-150 md:block group-hover:translate-y-0 group-hover:opacity-100 group-hover:delay-200 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 dark:bg-[#dcebe2] dark:text-[#0f3d28]"
+    className="pointer-events-none absolute left-1/2 z-20 hidden -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-full bg-brand-900 px-3 py-1.5 text-[11px] font-medium text-white opacity-0 shadow-lg transition duration-150 md:block group-hover:translate-y-0 group-hover:opacity-100 group-hover:delay-200 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 dark:bg-[#dcebe2] dark:text-brand-900"
   >
     {children}
   </span>
@@ -55,8 +55,8 @@ const Label = ({ children, active }) => (
   <span
     className={`mt-1 max-w-full truncate px-0.5 text-[10px] leading-3 tracking-wide transition-colors duration-300 ${
       active
-        ? "font-semibold text-[#0f3d28] dark:text-[#bfe8d0]"
-        : "font-medium text-[#6b7a72] group-hover:text-[#0f3d28] max-sm:hidden dark:text-[#8c9d94] dark:group-hover:text-[#dcebe2]"
+        ? "font-semibold text-brand-900 dark:text-[#bfe8d0]"
+        : "font-medium text-[#6b7a72] group-hover:text-brand-900 max-sm:hidden dark:text-[#8c9d94] dark:group-hover:text-[#dcebe2]"
     }`}
   >
     {children}
@@ -64,11 +64,11 @@ const Label = ({ children, active }) => (
 );
 
 const cellBase =
-  "group relative z-10 flex h-full w-[var(--cell)] shrink-0 flex-col items-center justify-end rounded-full pb-[7px] outline-none focus-visible:ring-2 focus-visible:ring-[#1f7a4d]/50";
+  "group relative z-10 flex h-full w-[var(--cell)] shrink-0 flex-col items-center justify-end rounded-full pb-[7px] outline-none focus-visible:ring-2 focus-visible:ring-brand-600/50";
 const cellIdleSmall = "max-sm:justify-center max-sm:pb-0";
 
 const iconIdle =
-  "text-[#7b8a82] group-hover:text-[#1f7a4d] dark:text-[#8c9d94] dark:group-hover:text-[#63c192]";
+  "text-[#7b8a82] group-hover:text-brand-600 dark:text-[#8c9d94] dark:group-hover:text-brand-400";
 
 const FloatingDock = ({ visible, items, actions = [], onRestore }) => {
   const { pathname } = useLocation();
@@ -145,7 +145,7 @@ const FloatingDock = ({ visible, items, actions = [], onRestore }) => {
               0
             )})) scale(${hasActive ? 1 : 0.6})`,
           }}
-          className={`pointer-events-none absolute z-0 rounded-full border-[4px] border-white/90 bg-[#1f7a4d] shadow-[0_12px_26px_-6px_rgba(31,122,77,0.65)] transition-[transform,opacity] duration-500 ${SPRING} motion-reduce:transition-none dark:border-[#121b16]/90 dark:bg-[#2a9560]`}
+          className={`pointer-events-none absolute z-0 rounded-full border-[4px] border-white/90 bg-brand-600 shadow-[0_12px_26px_-6px_rgba(31,122,77,0.65)] transition-[transform,opacity] duration-500 ${SPRING} motion-reduce:transition-none dark:border-[#121b16]/90 dark:bg-[#2a9560]`}
         />
 
         {/* Navigation items */}
@@ -203,7 +203,7 @@ const FloatingDock = ({ visible, items, actions = [], onRestore }) => {
         {/* Utility actions + restore */}
         <span
           aria-hidden="true"
-          className="mx-0.5 my-3.5 w-px shrink-0 bg-[#0f3d28]/12 dark:bg-white/10"
+          className="mx-0.5 my-3.5 w-px shrink-0 bg-brand-900/12 dark:bg-white/10"
         />
 
         {actions.map((action) => {

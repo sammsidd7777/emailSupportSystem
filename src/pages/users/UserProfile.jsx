@@ -801,7 +801,7 @@ export default function UserProfile() {
                 className="relative h-24 bg-emerald-900 sm:h-32"
                 style={{
                   backgroundImage:
-                    "radial-gradient(circle at 20% 20%, rgba(52,211,153,.35), transparent 45%), radial-gradient(circle at 85% 80%, rgba(16,185,129,.3), transparent 40%), linear-gradient(135deg, #064e3b, #047857)",
+                    "radial-gradient(circle at 20% 20%, color-mix(in srgb, var(--brand-400) 35%, transparent), transparent 45%), radial-gradient(circle at 85% 80%, color-mix(in srgb, var(--brand-500) 30%, transparent), transparent 40%), linear-gradient(135deg, var(--brand-900), var(--brand-700))",
                 }}
               >
                 <span className="absolute left-5 top-5 text-lg font-semibold tracking-[0.18em] text-white/90">

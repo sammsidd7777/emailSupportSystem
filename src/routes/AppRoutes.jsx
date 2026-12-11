@@ -29,6 +29,7 @@ import UnassignedTickets from "../pages/admin/UnassignedTickets";
 import ManageUsers from "../pages/admin/ManageUsers";
 import ManageAgents from "../pages/admin/ManageAgents";
 import ManageCategories from "../pages/admin/ManageCategories";
+import ThemeSettings from "../pages/admin/ThemeSettings";
 
 // Shared Pages
 import UnderConstruction from "../pages/Undercunstruction";
@@ -260,6 +261,11 @@ const AppRoutes = () => {
         <Route
           path="categories"
           element={<ManageCategories />}
+        />
+
+        <Route
+          path="theme"
+          element={<ThemeSettings />}
         />
 
         {/* Admin pages under development */}

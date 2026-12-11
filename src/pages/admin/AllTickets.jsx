@@ -138,7 +138,7 @@ export default function AllTickets({ agents = [] }) {
         {/* Page Heading */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <h1 className="text-4xl font-semibold tracking-tight text-[#0f3d28] sm:text-5xl">
+            <h1 className="text-4xl font-semibold tracking-tight text-brand-900 sm:text-5xl">
               All Tickets
             </h1>
 
@@ -150,7 +150,7 @@ export default function AllTickets({ agents = [] }) {
           <button
             onClick={refetch}
             disabled={isFetching}
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#1b7048] to-[#0d3b27] px-6 py-3.5 text-sm font-semibold text-white shadow-md shadow-[#0d3b27]/20 transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1f7a4d]/50 disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-brand-600 to-brand-900 px-6 py-3.5 text-sm font-semibold text-white shadow-md shadow-brand-900/20 transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/50 disabled:opacity-60"
           >
             <RefreshCw
               size={16}
@@ -220,14 +220,14 @@ export default function AllTickets({ agents = [] }) {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search ticket, subject, email..."
-              className="w-full rounded-full border border-neutral-200 bg-[#f7f7f5] py-3 pl-11 pr-4 text-sm outline-none transition placeholder:text-neutral-400 hover:border-[#1f7a4d]/50 focus:border-[#1f7a4d] focus:ring-4 focus:ring-[#1f7a4d]/15"
+              className="w-full rounded-full border border-neutral-200 bg-surface-muted py-3 pl-11 pr-4 text-sm outline-none transition placeholder:text-neutral-400 hover:border-brand-600/50 focus:border-brand-600 focus:ring-4 focus:ring-brand-600/15"
             />
           </div>
 
           <select
             value={status}
             onChange={(e) => setStatus(e.target.value)}
-            className="rounded-full border border-neutral-200 bg-[#f7f7f5] px-5 py-3 text-sm font-medium text-neutral-700 outline-none transition hover:border-[#1f7a4d]/50 focus:border-[#1f7a4d] focus:ring-4 focus:ring-[#1f7a4d]/15"
+            className="rounded-full border border-neutral-200 bg-surface-muted px-5 py-3 text-sm font-medium text-neutral-700 outline-none transition hover:border-brand-600/50 focus:border-brand-600 focus:ring-4 focus:ring-brand-600/15"
           >
             <option value="all">All Statuses</option>
             <option value="open">Open</option>
@@ -239,7 +239,7 @@ export default function AllTickets({ agents = [] }) {
           <select
             value={priority}
             onChange={(e) => setPriority(e.target.value)}
-            className="rounded-full border border-neutral-200 bg-[#f7f7f5] px-5 py-3 text-sm font-medium text-neutral-700 outline-none transition hover:border-[#1f7a4d]/50 focus:border-[#1f7a4d] focus:ring-4 focus:ring-[#1f7a4d]/15"
+            className="rounded-full border border-neutral-200 bg-surface-muted px-5 py-3 text-sm font-medium text-neutral-700 outline-none transition hover:border-brand-600/50 focus:border-brand-600 focus:ring-4 focus:ring-brand-600/15"
           >
             <option value="all">All Priorities</option>
             <option value="low">Low</option>
@@ -257,14 +257,14 @@ export default function AllTickets({ agents = [] }) {
             <div className="flex items-center justify-center gap-3 p-12 text-neutral-500">
               <RefreshCw
                 size={18}
-                className="animate-spin text-[#1f7a4d]"
+                className="animate-spin text-brand-600"
               />
               Loading tickets...
             </div>
 
           ) : filteredTickets.length === 0 ? (
             <div className="p-12 text-center">
-              <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-[#1f7a4d]/10 text-[#1f7a4d]">
+              <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-brand-600/10 text-brand-600">
                 <Ticket size={28} />
               </div>
 
@@ -282,7 +282,7 @@ export default function AllTickets({ agents = [] }) {
 
               <table className="w-full min-w-[1000px] text-left">
 
-                <thead className="bg-[#f7f7f5] text-xs text-neutral-500">
+                <thead className="bg-surface-muted text-xs text-neutral-500">
                   <tr>
 
                     <th className="rounded-l-2xl px-5 py-3.5 font-medium">
@@ -357,13 +357,13 @@ export default function AllTickets({ agents = [] }) {
                     return (
                       <tr
                         key={ticket._id}
-                        className="transition hover:bg-[#f7f7f5]"
+                        className="transition hover:bg-surface-muted"
                       >
 
                         {/* TICKET */}
                         <td className="px-5 py-4">
                           <div className="flex flex-col gap-1">
-                            <span className="w-fit rounded-full bg-[#1f7a4d]/10 px-2.5 py-1 text-xs font-bold text-[#1f7a4d]">
+                            <span className="w-fit rounded-full bg-brand-600/10 px-2.5 py-1 text-xs font-bold text-brand-600">
                               {ticketNumber}
                             </span>
 
@@ -435,11 +435,11 @@ export default function AllTickets({ agents = [] }) {
         {/* FOOTER */}
         <p className="px-1 text-sm text-neutral-500">
           Showing{" "}
-          <strong className="text-[#0f3d28]">
+          <strong className="text-brand-900">
             {filteredTickets.length}
           </strong>{" "}
           of{" "}
-          <strong className="text-[#0f3d28]">
+          <strong className="text-brand-900">
             {tickets.length}
           </strong>{" "}
           tickets
@@ -456,8 +456,8 @@ function StatCard({ title, value, icon, featured = false }) {
     <div
       className={`relative overflow-hidden rounded-3xl p-5 sm:p-6 ${
         featured
-          ? "bg-gradient-to-br from-[#1b7048] via-[#115236] to-[#0a2e1e] text-white"
-          : "bg-white text-[#0f3d28]"
+          ? "bg-gradient-to-br from-brand-600 via-brand-800 to-brand-950 text-white"
+          : "bg-white text-brand-900"
       }`}
     >
       {featured && (
@@ -472,8 +472,8 @@ function StatCard({ title, value, icon, featured = false }) {
         <span
           className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
             featured
-              ? "bg-white text-[#0f3d28]"
-              : "bg-[#1f7a4d]/10 text-[#1f7a4d]"
+              ? "bg-white text-brand-900"
+              : "bg-brand-600/10 text-brand-600"
           }`}
         >
           {icon}
