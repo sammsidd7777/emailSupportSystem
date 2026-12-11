@@ -22,10 +22,13 @@ import {
   ShieldCheck,
   LifeBuoy,
   PanelLeftClose,
+  PanelLeftOpen,
   ChevronDown,
 } from "lucide-react";
 import AdminPushListener from "../pages/admin/AdminPushListener";
 import EnablePushNotifications from "../components/EnablePushNotifications";
+import FloatingDock from "../components/common/FloatingDock";
+import useSidebarCollapse from "../hooks/useSidebarCollapse";
 
 const navGroups = [
   {
@@ -33,6 +36,7 @@ const navGroups = [
     items: [
       {
         name: "Dashboard",
+        short: "Dashboard",
         path: "/admin/dashboard",
         icon: LayoutDashboard,
       },
@@ -43,11 +47,13 @@ const navGroups = [
     items: [
       {
         name: "All Tickets",
+        short: "Tickets",
         path: "/admin/tickets",
         icon: Ticket,
       },
       {
         name: "Unassigned Tickets",
+        short: "Unassigned",
         path: "/admin/unassigned",
         icon: Inbox,
       },
@@ -58,11 +64,13 @@ const navGroups = [
     items: [
       {
         name: "User Management",
+        short: "Users",
         path: "/admin/users",
         icon: Users,
       },
       {
         name: "Agent Management",
+        short: "Agents",
         path: "/admin/agents",
         icon: Headset,
       },
@@ -74,6 +82,7 @@ const navGroups = [
 const AdminLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const { collapsed, expand, toggle } = useSidebarCollapse("admin");
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -114,13 +123,17 @@ const AdminLayout = () => {
       <aside
         className={`fixed bottom-3 left-3 top-3 z-50 flex w-[264px] flex-col
           rounded-[28px] bg-[#f7f7f5] text-neutral-500 shadow-xl shadow-black/5
-          transition-transform duration-300 ease-in-out
+          transition-[transform,opacity,visibility] duration-300 ease-in-out
           ${
             sidebarOpen
               ? "translate-x-0"
               : "-translate-x-[120%]"
           }
-          md:translate-x-0`}
+          ${
+            collapsed
+              ? "md:-translate-x-[120%] md:opacity-0 md:invisible"
+              : "md:translate-x-0"
+          }`}
       >
         {/* Brand */}
         <div className="flex h-[84px] items-center justify-between px-6">
@@ -254,7 +267,11 @@ const AdminLayout = () => {
       </aside>
 
       {/* Main section */}
-      <div className="min-h-screen p-3 md:ml-[288px] md:pl-1">
+      <div
+        className={`min-h-screen p-3 transition-[margin,padding] duration-300 ease-in-out ${
+          collapsed ? "md:ml-0 md:pl-3" : "md:ml-[288px] md:pl-1"
+        }`}
+      >
         {/* Top navbar */}
         <header className="sticky top-3 z-30 rounded-[28px] bg-[#f7f7f5]/95 backdrop-blur-xl">
           <div className="flex h-[76px] items-center justify-between gap-3 px-4 sm:px-6">
@@ -268,9 +285,19 @@ const AdminLayout = () => {
                 <Menu size={20} />
               </button>
 
-              <div className="hidden h-11 w-11 items-center justify-center rounded-full bg-white text-[#1f7a4d] shadow-sm md:flex">
-                <PanelLeftClose size={18} />
-              </div>
+              <button
+                type="button"
+                onClick={toggle}
+                aria-label={collapsed ? "Restore sidebar" : "Collapse sidebar"}
+                title={collapsed ? "Restore sidebar" : "Collapse sidebar"}
+                className="hidden h-11 w-11 items-center justify-center rounded-full bg-white text-[#1f7a4d] shadow-sm transition hover:bg-[#1f7a4d]/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1f7a4d]/50 md:flex"
+              >
+                {collapsed ? (
+                  <PanelLeftOpen size={18} />
+                ) : (
+                  <PanelLeftClose size={18} />
+                )}
+              </button>
 
               <div className="min-w-0">
                 <div className="flex items-center gap-2 text-xs text-neutral-400">
@@ -384,7 +411,21 @@ const AdminLayout = () => {
         <main className="mx-auto mt-3 w-full max-w-[1800px] rounded-[28px] bg-[#f7f7f5] p-4 sm:p-6 lg:p-8">
           <Outlet />
         </main>
+
+        {/* Keeps page content clear of the floating dock (always on mobile) */}
+        <div
+          aria-hidden="true"
+          className={`transition-[height] duration-300 ease-in-out ${
+            collapsed ? "h-24" : "h-24 md:h-0"
+          }`}
+        />
       </div>
+
+      <FloatingDock
+        visible={collapsed}
+        items={allItems}
+        onRestore={expand}
+      />
     </div>
 
     </>

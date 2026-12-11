@@ -11,3 +11,33 @@ body {
   background: #f8fafc;
   color: #0f172a;
 }
+
+/* ------------------------------------------------------------------ */
+/* Floating dock only (components/common/FloatingDock.jsx)             */
+/* ------------------------------------------------------------------ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+.glass {
+  background: rgb(255 255 255 / 0.68);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  backdrop-filter: blur(18px) saturate(165%);
+  border: 1px solid rgb(255 255 255 / 0.7);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.6) inset,
+    0 18px 48px -14px rgb(15 61 40 / 0.28),
+    0 2px 6px rgb(0 0 0 / 0.04);
+}
+
+.dark .glass {
+  background: rgb(18 27 22 / 0.62);
+  border-color: rgb(255 255 255 / 0.09);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.05) inset,
+    0 18px 48px -14px rgb(0 0 0 / 0.65),
+    0 2px 6px rgb(0 0 0 / 0.3);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass { background: rgb(255 255 255 / 0.96); }
+  .dark .glass { background: rgb(18 27 22 / 0.97); }
+}
