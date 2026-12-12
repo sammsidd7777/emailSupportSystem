@@ -12,8 +12,6 @@ dist
 dist-ssr
 *.local
 
-src/zip
-
 # Editor directories and files
 !.vscode/extensions.json
 .idea
