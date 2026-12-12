@@ -17,9 +17,11 @@ import {
 import { logoutSuccess, selectCurrentUser } from "../services/authSlice";
 import { useLogoutMutation } from "../services/RTK/authApi";
 import { resetUserApiCaches } from "../utils/sessionCleanup";
+import { disconnectSocket } from "../socket/socket";
 import AIChatWidget from "../aiChatBot/AIChatWidget";
 import FloatingDock from "../components/common/FloatingDock";
 import useSidebarCollapse from "../hooks/useSidebarCollapse";
+import { useTheme } from "../theme/ThemeProvider";
 
 const navItems = [
   { name: "Dashboard", path: "/user/dashboard", icon: LayoutDashboard },
@@ -62,6 +64,36 @@ const UserLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const { collapsed, expand, toggle } = useSidebarCollapse("user");
+  const { layoutConfig = {} } = useTheme();
+  const isTopNav = layoutConfig.sidebarPosition === "top";
+  const isRightSidebar = !isTopNav && layoutConfig.sidebarPosition === "right";
+  const userWidthCls =
+    layoutConfig.sidebarWidth === "narrow"
+      ? "w-[224px]"
+      : layoutConfig.sidebarWidth === "wide"
+      ? "w-[292px]"
+      : "w-[252px] xl:w-[270px]";
+  const userMarginCls = isTopNav || collapsed
+    ? isRightSidebar
+      ? "md:mr-0"
+      : "md:ml-0"
+    : isRightSidebar
+    ? layoutConfig.sidebarWidth === "narrow"
+      ? "md:mr-[224px]"
+      : layoutConfig.sidebarWidth === "wide"
+      ? "md:mr-[292px]"
+      : "md:mr-[252px] xl:mr-[270px]"
+    : layoutConfig.sidebarWidth === "narrow"
+    ? "md:ml-[224px]"
+    : layoutConfig.sidebarWidth === "wide"
+    ? "md:ml-[292px]"
+    : "md:ml-[252px] xl:ml-[270px]";
+  const userContentWidthCls =
+    layoutConfig.contentWidth === "standard"
+      ? "max-w-[1440px]"
+      : layoutConfig.contentWidth === "full"
+      ? "max-w-full"
+      : "max-w-[1600px]";
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -106,6 +138,7 @@ const UserLayout = () => {
       console.error("Logout API failed:", error);
     } finally {
       dispatch(logoutSuccess());
+      disconnectSocket();
       resetUserApiCaches(dispatch);
       setLoggingOut(false);
       navigate("/auth?mode=login", { replace: true });
@@ -127,11 +160,13 @@ const UserLayout = () => {
 
         {/* Sidebar */}
         <aside
-          className={`fixed inset-y-0 left-0 z-50 flex w-[252px] xl:w-[270px] flex-col border-r border-slate-200 bg-white shadow-xl shadow-slate-900/5 transition-[transform,opacity,visibility] duration-300 ease-in-out md:shadow-none ${
-            sidebarOpen ? "translate-x-0" : "-translate-x-full"
+          className={`crm-sidebar fixed inset-y-0 ${isRightSidebar ? "right-0 border-l" : "left-0 border-r"} z-50 flex ${userWidthCls} flex-col border-slate-200 shadow-xl shadow-slate-900/5 transition-[transform,opacity,visibility] duration-300 ease-in-out md:shadow-none ${isTopNav ? "md:hidden" : ""} ${
+            sidebarOpen ? "translate-x-0" : isRightSidebar ? "translate-x-full" : "-translate-x-full"
           } ${
             collapsed
-              ? "md:-translate-x-full md:opacity-0 md:invisible"
+              ? isRightSidebar
+                ? "md:translate-x-full md:opacity-0 md:invisible"
+                : "md:-translate-x-full md:opacity-0 md:invisible"
               : "md:translate-x-0"
           }`}
         >
@@ -279,12 +314,10 @@ const UserLayout = () => {
 
         {/* Main content */}
         <div
-          className={`min-h-screen min-w-0 transition-[margin] duration-300 ease-in-out ${
-            collapsed ? "md:ml-0" : "md:ml-[252px] xl:ml-[270px]"
-          }`}
+          className={`min-h-screen min-w-0 transition-[margin] duration-300 ease-in-out ${userMarginCls}`}
         >
           {/* Topbar */}
-          <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-slate-200/80 bg-white/85 px-4 backdrop-blur-xl sm:px-6 lg:px-9">
+          <header className={`crm-header ${layoutConfig.headerPosition === "static" ? "relative" : "sticky top-0"} z-30 flex h-[76px] items-center justify-between border-b border-slate-200/80 px-4 backdrop-blur-xl sm:px-6 lg:px-9`}>
             <div className="flex min-w-0 items-center gap-3">
               <button
                 type="button"
@@ -343,8 +376,33 @@ const UserLayout = () => {
             </div>
           </header>
 
+          {isTopNav && (
+            <nav className="hidden md:flex flex-wrap items-center gap-2 border-b border-line/60 px-6 py-2.5 crm-header">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <NavLink
+                    key={item.path}
+                    to={item.path}
+                    end
+                    className={({ isActive }) =>
+                      `inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                        isActive
+                          ? "bg-brand-700 text-white shadow-sm"
+                          : "text-slate-600 hover:bg-slate-100"
+                      }`
+                    }
+                  >
+                    <Icon size={14} />
+                    <span>{item.short || item.name}</span>
+                  </NavLink>
+                );
+              })}
+            </nav>
+          )}
+
           {/* Page content */}
-          <main className="mx-auto w-full max-w-[1600px] p-4 sm:p-6 lg:p-8">
+          <main className={`mx-auto w-full ${userContentWidthCls} p-4 sm:p-6 lg:p-8`}>
             <Outlet />
           </main>
 

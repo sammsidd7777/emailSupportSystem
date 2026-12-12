@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
+  AlertTriangle,
   ArrowLeft,
+  ArrowRightLeft,
   Send,
   RefreshCw,
   MessageSquare,
@@ -15,6 +17,7 @@ import {
   Headphones,
   ChevronDown,
   X,
+  MessageSquarePlus,
 } from "lucide-react";
 
 import {
@@ -22,6 +25,12 @@ import {
   useReplyToTicketMutation,
   useUpdateTicketStatusMutation,
 } from "../../services/RTK/agentApi";
+import { useGetTicketCollaborationQuery } from "../../services/RTK/internalChatApi";
+import { useGetTicketEscalationHistoryQuery } from "../../services/RTK/ticketTransferApi";
+import DiscussTicketModal from "../../components/internalChat/DiscussTicketModal";
+import EscalationTimeline from "../../components/tickets/EscalationTimeline";
+import TransferTicketModal from "../../components/tickets/TransferTicketModal";
+import EscalateToAdminModal from "../../components/tickets/EscalateToAdminModal";
 
 /* ------------------------------------------------------------------ */
 /* Style tokens                                                        */
@@ -54,9 +63,22 @@ export default function AgentTicketDetails() {
   const [message, setMessage] = useState("");
   const [newStatus, setNewStatus] = useState("");
   const [feedback, setFeedback] = useState({ type: "", text: "" });
+  const [discussOpen, setDiscussOpen] = useState(false);
+  const [transferOpen, setTransferOpen] = useState(false);
+  const [escalateOpen, setEscalateOpen] = useState(false);
 
   const { data, isLoading, isError, refetch, isFetching } =
     useGetAgentTicketByIdQuery(ticketId, { skip: !ticketId });
+  const { data: collabData } = useGetTicketCollaborationQuery(ticketId, {
+    skip: !ticketId,
+  });
+  const {
+    data: historyData,
+    isLoading: loadingHistory,
+    refetch: refetchHistory,
+  } = useGetTicketEscalationHistoryQuery(ticketId, { skip: !ticketId });
+
+  const isCurrentOwner = data?.isCurrentOwner !== false;
 
   const [replyToTicket, { isLoading: sending }] = useReplyToTicketMutation();
   const [updateTicketStatus, { isLoading: updatingStatus }] =
@@ -206,7 +228,7 @@ export default function AgentTicketDetails() {
   return (
     <div className="min-w-0 space-y-6">
       {/* Top actions */}
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"
           onClick={() => navigate("/agent/my-tickets")}
@@ -217,15 +239,64 @@ export default function AgentTicketDetails() {
           <span className="sm:hidden">Back</span>
         </button>
 
-        <button
-          type="button"
-          onClick={() => refetch()}
-          disabled={isFetching}
-          className={blackBtn}
-        >
-          <RefreshCw size={15} className={isFetching ? "animate-spin" : ""} />
-          {isFetching ? "Refreshing..." : "Refresh"}
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          {collabData?.hasAccess && collabData?.conversation?._id && (
+            <button
+              type="button"
+              onClick={() =>
+                navigate(`/agent/internal-chat?conversationId=${collabData.conversation._id}`)
+              }
+              className={whiteBtn}
+            >
+              <MessageSquare size={15} />
+              <span>Open Collaboration Chat</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setDiscussOpen(true)}
+            className={whiteBtn}
+          >
+            <MessageSquarePlus size={15} />
+            <span>Discuss with Agent</span>
+          </button>
+
+          {isCurrentOwner && !isClosed && ticket.EscalationStatus !== "ESCALATED_TO_ADMIN" && (
+            <>
+              <button
+                type="button"
+                onClick={() => setTransferOpen(true)}
+                className={whiteBtn}
+              >
+                <ArrowRightLeft size={15} />
+                <span>Transfer Ticket</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setEscalateOpen(true)}
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-5 py-3 text-sm font-medium text-rose-700 transition hover:bg-rose-100"
+              >
+                <AlertTriangle size={15} />
+                <span>Escalate to Admin</span>
+              </button>
+            </>
+          )}
+
+          <button
+            type="button"
+            onClick={() => {
+              refetch();
+              refetchHistory();
+            }}
+            disabled={isFetching}
+            className={blackBtn}
+          >
+            <RefreshCw size={15} className={isFetching ? "animate-spin" : ""} />
+            {isFetching ? "Refreshing..." : "Refresh"}
+          </button>
+        </div>
       </div>
 
       {/* Ticket overview */}
@@ -342,7 +413,7 @@ export default function AgentTicketDetails() {
                 <button
                   type="submit"
                   disabled={
-                    updatingStatus || !newStatus || newStatus === currentStatus
+                    !isCurrentOwner || updatingStatus || !newStatus || newStatus === currentStatus
                   }
                   className={`${blackBtn} w-full`}
                 >
@@ -500,7 +571,17 @@ export default function AgentTicketDetails() {
 
         {/* Reply composer */}
         <div className="border-t border-white/80 bg-white/40 p-4 sm:p-7">
-          {isClosed ? (
+          {!isCurrentOwner ? (
+            <div className="flex items-start gap-3 rounded-3xl bg-amber-50 p-5 text-amber-900">
+              <AlertCircle size={20} className="shrink-0 mt-0.5" />
+              <div>
+                <p className="font-medium">Read-Only History View</p>
+                <p className="mt-1 text-sm leading-6 opacity-85">
+                  This ticket is currently {ticket.EscalationStatus === "ESCALATED_TO_ADMIN" ? "escalated to Admin" : "assigned to another owner"}. You can inspect its full timeline below, while replies and status updates are restricted to the current owner.
+                </p>
+              </div>
+            </div>
+          ) : isClosed ? (
             <div className="flex items-start gap-3 rounded-3xl bg-[#fdebe0] p-5 text-orange-900">
               <AlertCircle size={20} />
               <div>
@@ -562,6 +643,63 @@ export default function AgentTicketDetails() {
           )}
         </div>
       </section>
+
+      {/* Escalation & Transfer History Chain */}
+      <section className={`rounded-[28px] ${glass} p-5 sm:p-8 space-y-4`}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-bold tracking-tight flex items-center gap-2">
+              <ArrowRightLeft className="h-4 w-4 text-brand-700" />
+              Escalation & Ownership History Chain
+            </h2>
+            <p className="text-xs text-neutral-500 mt-0.5">
+              Permanent chronological record of every transfer, escalation, and status update.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2 text-xs">
+            <span className="rounded-full bg-white px-3 py-1 font-medium border border-line">
+              Original Owner: {historyData?.ticket?.OriginalAssignedTo?.Name || ticket.AssignedTo?.Name || "—"}
+            </span>
+            <span className="rounded-full bg-white px-3 py-1 font-medium border border-line">
+              Current Owner: {ticket.EscalationStatus === "ESCALATED_TO_ADMIN" ? "Admin Queue" : ticket.AssignedTo?.Name || "Unassigned"}
+            </span>
+            <span className="rounded-full bg-brand-900 text-white px-3 py-1 font-semibold">
+              {ticket.EscalationStatus || "NONE"}
+            </span>
+          </div>
+        </div>
+
+        <EscalationTimeline
+          timeline={historyData?.timeline || []}
+          isLoading={loadingHistory}
+        />
+      </section>
+
+      <DiscussTicketModal
+        open={discussOpen}
+        ticket={ticket}
+        onClose={() => setDiscussOpen(false)}
+      />
+
+      <TransferTicketModal
+        open={transferOpen}
+        ticket={ticket}
+        onClose={() => setTransferOpen(false)}
+        onTransferred={() => {
+          refetch();
+          refetchHistory();
+        }}
+      />
+
+      <EscalateToAdminModal
+        open={escalateOpen}
+        ticket={ticket}
+        onClose={() => setEscalateOpen(false)}
+        onEscalated={() => {
+          refetch();
+          refetchHistory();
+        }}
+      />
     </div>
   );
 }

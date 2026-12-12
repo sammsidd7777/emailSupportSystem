@@ -20,6 +20,10 @@ import {
 
 import { useGetMyAssignedTicketsQuery } from "../../services/RTK/agentApi";
 import AgentAccessRequestsPanel from "../../components/impersonation/AgentAccessRequestsPanel";
+import AgentAttendancePanel from "../../components/attendance/AgentAttendancePanel";
+import AgentTransferBucketsSection from "../../components/tickets/AgentTransferBucketsSection";
+import { useTheme } from "../../theme/ThemeProvider";
+import { GRID_COL_CLASSES } from "../../design/templateRegistry";
 
 /* ------------------------------------------------------------------ */
 /* Helpers (logic unchanged)                                           */
@@ -257,6 +261,8 @@ export default function AgentDashboard() {
 
   const activeWorkload = stats.open + stats.progress;
   const barTotal = stats.open + stats.progress + stats.resolved + stats.closed;
+  const { layoutConfig = {}, componentConfig = {} } = useTheme();
+  const statGridCols = GRID_COL_CLASSES[layoutConfig.gridLayout] || "grid-cols-2 lg:grid-cols-4";
 
   const barParts = [
     { label: "Open", value: stats.open, color: "bg-sky-400" },
@@ -275,7 +281,13 @@ export default function AgentDashboard() {
       <AgentAccessRequestsPanel />
 
       {/* ---------- Hero ---------- */}
-      <section className="relative overflow-hidden rounded-[28px] border border-white/80 bg-gradient-to-br from-[#fdeee6] via-[#f6f2fc] to-[#e2ebfc] p-5 sm:p-6 lg:p-8">
+      <section
+        className="crm-card relative overflow-hidden rounded-[28px] border border-white/80 p-5 sm:p-6 lg:p-8"
+        style={{
+          backgroundImage:
+            "linear-gradient(135deg, var(--brand-50) 0%, var(--surface) 55%, var(--brand-100) 100%)",
+        }}
+      >
         <div className="grid gap-6 lg:grid-cols-[1.25fr_1fr] lg:items-center">
           <div className="min-w-0">
             <p className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3.5 py-1.5 text-xs text-neutral-600">
@@ -325,7 +337,8 @@ export default function AgentDashboard() {
           </div>
 
           {/* Workload */}
-          <div className="rounded-3xl border border-white/80 bg-white/70 p-6 backdrop-blur">
+          {componentConfig.showCharts !== false && (
+            <div className="crm-card rounded-3xl border border-white/80 bg-white/70 p-6 backdrop-blur">
             <div className="flex items-end justify-between gap-3">
               <div>
                 <p className="text-sm text-neutral-500">Your workload</p>
@@ -370,8 +383,13 @@ export default function AgentDashboard() {
               ))}
             </div>
           </div>
+          )}
         </div>
       </section>
+
+      <AgentTransferBucketsSection />
+
+      <AgentAttendancePanel />
 
       {/* ---------- API error ---------- */}
       {isError && (
@@ -403,36 +421,38 @@ export default function AgentDashboard() {
       )}
 
       {/* ---------- Stat tiles ---------- */}
-      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile
-          title="Assigned to you"
-          value={stats.total}
-          icon={Ticket}
-          description="All tickets in your queue"
-          loading={isLoading}
-        />
-        <StatTile
-          title="Waiting on you"
-          value={stats.open}
-          icon={Clock3}
-          description="Open and untouched"
-          loading={isLoading}
-        />
-        <StatTile
-          title="Being handled"
-          value={stats.progress}
-          icon={TrendingUp}
-          description="Currently in progress"
-          loading={isLoading}
-        />
-        <StatTile
-          title="Wrapped up"
-          value={stats.resolved}
-          icon={CheckCircle2}
-          description="Resolved so far"
-          loading={isLoading}
-        />
-      </section>
+      {componentConfig.showStatCards !== false && (
+        <section className={`grid gap-3 ${statGridCols}`}>
+          <StatTile
+            title="Assigned to you"
+            value={stats.total}
+            icon={Ticket}
+            description="All tickets in your queue"
+            loading={isLoading}
+          />
+          <StatTile
+            title="Waiting on you"
+            value={stats.open}
+            icon={Clock3}
+            description="Open and untouched"
+            loading={isLoading}
+          />
+          <StatTile
+            title="Being handled"
+            value={stats.progress}
+            icon={TrendingUp}
+            description="Currently in progress"
+            loading={isLoading}
+          />
+          <StatTile
+            title="Wrapped up"
+            value={stats.resolved}
+            icon={CheckCircle2}
+            description="Resolved so far"
+            loading={isLoading}
+          />
+        </section>
+      )}
 
       {/* ---------- Urgent alert ---------- */}
       {!isLoading && !isError && stats.urgent > 0 && (
@@ -462,7 +482,8 @@ export default function AgentDashboard() {
       )}
 
       {/* ---------- Queue panel ---------- */}
-      <section className="rounded-[28px] border border-white/80 bg-gradient-to-b from-white/80 to-white/40 p-4 sm:p-6">
+      {componentConfig.showTables !== false && (
+        <section className="crm-card rounded-[28px] border border-white/80 bg-gradient-to-b from-white/80 to-white/40 p-4 sm:p-6">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <h2 className="text-2xl font-medium tracking-tight">Your queue</h2>
@@ -658,6 +679,11 @@ export default function AgentDashboard() {
           )}
         </div>
       </section>
+      )}
+
+      <AgentTransferBucketsSection />
+
+      <AgentAttendancePanel />
     </div>
   );
 }

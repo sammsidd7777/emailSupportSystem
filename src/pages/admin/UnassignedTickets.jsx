@@ -389,11 +389,21 @@ export default function UnassignedTickets() {
               className="min-w-0 flex-1 rounded-full border border-neutral-200 bg-surface-muted px-5 py-3 text-sm font-medium text-neutral-700 outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-600/15 disabled:opacity-60"
             >
               <option value="">Select Support Agent</option>
-              {agents.map((agent) => (
-                <option key={agent._id} value={agent._id}>
-                  {agent.Name || agent.name || agent.Email || agent.email || "Support Agent"}
-                </option>
-              ))}
+              {agents.map((agent) => {
+                const avState = agent.availability?.state
+                  ? ` [${agent.availability.state.replace(/_/g, " ")}]`
+                  : "";
+                return (
+                  <option
+                    key={agent._id}
+                    value={agent._id}
+                    disabled={agent.availability?.eligibleForTickets === false}
+                  >
+                    {agent.Name || agent.name || agent.Email || agent.email || "Support Agent"}
+                    {avState}
+                  </option>
+                );
+              })}
             </select>
 
             <button
@@ -754,12 +764,17 @@ export default function UnassignedTickets() {
                                 agent.Email ||
                                 "No email";
 
+                              const avState = agent.availability?.state
+                                ? ` [${agent.availability.state.replace(/_/g, " ")}]`
+                                : "";
+
                               return (
                                 <option
                                   key={agentId}
                                   value={agentId}
+                                  disabled={agent.availability?.eligibleForTickets === false}
                                 >
-                                  {agentName} ({agentEmail})
+                                  {agentName} ({agentEmail}){avState}
                                 </option>
                               );
                             })}

@@ -14,6 +14,9 @@ import {
   CircleAlert,
 } from "lucide-react";
 import { useGetAdminDashboardQuery } from "../../services/RTK/adminApi";
+import { useTheme } from "../../theme/ThemeProvider";
+import { GRID_COL_CLASSES } from "../../design/templateRegistry";
+import AdminEscalationSection from "../../components/tickets/AdminEscalationSection";
 
 
 const getValue = (obj, ...keys) => {
@@ -103,7 +106,7 @@ function StatCard({
   return (
     <Link
       to={link}
-      className={`group relative overflow-hidden rounded-3xl p-5 transition duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-brand-900/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/50 sm:p-6 ${
+      className={`crm-card group relative overflow-hidden p-5 transition duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-brand-900/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/50 sm:p-6 ${
         featured
           ? "bg-gradient-to-br from-brand-600 via-brand-800 to-brand-950 text-white"
           : "bg-white text-brand-900"
@@ -296,6 +299,10 @@ function ErrorState({ message, onRetry, retrying }) {
 }
 
 export default function AdminDashboard() {
+  const { layoutConfig = {}, componentConfig = {} } = useTheme();
+  const gridColsCls = GRID_COL_CLASSES[layoutConfig.gridLayout] || "grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3";
+  const isFeaturedFirst = (layoutConfig.cardArrangement || "featured-first") === "featured-first";
+
   const {
     data: response,
     isLoading,
@@ -545,25 +552,27 @@ export default function AdminDashboard() {
         )}
 
         {/* Statistics */}
-        <section aria-label="Dashboard statistics">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {stats.map((stat, index) => (
-              <StatCard
-                key={stat.label}
-                {...stat}
-                featured={index === 0}
-                loading={isLoading}
-              />
-            ))}
-          </div>
+        {componentConfig.showStatCards !== false && (
+          <section aria-label="Dashboard statistics">
+            <div className={`grid gap-4 ${gridColsCls}`}>
+              {stats.map((stat, index) => (
+                <StatCard
+                  key={stat.label}
+                  {...stat}
+                  featured={isFeaturedFirst && index === 0}
+                  loading={isLoading}
+                />
+              ))}
+            </div>
 
-          {!isLoading && !isError && (
-            <p className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-brand-600">
-              <span className="h-2 w-2 rounded-full bg-brand-400" />
-              Dashboard connected
-            </p>
-          )}
-        </section>
+            {!isLoading && !isError && (
+              <p className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-brand-600">
+                <span className="h-2 w-2 rounded-full bg-brand-400" />
+                Dashboard connected
+              </p>
+            )}
+          </section>
+        )}
 
         {/* Attention / operational metrics */}
         <section>
@@ -605,18 +614,21 @@ export default function AdminDashboard() {
               />
             </div>
 
-            <ResolutionGauge
-              percent={resolutionRate}
-              resolvedCount={resolvedCount}
-              closedCount={closedCount}
-              link="/admin/tickets"
-              loading={isLoading}
-            />
+            {componentConfig.showCharts !== false && (
+              <ResolutionGauge
+                percent={resolutionRate}
+                resolvedCount={resolvedCount}
+                closedCount={closedCount}
+                link="/admin/tickets"
+                loading={isLoading}
+              />
+            )}
           </div>
         </section>
 
         {/* Recent tickets */}
-        <section className="overflow-hidden rounded-3xl bg-white">
+        {componentConfig.showTables !== false && (
+          <section className="crm-card overflow-hidden bg-white">
           <div className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <div>
               <div className="flex items-center gap-3">
@@ -767,6 +779,10 @@ export default function AdminDashboard() {
             </div>
           )}
         </section>
+        )}
+
+        {/* Escalation & Transfer Management */}
+        <AdminEscalationSection />
 
         {/* Quick actions */}
         <section>

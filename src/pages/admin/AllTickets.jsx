@@ -1,4 +1,5 @@
 
+import { Link } from "react-router-dom";
 import { useState } from "react";
 import {
   Search,
@@ -7,6 +8,8 @@ import {
   Clock,
   CheckCircle,
   AlertCircle,
+  Download,
+  ArrowUpRight,
 } from "lucide-react";
 import toast from "react-hot-toast";
 
@@ -149,6 +152,30 @@ export default function AllTickets({ agents: propAgents = [] }) {
     }
   };
 
+  const exportTicketsCsv = () => {
+    const rows = [
+      ["Ticket Number", "Subject", "Requester Email", "Status", "Priority", "Created At"],
+      ...filteredTickets.map((t) => [
+        t.TicketNumber || t.ticketNumber || t._id,
+        t.Subject || t.subject || "",
+        t.RequesterEmail || t.requesterEmail || t.RequesterId?.Email || "",
+        getStatus(t),
+        getPriority(t),
+        t.CreatedAt || t.createdAt ? new Date(t.CreatedAt || t.createdAt).toISOString() : "",
+      ]),
+    ];
+    const csv = rows
+      .map((r) => r.map((c) => `"${String(c ?? "").replace(/"/g, '""')}"`).join(","))
+      .join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `crm-tickets-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   // Badge styles
   const priorityClasses = {
     low: "bg-neutral-100 text-neutral-600",
@@ -180,18 +207,30 @@ export default function AllTickets({ agents: propAgents = [] }) {
             </p>
           </div>
 
-          <button
-            onClick={refetch}
-            disabled={isFetching}
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-brand-600 to-brand-900 px-6 py-3.5 text-sm font-semibold text-white shadow-md shadow-brand-900/20 transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/50 disabled:opacity-60"
-          >
-            <RefreshCw
-              size={16}
-              className={isFetching ? "animate-spin" : ""}
-            />
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={exportTicketsCsv}
+              disabled={filteredTickets.length === 0}
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-neutral-200 bg-white px-5 py-3.5 text-sm font-semibold text-brand-900 transition hover:bg-surface-muted disabled:opacity-50"
+            >
+              <Download size={16} />
+              Export CSV
+            </button>
 
-            {isFetching ? "Refreshing..." : "Refresh"}
-          </button>
+            <button
+              onClick={refetch}
+              disabled={isFetching}
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-brand-600 to-brand-900 px-6 py-3.5 text-sm font-semibold text-white shadow-md shadow-brand-900/20 transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/50 disabled:opacity-60"
+            >
+              <RefreshCw
+                size={16}
+                className={isFetching ? "animate-spin" : ""}
+              />
+
+              {isFetching ? "Refreshing..." : "Refresh"}
+            </button>
+          </div>
         </div>
 
         {/* STATISTICS */}
@@ -407,13 +446,18 @@ export default function AllTickets({ agents: propAgents = [] }) {
                       >
 
                         {/* TICKET */}
-                        <td className="px-5 py-4">
+                        <td className="px-5 py-4 max-w-[260px]">
                           <div className="flex flex-col gap-1">
-                            <span className="w-fit rounded-full bg-brand-600/10 px-2.5 py-1 text-xs font-bold text-brand-600">
+                            <Link
+                              to={`/admin/tickets/${ticket._id}`}
+                              className="inline-flex w-fit items-center gap-1 rounded-full bg-brand-600/10 px-2.5 py-1 text-xs font-bold text-brand-600 hover:bg-brand-600 hover:text-white transition"
+                            >
                               {ticketNumber}
-                            </span>
-
-                            
+                              <ArrowUpRight size={12} />
+                            </Link>
+                            <p className="truncate text-xs font-medium text-neutral-700">
+                              {ticket.Subject || ticket.subject || "Untitled ticket"}
+                            </p>
                           </div>
                         </td>
 
@@ -449,11 +493,21 @@ export default function AllTickets({ agents: propAgents = [] }) {
                               </option>
                               {agents
                                 .filter((a) => a.Status !== false)
-                                .map((a) => (
-                                  <option key={a._id} value={String(a._id)}>
-                                    {a.Name || a.Email}
-                                  </option>
-                                ))}
+                                .map((a) => {
+                                  const stateLabel = a.availability?.state
+                                    ? ` (${a.availability.state.replace(/_/g, " ")})`
+                                    : "";
+                                  return (
+                                    <option
+                                      key={a._id}
+                                      value={String(a._id)}
+                                      disabled={a.availability?.eligibleForTickets === false}
+                                    >
+                                      {a.Name || a.Email}
+                                      {stateLabel}
+                                    </option>
+                                  );
+                                })}
                             </select>
                           )}
                         </td>

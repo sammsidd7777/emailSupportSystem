@@ -1,4 +1,5 @@
 
+import { lazy, Suspense } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 
 // Public Pages
@@ -21,6 +22,8 @@ import TicketDetail from "../pages/users/TicketDetails";
 import AgentDashboard from "../pages/agent/AgentDashboard";
 import AgentMyTickets from "../pages/agent/MyAssignedTickets";
 import AgentTicketDetails from "../pages/agent/AgentTicketDetails";
+import InternalChat from "../pages/agent/InternalChat";
+import AgentAttendance from "../pages/agent/AgentAttendance";
 
 // Admin Pages
 import AdminDashboard from "../pages/admin/AdminDashboard";
@@ -31,6 +34,17 @@ import ManageAgents from "../pages/admin/ManageAgents";
 import ManageCategories from "../pages/admin/ManageCategories";
 import ThemeSettings from "../pages/admin/ThemeSettings";
 import AdminImpersonationHistory from "../pages/admin/AdminImpersonationHistory";
+import AdminInternalComms from "../pages/admin/AdminInternalComms";
+import AdminAttendance from "../pages/admin/AdminAttendance";
+const AdminTicketDetails = lazy(() =>
+  import("../pages/admin/AdminTicketDetails")
+);
+const ReportsAnalytics = lazy(() =>
+  import("../pages/admin/ReportsAnalytics")
+);
+const DashboardDesignManagement = lazy(() =>
+  import("../pages/admin/DashboardDesignManagement")
+);
 
 // Shared Pages
 import UnderConstruction from "../pages/Undercunstruction";
@@ -173,6 +187,16 @@ const AppRoutes = () => {
         />
 
         <Route
+          path="internal-chat"
+          element={<InternalChat />}
+        />
+
+        <Route
+          path="attendance"
+          element={<AgentAttendance />}
+        />
+
+        <Route
           path="my-tickets"
           element={<AgentMyTickets />}
         />
@@ -245,6 +269,15 @@ const AppRoutes = () => {
         />
 
         <Route
+          path="tickets/:ticketId"
+          element={
+            <Suspense fallback={<div className="p-8 text-center text-sm opacity-70">Loading Ticket Details...</div>}>
+              <AdminTicketDetails />
+            </Suspense>
+          }
+        />
+
+        <Route
           path="unassigned"
           element={<UnassignedTickets />}
         />
@@ -270,18 +303,42 @@ const AppRoutes = () => {
         />
 
         <Route
+          path="dashboard-design"
+          element={
+            <Suspense
+              fallback={
+                <div className="p-8 text-center text-sm opacity-70">
+                  Loading Dashboard Design Management...
+                </div>
+              }
+            >
+              <DashboardDesignManagement />
+            </Suspense>
+          }
+        />
+
+        <Route
           path="impersonation-history"
           element={<AdminImpersonationHistory />}
         />
 
-        {/* Admin pages under development */}
+        <Route
+          path="internal-communication"
+          element={<AdminInternalComms />}
+        />
+
+        <Route
+          path="attendance"
+          element={<AdminAttendance />}
+        />
+
+        {/* Admin analytics */}
         <Route
           path="reports"
           element={
-            <UnderConstruction
-              title="Admin Reports"
-              description="Reports and analytics are coming soon."
-            />
+            <Suspense fallback={<div className="p-8 text-center text-sm opacity-70">Loading Reports & Analytics...</div>}>
+              <ReportsAnalytics />
+            </Suspense>
           }
         />
 

@@ -17,6 +17,8 @@ import {
 
 import { useGetMyTicketsQuery } from "../../services/RTK/ticketApi";
 import { selectCurrentUser } from "../../services/authSlice";
+import { useTheme } from "../../theme/ThemeProvider";
+import { GRID_COL_CLASSES } from "../../design/templateRegistry";
 
 const normalizeStatus = (status = "") =>
   String(status).toLowerCase().replaceAll("_", " ").trim();
@@ -32,6 +34,8 @@ const primaryButton = `inline-flex items-center justify-center gap-2 rounded-xl 
 
 const UserDashboard = () => {
   const user = useSelector(selectCurrentUser);
+  const { layoutConfig = {}, componentConfig = {} } = useTheme();
+  const statCols = GRID_COL_CLASSES[layoutConfig.gridLayout] || "grid-cols-2 lg:grid-cols-4";
 
   const { data, isLoading, isFetching, isError, error, refetch } =
     useGetMyTicketsQuery();
@@ -300,37 +304,39 @@ const UserDashboard = () => {
       {!isLoading && !isError && (
         <>
           {/* Overview band */}
-          <section className={`overflow-hidden ${cardClass}`}>
-            <div className="grid grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-slate-100">
-              <OverviewStat
-                label="All requests"
-                value={tickets.length}
-                icon={Ticket}
-                hint="Since you joined"
-                className="border-b border-r border-slate-100 lg:border-b-0 lg:border-r-0"
-              />
-              <OverviewStat
-                label="Waiting on us"
-                value={openTickets}
-                icon={FolderOpen}
-                hint="Open or in progress"
-                className="border-b border-slate-100 lg:border-b-0"
-              />
-              <OverviewStat
-                label="Wrapped up"
-                value={resolvedTickets}
-                icon={CheckCircle2}
-                hint="Resolved or closed"
-                className="border-r border-slate-100 lg:border-r-0"
-              />
-              <OverviewStat
-                label="Latest"
-                value={recentTickets.length}
-                icon={Clock3}
-                hint="Shown below"
-              />
-            </div>
-          </section>
+          {componentConfig.showStatCards !== false && (
+            <section className={`crm-card overflow-hidden ${cardClass}`}>
+              <div className={`grid ${statCols} lg:divide-x lg:divide-slate-100`}>
+                <OverviewStat
+                  label="All requests"
+                  value={tickets.length}
+                  icon={Ticket}
+                  hint="Since you joined"
+                  className="border-b border-r border-slate-100 lg:border-b-0 lg:border-r-0"
+                />
+                <OverviewStat
+                  label="Waiting on us"
+                  value={openTickets}
+                  icon={FolderOpen}
+                  hint="Open or in progress"
+                  className="border-b border-slate-100 lg:border-b-0"
+                />
+                <OverviewStat
+                  label="Wrapped up"
+                  value={resolvedTickets}
+                  icon={CheckCircle2}
+                  hint="Resolved or closed"
+                  className="border-r border-slate-100 lg:border-r-0"
+                />
+                <OverviewStat
+                  label="Latest"
+                  value={recentTickets.length}
+                  icon={Clock3}
+                  hint="Shown below"
+                />
+              </div>
+            </section>
+          )}
 
           {/* Shortcuts */}
           <section>
@@ -358,7 +364,8 @@ const UserDashboard = () => {
           </section>
 
           {/* Latest activity */}
-          <section>
+          {componentConfig.showRecentActivity !== false && (
+            <section>
             <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2">
@@ -479,6 +486,7 @@ const UserDashboard = () => {
               </p>
             )}
           </section>
+          )}
         </>
       )}
     </div>
