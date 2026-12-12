@@ -4,8 +4,8 @@ import { useNavigate } from "react-router-dom";
 import { ShieldAlert, LogOut, Clock, Eye, X } from "lucide-react";
 import toast from "react-hot-toast";
 import {
-  selectImpersonation,
-  selectIsImpersonating,
+  selectImpersonation,  
+  selectIsImpersonating,  
   exitImpersonationSuccess,
 } from "../../services/authSlice";
 import {
