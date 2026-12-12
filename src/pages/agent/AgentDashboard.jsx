@@ -157,7 +157,9 @@ function TicketCard({ ticket, onOpen }) {
 
       {/* Body */}
       <div className="px-2 pb-1 pt-4">
-       
+        <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-snug text-neutral-900">
+          {subject}
+        </h3>
 
         <div className="mt-3 flex items-center gap-2.5">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-900 text-xs font-medium uppercase text-white">
@@ -278,9 +280,7 @@ export default function AgentDashboard() {
 
   return (
     <div className="space-y-6">
-      <AgentAccessRequestsPanel />
-
-      {/* ---------- Hero ---------- */}
+      {/* ---------- 1 & 2. Header, Welcome & Agent Workload Summary ---------- */}
       <section
         className="crm-card relative overflow-hidden rounded-[28px] border border-white/80 p-5 sm:p-6 lg:p-8"
         style={{
@@ -387,40 +387,7 @@ export default function AgentDashboard() {
         </div>
       </section>
 
-      <AgentTransferBucketsSection />
-
-      <AgentAttendancePanel />
-
-      {/* ---------- API error ---------- */}
-      {isError && (
-        <section
-          role="alert"
-          className="flex items-start gap-3 rounded-3xl border border-red-200 bg-red-50/80 p-4"
-        >
-          <div className="rounded-full bg-red-100 p-2 text-red-600">
-            <AlertCircle size={20} />
-          </div>
-          <div className="flex-1">
-            <h3 className="font-medium text-red-800">
-              We couldn't load your tickets
-            </h3>
-            <p className="mt-1 text-sm text-red-700">
-              {error?.data?.message ||
-                error?.error ||
-                "Please check your login or backend API."}
-            </p>
-            <button
-              type="button"
-              onClick={() => refetch()}
-              className="mt-2 text-sm font-semibold text-red-800 underline underline-offset-4"
-            >
-              Retry
-            </button>
-          </div>
-        </section>
-      )}
-
-      {/* ---------- Stat tiles ---------- */}
+      {/* ---------- Workload Stat Tiles ---------- */}
       {componentConfig.showStatCards !== false && (
         <section className={`grid gap-3 ${statGridCols}`}>
           <StatTile
@@ -454,7 +421,40 @@ export default function AgentDashboard() {
         </section>
       )}
 
-      {/* ---------- Urgent alert ---------- */}
+      {/* ---------- 3. Shift Attendance & Availability ---------- */}
+      <AgentAttendancePanel />
+
+      {/* ---------- 4. Important Alerts / Pending Actions ---------- */}
+      <AgentAccessRequestsPanel />
+
+      {isError && (
+        <section
+          role="alert"
+          className="flex items-start gap-3 rounded-3xl border border-red-200 bg-red-50/80 p-4"
+        >
+          <div className="rounded-full bg-red-100 p-2 text-red-600">
+            <AlertCircle size={20} />
+          </div>
+          <div className="flex-1">
+            <h3 className="font-medium text-red-800">
+              We couldn't load your tickets
+            </h3>
+            <p className="mt-1 text-sm text-red-700">
+              {error?.data?.message ||
+                error?.error ||
+                "Please check your login or backend API."}
+            </p>
+            <button
+              type="button"
+              onClick={() => refetch()}
+              className="mt-2 text-sm font-semibold text-red-800 underline underline-offset-4"
+            >
+              Retry
+            </button>
+          </div>
+        </section>
+      )}
+
       {!isLoading && !isError && stats.urgent > 0 && (
         <section className="flex flex-col gap-4 rounded-3xl border border-red-100 bg-[#fdeceb] p-5 sm:flex-row sm:items-center">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/80 text-red-600">
@@ -481,7 +481,7 @@ export default function AgentDashboard() {
         </section>
       )}
 
-      {/* ---------- Queue panel ---------- */}
+      {/* ---------- 5. My Ticket Queue ---------- */}
       {componentConfig.showTables !== false && (
         <section className="crm-card rounded-[28px] border border-white/80 bg-gradient-to-b from-white/80 to-white/40 p-4 sm:p-6">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -681,9 +681,8 @@ export default function AgentDashboard() {
       </section>
       )}
 
+      {/* ---------- 6. Transfer & Escalation Tracking ---------- */}
       <AgentTransferBucketsSection />
-
-      <AgentAttendancePanel />
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import {
   AlertTriangle,
@@ -183,35 +184,39 @@ export default function AgentTransferBucketsSection() {
       )}
 
       {/* Timeline Preview Modal */}
-      {chainTicketId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div
-            className="w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-3xl border p-5 sm:p-6 space-y-4"
-            style={{ backgroundColor: "var(--surface)", borderColor: "var(--line)" }}
-          >
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <h3 className="text-base font-bold">
-                  Ownership & Escalation Chain {chainData?.ticket?.TicketNumber || ""}
-                </h3>
-                <p className="text-xs opacity-70">{chainData?.ticket?.Subject || ""}</p>
+      {chainTicketId &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+            <div
+              className="w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-3xl border p-5 sm:p-6 space-y-4 shadow-2xl"
+              style={{ backgroundColor: "#ffffff", color: "#0f172a", borderColor: "#e2e8f0" }}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-base font-bold">
+                    Ownership & Escalation Chain {chainData?.ticket?.TicketNumber || ""}
+                  </h3>
+                  <p className="text-xs text-slate-500">{chainData?.ticket?.Subject || ""}</p>
+                </div>
+                <button
+                  type="button"
+                  aria-label="Close timeline modal"
+                  onClick={() => setChainTicketId(null)}
+                  className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
+                >
+                  <X className="h-4 w-4" />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setChainTicketId(null)}
-                className="rounded-lg p-1.5 hover:bg-surface-muted"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
 
-            <EscalationTimeline
-              timeline={chainData?.timeline || []}
-              isLoading={loadingChain}
-            />
-          </div>
-        </div>
-      )}
+              <EscalationTimeline
+                timeline={chainData?.timeline || []}
+                isLoading={loadingChain}
+              />
+            </div>
+          </div>,
+          document.body
+        )}
     </section>
   );
 }
