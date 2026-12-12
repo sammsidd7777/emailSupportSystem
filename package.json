@@ -4,8 +4,8 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "node init && node --max-old-space-size=512 node_modules/vite/bin/vite.js",
-    "build": "node init && node --max-old-space-size=512 node_modules/vite/bin/vite.js build",
+    "dev": "vite",
+    "build": "build",
     "lint": "oxlint",
     "preview": "vite preview"
   },
