@@ -71,14 +71,41 @@ body {
   margin: 0;
   min-width: 320px;
   overflow-x: hidden;
-  font-family: Inter, Arial, sans-serif;
+  font-family: var(--crm-font-family, Inter, Arial, sans-serif);
   background: var(--app-bg);
   color: var(--text);
+}
+
+.crm-sidebar {
+  background-color: var(--crm-sidebar-bg, var(--surface));
+}
+
+.crm-header {
+  background-color: var(--crm-header-bg, var(--surface));
+}
+
+.crm-card {
+  background-color: var(--crm-card-bg, var(--surface));
+  border-radius: var(--crm-radius, 1rem);
+  box-shadow: var(--crm-shadow, none);
 }
 
 /* White cards follow the role surface color (and dark mode). Text-white is untouched. */
 .bg-white {
   background-color: var(--surface);
+}
+
+html.dark .bg-white\/40,
+html.dark .bg-white\/50,
+html.dark .bg-white\/70,
+html.dark .bg-white\/80,
+html.dark .bg-white\/85 {
+  background-color: color-mix(in srgb, var(--surface) 88%, transparent) !important;
+}
+
+html.dark .border-white\/70,
+html.dark .border-white\/80 {
+  border-color: var(--line) !important;
 }
 
 /* Smooth transition only while the Admin switches light/dark (class added by applyTheme). */

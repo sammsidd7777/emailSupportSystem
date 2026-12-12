@@ -5,6 +5,9 @@ import { adminApi } from "../services/RTK/adminApi";
 import { ticketApi } from "../services/RTK/ticketApi";
 import { messageApi } from "../services/RTK/messageApi";
 import { impersonationApi } from "../services/RTK/impersonationApi";
+import { internalChatApi } from "../services/RTK/internalChatApi";
+import { attendanceApi } from "../services/RTK/attendanceApi";
+import { ticketTransferApi } from "../services/RTK/ticketTransferApi";
 
 export const USER_STORAGE_KEYS = [
   "user",
@@ -54,6 +57,9 @@ export const USER_API_SLICES = [
   ticketApi,
   messageApi,
   impersonationApi,
+  internalChatApi,
+  attendanceApi,
+  ticketTransferApi,
 ];
 
 export function resetUserApiCaches(dispatch) {

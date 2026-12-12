@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   NavLink,
   Outlet,
@@ -23,7 +23,11 @@ import {
   PanelLeftOpen,
   ChevronDown,
   Palette,
+  LayoutTemplate,
   History,
+  MessageSquare,
+  Camera,
+  BarChart3,
 } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import FloatingDock from "../components/common/FloatingDock";
@@ -32,6 +36,13 @@ import useSidebarCollapse from "../hooks/useSidebarCollapse";
 import { useLogoutMutation } from "../services/RTK/authApi";
 import { logoutSuccess, selectCurrentUser } from "../services/authSlice";
 import { resetUserApiCaches } from "../utils/sessionCleanup";
+import { connectSocket, disconnectSocket } from "../socket/socket";
+import { attendanceApi } from "../services/RTK/attendanceApi";
+import { adminApi } from "../services/RTK/adminApi";
+import { ticketTransferApi } from "../services/RTK/ticketTransferApi";
+import { ticketApi } from "../services/RTK/ticketApi";
+import { impersonationApi } from "../services/RTK/impersonationApi";
+import { useTheme } from "../theme/ThemeProvider";
 
 const navGroups = [
   {
@@ -42,6 +53,12 @@ const navGroups = [
         short: "Dashboard",
         path: "/admin/dashboard",
         icon: LayoutDashboard,
+      },
+      {
+        name: "Reports & Analytics",
+        short: "Reports",
+        path: "/admin/reports",
+        icon: BarChart3,
       },
     ],
   },
@@ -84,10 +101,28 @@ const navGroups = [
         icon: Palette,
       },
       {
+        name: "Dashboard Design Management",
+        short: "Design Studio",
+        path: "/admin/dashboard-design",
+        icon: LayoutTemplate,
+      },
+      {
         name: "Impersonation Logs",
         short: "Audit Logs",
         path: "/admin/impersonation-history",
         icon: History,
+      },
+      {
+        name: "Internal Communication",
+        short: "Group Comms",
+        path: "/admin/internal-communication",
+        icon: MessageSquare,
+      },
+      {
+        name: "Attendance Monitor",
+        short: "Attendance",
+        path: "/admin/attendance",
+        icon: Camera,
       },
     
     ],
@@ -98,12 +133,74 @@ const AdminLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const { collapsed, expand, toggle } = useSidebarCollapse("admin");
+  const { layoutConfig = {}, componentConfig = {} } = useTheme();
+  const isTopNav = layoutConfig.sidebarPosition === "top";
+  const isRightSidebar = !isTopNav && layoutConfig.sidebarPosition === "right";
+  const sidebarWidthCls =
+    layoutConfig.sidebarWidth === "narrow"
+      ? "w-[224px]"
+      : layoutConfig.sidebarWidth === "wide"
+      ? "w-[292px]"
+      : "w-[250px] xl:w-[264px]";
+  const contentMarginCls = isTopNav || collapsed
+    ? isRightSidebar
+      ? "md:mr-0 md:pr-3"
+      : "md:ml-0 md:pl-3"
+    : isRightSidebar
+    ? layoutConfig.sidebarWidth === "narrow"
+      ? "md:mr-[240px] md:pr-1"
+      : layoutConfig.sidebarWidth === "wide"
+      ? "md:mr-[308px] md:pr-1"
+      : "md:mr-[268px] xl:mr-[288px] md:pr-1"
+    : layoutConfig.sidebarWidth === "narrow"
+    ? "md:ml-[240px] md:pl-1"
+    : layoutConfig.sidebarWidth === "wide"
+    ? "md:ml-[308px] md:pl-1"
+    : "md:ml-[268px] xl:ml-[288px] md:pl-1";
+  const mainWidthCls =
+    layoutConfig.contentWidth === "standard"
+      ? "max-w-[1440px]"
+      : layoutConfig.contentWidth === "full"
+      ? "max-w-full"
+      : "max-w-[1800px]";
 
   const navigate = useNavigate();
   const location = useLocation();
   const dispatch = useDispatch();
   const currentUser = useSelector(selectCurrentUser);
   const [logoutApi] = useLogoutMutation();
+
+  useEffect(() => {
+    if (!currentUser?._id) return undefined;
+    const socket = connectSocket();
+    const onAttendanceSync = () => {
+      dispatch(
+        attendanceApi.util.invalidateTags([
+          "AdminAttendanceOverview",
+          "AdminAttendanceHistory",
+        ])
+      );
+      dispatch(adminApi.util.invalidateTags(["AgentList"]));
+    };
+    const onTicketSync = () => {
+      dispatch(ticketTransferApi.util.invalidateTags(["AdminEscalations", "TicketHistory"]));
+      dispatch(adminApi.util.invalidateTags(["AdminTickets", "AdminDashboard"]));
+      dispatch(ticketApi.util.invalidateTags(["Tickets"]));
+      dispatch(impersonationApi.util.invalidateTags(["Notifications"]));
+    };
+    socket.on("agent:availability-changed", onAttendanceSync);
+    socket.on("attendance:updated", onAttendanceSync);
+    socket.on("ticket:ownership-changed", onTicketSync);
+    socket.on("ticket:transferred", onTicketSync);
+    socket.on("ticket:escalated", onTicketSync);
+    return () => {
+      socket.off("agent:availability-changed", onAttendanceSync);
+      socket.off("attendance:updated", onAttendanceSync);
+      socket.off("ticket:ownership-changed", onTicketSync);
+      socket.off("ticket:transferred", onTicketSync);
+      socket.off("ticket:escalated", onTicketSync);
+    };
+  }, [currentUser?._id, dispatch]);
 
   const adminName = currentUser?.Name || currentUser?.name || "Administrator";
   const adminEmail = currentUser?.Email || currentUser?.email || "Admin account";
@@ -134,6 +231,7 @@ const AdminLayout = () => {
       // Clear local session state even if network request fails.
     }
     dispatch(logoutSuccess());
+    disconnectSocket();
     resetUserApiCaches(dispatch);
     navigate("/auth?mode=login", { replace: true });
   };
@@ -153,17 +251,22 @@ const AdminLayout = () => {
 
       {/* Sidebar */}
       <aside
-        className={`fixed bottom-3 left-3 top-3 z-50 flex w-[250px] xl:w-[264px] flex-col
-          rounded-[28px] bg-surface-muted text-neutral-500 shadow-xl shadow-black/5
+        className={`crm-sidebar fixed bottom-3 ${isRightSidebar ? "right-3" : "left-3"} top-3 z-50 flex ${sidebarWidthCls} flex-col
+          rounded-[28px] text-neutral-500 shadow-xl shadow-black/5
           transition-[transform,opacity,visibility] duration-300 ease-in-out
+          ${isTopNav ? "md:hidden" : ""}
           ${
             sidebarOpen
               ? "translate-x-0"
+              : isRightSidebar
+              ? "translate-x-[120%]"
               : "-translate-x-[120%]"
           }
           ${
             collapsed
-              ? "md:-translate-x-[120%] md:opacity-0 md:invisible"
+              ? isRightSidebar
+                ? "md:translate-x-[120%] md:opacity-0 md:invisible"
+                : "md:-translate-x-[120%] md:opacity-0 md:invisible"
               : "md:translate-x-0"
           }`}
       >
@@ -300,12 +403,10 @@ const AdminLayout = () => {
 
       {/* Main section */}
       <div
-        className={`min-h-screen min-w-0 p-2.5 sm:p-3 transition-[margin,padding] duration-300 ease-in-out ${
-          collapsed ? "md:ml-0 md:pl-3" : "md:ml-[268px] xl:ml-[288px] md:pl-1"
-        }`}
+        className={`min-h-screen min-w-0 p-2.5 sm:p-3 transition-[margin,padding] duration-300 ease-in-out ${contentMarginCls}`}
       >
         {/* Top navbar */}
-        <header className="sticky top-3 z-30 rounded-[28px] bg-surface-muted/95 backdrop-blur-xl">
+        <header className={`crm-header ${layoutConfig.headerPosition === "static" ? "relative" : "sticky top-3"} z-30 rounded-[28px] backdrop-blur-xl`}>
           <div className="flex min-h-[70px] items-center justify-between gap-3 px-4 py-2 sm:px-6">
             <div className="flex min-w-0 items-center gap-3">
               <button
@@ -317,6 +418,7 @@ const AdminLayout = () => {
                 <Menu size={20} />
               </button>
 
+              {!isTopNav && layoutConfig.collapsibleSidebar !== false && (
               <button
                 type="button"
                 onClick={toggle}
@@ -330,6 +432,7 @@ const AdminLayout = () => {
                   <PanelLeftClose size={18} />
                 )}
               </button>
+              )}
 
               <div className="min-w-0">
                 <div className="flex items-center gap-2 text-xs text-neutral-400">
@@ -348,7 +451,7 @@ const AdminLayout = () => {
 
             {/* Right actions */}
             <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-              <NotificationBell role="admin" />
+              {componentConfig.showNotifications !== false && <NotificationBell role="admin" />}
 
               <div className="hidden items-center gap-2 rounded-full bg-gradient-to-r from-brand-600 to-brand-900 px-3.5 py-2 lg:flex">
                 <span className="h-2 w-2 rounded-full bg-brand-400" />
@@ -439,10 +542,35 @@ const AdminLayout = () => {
               </div>
             </div>
           </div>
+
+          {isTopNav && (
+            <nav className="hidden md:flex flex-wrap items-center gap-1.5 border-t border-line/60 px-6 py-2.5">
+              {allItems.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <NavLink
+                    key={item.path}
+                    to={item.path}
+                    end
+                    className={({ isActive }) =>
+                      `inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+                        isActive
+                          ? "bg-brand-700 text-white shadow-sm"
+                          : "text-neutral-600 hover:bg-black/5 hover:text-brand-900"
+                      }`
+                    }
+                  >
+                    <Icon size={14} />
+                    <span>{item.short || item.name}</span>
+                  </NavLink>
+                );
+              })}
+            </nav>
+          )}
         </header>
 
         {/* Page content */}
-        <main className="mx-auto mt-3 w-full min-w-0 max-w-[1800px] rounded-[28px] bg-surface-muted p-3.5 sm:p-5 lg:p-7">
+        <main className={`mx-auto mt-3 w-full min-w-0 ${mainWidthCls} rounded-[28px] bg-surface-muted p-3.5 sm:p-5 lg:p-7`}>
           <Outlet />
         </main>
 

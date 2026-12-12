@@ -7,7 +7,11 @@ import { adminApi } from "../services/RTK/adminApi";
 import { ticketApi } from "../services/RTK/ticketApi";
 import { messageApi } from "../services/RTK/messageApi";
 import { themeApi } from "../services/RTK/themeApi";
+import { dashboardDesignApi } from "../services/RTK/dashboardDesignApi";
 import { impersonationApi } from "../services/RTK/impersonationApi";
+import { internalChatApi } from "../services/RTK/internalChatApi";
+import { attendanceApi } from "../services/RTK/attendanceApi";
+import { ticketTransferApi } from "../services/RTK/ticketTransferApi";
 
 import authReducer from "../services/authSlice";
 
@@ -19,7 +23,11 @@ const appReducer = combineReducers({
   [ticketApi.reducerPath]: ticketApi.reducer,
   [messageApi.reducerPath]: messageApi.reducer,
   [themeApi.reducerPath]: themeApi.reducer,
+  [dashboardDesignApi.reducerPath]: dashboardDesignApi.reducer,
   [impersonationApi.reducerPath]: impersonationApi.reducer,
+  [internalChatApi.reducerPath]: internalChatApi.reducer,
+  [attendanceApi.reducerPath]: attendanceApi.reducer,
+  [ticketTransferApi.reducerPath]: ticketTransferApi.reducer,
 
   auth: authReducer,
 });
@@ -29,10 +37,11 @@ const rootReducer = (state, action) => {
     action.type === "auth/logoutSuccess" ||
     action.type === "auth/loginSuccess"
   ) {
-    // Reset all user-scoped RTK Query caches while preserving app-level themeApi
+    // Reset all user-scoped RTK Query caches while preserving app-level themeApi and dashboardDesignApi
     const preservedState = state
       ? {
           [themeApi.reducerPath]: state[themeApi.reducerPath],
+          [dashboardDesignApi.reducerPath]: state[dashboardDesignApi.reducerPath],
           auth: state.auth,
         }
       : undefined;
@@ -53,6 +62,10 @@ export const store = configureStore({
       ticketApi.middleware,
       messageApi.middleware,
       themeApi.middleware,
-      impersonationApi.middleware
+      dashboardDesignApi.middleware,
+      impersonationApi.middleware,
+      internalChatApi.middleware,
+      attendanceApi.middleware,
+      ticketTransferApi.middleware
     ),
 });

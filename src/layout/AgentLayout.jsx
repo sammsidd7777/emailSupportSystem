@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -15,10 +15,17 @@ import {
   CircleHelp,
   PanelLeftClose,
   PanelLeftOpen,
+  MessageSquare,
+  Camera,
 } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import FloatingDock from "../components/common/FloatingDock";
 import NotificationBell from "../components/impersonation/NotificationBell";
+import { InternalCommsProvider } from "../context/InternalCommsContext";
+import {
+  useGetMyConversationsQuery,
+  useGetPendingInvitationsQuery,
+} from "../services/RTK/internalChatApi";
 import useSidebarCollapse from "../hooks/useSidebarCollapse";
 import {
   logoutSuccess,
@@ -27,6 +34,11 @@ import {
 } from "../services/authSlice";
 import { useLogoutMutation } from "../services/RTK/authApi";
 import { resetUserApiCaches } from "../utils/sessionCleanup";
+import { useTheme } from "../theme/ThemeProvider";
+import { connectSocket } from "../socket/socket";
+import { ticketTransferApi } from "../services/RTK/ticketTransferApi";
+import { agentApi } from "../services/RTK/agentApi";
+import { impersonationApi } from "../services/RTK/impersonationApi";
 
 /* ------------------------------------------------------------------ */
 /* Navigation config                                                   */
@@ -38,6 +50,20 @@ const NAV = [
     short: "Dashboard",
     path: "/agent/dashboard",
     icon: LayoutDashboard,
+  },
+  {
+    type: "link",
+    name: "Internal Chat",
+    short: "Chat",
+    path: "/agent/internal-chat",
+    icon: MessageSquare,
+  },
+  {
+    type: "link",
+    name: "Attendance",
+    short: "Attendance",
+    path: "/agent/attendance",
+    icon: Camera,
   },
   {
     type: "group",
@@ -92,7 +118,74 @@ const AgentLayout = () => {
   const [logoutApi] = useLogoutMutation();
   const currentUser = useSelector(selectCurrentUser);
   const isImpersonating = useSelector(selectIsImpersonating);
+
+  useEffect(() => {
+    if (!currentUser?._id) return undefined;
+    const socket = connectSocket();
+    const onTicketSync = () => {
+      dispatch(
+        ticketTransferApi.util.invalidateTags([
+          "AgentBuckets",
+          "TicketHistory",
+          "EligibleAgents",
+        ])
+      );
+      dispatch(agentApi.util.invalidateTags(["AgentTickets", "AgentUnassignedTickets"]));
+      dispatch(impersonationApi.util.invalidateTags(["Notifications"]));
+    };
+    socket.on("ticket:ownership-changed", onTicketSync);
+    socket.on("ticket:transferred", onTicketSync);
+    socket.on("ticket:escalated", onTicketSync);
+    return () => {
+      socket.off("ticket:ownership-changed", onTicketSync);
+      socket.off("ticket:transferred", onTicketSync);
+      socket.off("ticket:escalated", onTicketSync);
+    };
+  }, [currentUser?._id, dispatch]);
+  const { layoutConfig = {} } = useTheme();
+  const isTopNav = layoutConfig.sidebarPosition === "top";
+  const isRightSidebar = !isTopNav && layoutConfig.sidebarPosition === "right";
+  const agentWidthCls =
+    layoutConfig.sidebarWidth === "narrow"
+      ? "w-[224px]"
+      : layoutConfig.sidebarWidth === "wide"
+      ? "w-[292px]"
+      : "w-[252px] xl:w-[272px]";
+  const agentMarginCls = isTopNav || collapsed
+    ? isRightSidebar
+      ? "md:mr-0"
+      : "md:ml-0"
+    : isRightSidebar
+    ? layoutConfig.sidebarWidth === "narrow"
+      ? "md:mr-[224px]"
+      : layoutConfig.sidebarWidth === "wide"
+      ? "md:mr-[292px]"
+      : "md:mr-[252px] xl:mr-[272px]"
+    : layoutConfig.sidebarWidth === "narrow"
+    ? "md:ml-[224px]"
+    : layoutConfig.sidebarWidth === "wide"
+    ? "md:ml-[292px]"
+    : "md:ml-[252px] xl:ml-[272px]";
+  const agentContentWidthCls =
+    layoutConfig.contentWidth === "standard"
+      ? "max-w-[1440px]"
+      : layoutConfig.contentWidth === "full"
+      ? "max-w-full"
+      : "max-w-[1600px]";
   const path = location.pathname;
+
+  const { data: chatConvsData } = useGetMyConversationsQuery(undefined, {
+    skip: !currentUser?._id,
+  });
+  const { data: chatInvitesData } = useGetPendingInvitationsQuery(undefined, {
+    skip: !currentUser?._id,
+  });
+
+  const unreadChatCount =
+    (chatConvsData?.conversations || []).reduce(
+      (sum, conv) => sum + (Number(conv.unreadCount) || 0),
+      0
+    ) + (chatInvitesData?.incoming?.length || 0);
 
   const agentName = currentUser?.Name || currentUser?.name || "Support Agent";
   const agentInitials = agentName
@@ -185,6 +278,8 @@ const AgentLayout = () => {
     const Icon = item.icon;
 
     if (item.type === "link") {
+      const showChatBadge =
+        item.path === "/agent/internal-chat" && unreadChatCount > 0;
       return (
         <NavLink
           key={item.name}
@@ -195,8 +290,23 @@ const AgentLayout = () => {
             `${pillBase} h-12 ${isActive ? pillActive : pillIdle}`
           }
         >
-          <Icon size={17} strokeWidth={1.8} />
-          <span className="flex-1">{item.name}</span>
+          {({ isActive }) => (
+            <>
+              <Icon size={17} strokeWidth={1.8} />
+              <span className="flex-1">{item.name}</span>
+              {showChatBadge && (
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                    isActive
+                      ? "bg-white text-brand-900"
+                      : "bg-indigo-600 text-white"
+                  }`}
+                >
+                  {unreadChatCount > 99 ? "99+" : unreadChatCount}
+                </span>
+              )}
+            </>
+          )}
         </NavLink>
       );
     }
@@ -231,14 +341,15 @@ const AgentLayout = () => {
 
   /* ------------------------------ render ----------------------------- */
   return (
-    <div
-      className={`min-h-screen overflow-x-clip bg-app text-neutral-900 ${
-        isImpersonating
-          ? "pt-[86px] sm:pt-14 ring-2 ring-inset ring-amber-400/70"
-          : ""
-      }`}
-      style={{ fontFamily: "'Outfit', 'Inter', system-ui, sans-serif" }}
-    >
+    <InternalCommsProvider>
+      <div
+        className={`min-h-screen overflow-x-clip bg-app text-neutral-900 ${
+          isImpersonating
+            ? "pt-[86px] sm:pt-14 ring-2 ring-inset ring-amber-400/70"
+            : ""
+        }`}
+        style={{ fontFamily: "'Outfit', 'Inter', system-ui, sans-serif" }}
+      >
       <style>{`@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');`}</style>
 
       {/* Mobile overlay */}
@@ -253,14 +364,17 @@ const AgentLayout = () => {
 
       {/* Sidebar */}
       <aside
-        className={`fixed bottom-0 left-0 z-50 flex w-[252px] xl:w-[272px] flex-col border-r border-white/70
+        className={`crm-sidebar fixed bottom-0 ${isRightSidebar ? "right-0 border-l" : "left-0 border-r"} z-50 flex ${agentWidthCls} flex-col border-white/70
+          ${isTopNav ? "md:hidden" : ""}
           ${isImpersonating ? "top-[86px] sm:top-14" : "top-0"}
-          bg-surface-muted/95 backdrop-blur-xl
+          backdrop-blur-xl
           transition-[transform,opacity,visibility] duration-300 ease-in-out
-          ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}
+          ${sidebarOpen ? "translate-x-0" : isRightSidebar ? "translate-x-full" : "-translate-x-full"}
           ${
             collapsed
-              ? "md:-translate-x-full md:opacity-0 md:invisible"
+              ? isRightSidebar
+                ? "md:translate-x-full md:opacity-0 md:invisible"
+                : "md:-translate-x-full md:opacity-0 md:invisible"
               : "md:translate-x-0"
           }`}
       >
@@ -339,12 +453,10 @@ const AgentLayout = () => {
 
       {/* Main */}
       <div
-        className={`flex min-h-screen min-w-0 flex-col transition-[margin] duration-300 ease-in-out ${
-          collapsed ? "md:ml-0" : "md:ml-[252px] xl:ml-[272px]"
-        }`}
+        className={`flex min-h-screen min-w-0 flex-col transition-[margin] duration-300 ease-in-out ${agentMarginCls}`}
       >
         {/* Top bar */}
-        <header className="sticky top-0 z-30 flex min-h-[72px] items-center justify-between gap-3 px-4 py-2 backdrop-blur-md sm:px-6 lg:px-8">
+        <header className={`crm-header ${layoutConfig.headerPosition === "static" ? "relative" : "sticky top-0"} z-30 flex min-h-[72px] items-center justify-between gap-3 px-4 py-2 backdrop-blur-md sm:px-6 lg:px-8`}>
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
@@ -417,9 +529,34 @@ const AgentLayout = () => {
           </div>
         </header>
 
+        {isTopNav && (
+          <nav className="hidden md:flex flex-wrap items-center gap-1.5 border-b border-line/60 px-6 py-2 crm-header">
+            {allItems.map((item) => {
+              const Icon = item.icon;
+              return (
+                <NavLink
+                  key={item.path}
+                  to={item.path}
+                  end
+                  className={({ isActive }) =>
+                    `inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+                      isActive
+                        ? "bg-brand-900 text-white shadow-sm"
+                        : "text-neutral-600 hover:bg-black/5"
+                    }`
+                  }
+                >
+                  <Icon size={14} />
+                  <span>{item.short || item.name}</span>
+                </NavLink>
+              );
+            })}
+          </nav>
+        )}
+
         {/* Page content */}
         <main className="min-w-0 flex-1 px-3 pb-4 sm:px-5 lg:px-8">
-          <div className="mx-auto min-h-[calc(100vh-170px)] w-full max-w-[1600px] rounded-[32px] border border-white/80 bg-white/50 p-3.5 shadow-[0_8px_40px_rgba(120,110,160,0.08)] backdrop-blur-sm sm:p-5 lg:p-6">
+          <div className={`mx-auto min-h-[calc(100vh-170px)] w-full ${agentContentWidthCls} rounded-[32px] border border-white/80 bg-white/50 p-3.5 shadow-[0_8px_40px_rgba(120,110,160,0.08)] backdrop-blur-sm sm:p-5 lg:p-6`}>
             <Outlet />
           </div>
         </main>
@@ -456,7 +593,8 @@ const AgentLayout = () => {
         ]}
         onRestore={expand}
       />
-    </div>
+      </div>
+    </InternalCommsProvider>
   );
 };
 

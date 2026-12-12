@@ -1,6 +1,17 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Bell, CheckCheck, ShieldAlert, Clock, CheckCircle2, XCircle } from "lucide-react";
+import {
+  Bell,
+  CheckCheck,
+  ShieldAlert,
+  Clock,
+  CheckCircle2,
+  XCircle,
+  MessageSquare,
+  PhoneIncoming,
+  Users,
+  Ticket,
+} from "lucide-react";
 import {
   useGetNotificationsQuery,
   useMarkNotificationReadMutation,
@@ -16,6 +27,21 @@ const TYPE_ICONS = {
   IMPERSONATION_SESSION_EXPIRED: { icon: Clock, tone: "bg-neutral-200 text-neutral-700" },
   IMPERSONATION_SESSION_ENDED: { icon: CheckCircle2, tone: "bg-neutral-100 text-neutral-700" },
   IMPERSONATION_REQUEST_CANCELLED: { icon: XCircle, tone: "bg-neutral-100 text-neutral-600" },
+  CHAT_INVITATION_RECEIVED: { icon: MessageSquare, tone: "bg-indigo-100 text-indigo-700" },
+  CHAT_INVITATION_ACCEPTED: { icon: CheckCircle2, tone: "bg-emerald-100 text-emerald-700" },
+  CHAT_INVITATION_REJECTED: { icon: XCircle, tone: "bg-rose-100 text-rose-700" },
+  GROUP_INVITATION_RECEIVED: { icon: Users, tone: "bg-indigo-100 text-indigo-700" },
+  TICKET_COLLAB_REQUEST: { icon: Ticket, tone: "bg-amber-100 text-amber-700" },
+  GROUP_MEMBER_ADDED: { icon: Users, tone: "bg-sky-100 text-sky-700" },
+  GROUP_MEMBER_REMOVED: { icon: XCircle, tone: "bg-rose-100 text-rose-700" },
+  GROUP_MEMBER_LEFT: { icon: Users, tone: "bg-neutral-100 text-neutral-700" },
+  CALL_INCOMING: { icon: PhoneIncoming, tone: "bg-emerald-100 text-emerald-700" },
+  CALL_MISSED: { icon: PhoneIncoming, tone: "bg-rose-100 text-rose-700" },
+  TICKET_TRANSFERRED: { icon: Ticket, tone: "bg-indigo-100 text-indigo-700" },
+  TICKET_RECEIVED: { icon: Ticket, tone: "bg-emerald-100 text-emerald-700" },
+  TICKET_ESCALATED_TO_ADMIN: { icon: ShieldAlert, tone: "bg-rose-100 text-rose-700" },
+  TICKET_ADMIN_REASSIGNED: { icon: Ticket, tone: "bg-amber-100 text-amber-800" },
+  TICKET_RETURNED_TO_AGENT: { icon: Ticket, tone: "bg-purple-100 text-purple-700" },
 };
 
 function timeAgo(value) {
@@ -48,9 +74,34 @@ export default function NotificationBell({ role = "admin", buttonClassName = "" 
     }
     setOpen(false);
     if (role === "supportAgent" || role === "supportagent") {
-      navigate("/agent/dashboard");
+      const chatTypes = new Set([
+        "CHAT_INVITATION_RECEIVED",
+        "CHAT_INVITATION_ACCEPTED",
+        "CHAT_INVITATION_REJECTED",
+        "GROUP_INVITATION_RECEIVED",
+        "TICKET_COLLAB_REQUEST",
+        "GROUP_MEMBER_ADDED",
+        "GROUP_MEMBER_REMOVED",
+        "GROUP_MEMBER_LEFT",
+        "CALL_INCOMING",
+        "CALL_MISSED",
+      ]);
+      if (chatTypes.has(item.Type)) {
+        const tab = item.Type.includes("INVITATION") || item.Type === "TICKET_COLLAB_REQUEST"
+          ? "?tab=invitations"
+          : "";
+        navigate(`/agent/internal-chat${tab}`);
+      } else if (item.Metadata?.ticketId) {
+        navigate(`/agent/tickets/${item.Metadata.ticketId}`);
+      } else {
+        navigate("/agent/dashboard");
+      }
     } else if (role === "admin") {
-      navigate("/admin/impersonation-history");
+      if (item.Metadata?.ticketId) {
+        navigate(`/admin/tickets/${item.Metadata.ticketId}`);
+      } else {
+        navigate("/admin/impersonation-history");
+      }
     }
   };
 
