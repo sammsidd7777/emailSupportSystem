@@ -1,5 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Camera, RefreshCw, CheckCircle2, AlertTriangle, ShieldAlert, X } from "lucide-react";
+import { createPortal } from "react-dom";
+import {
+  Camera,
+  RefreshCw,
+  CheckCircle2,
+  AlertTriangle,
+  ShieldAlert,
+  X,
+  Loader2,
+} from "lucide-react";
 
 export default function PhotoCaptureModal({
   open,
@@ -37,6 +46,7 @@ export default function PhotoCaptureModal({
     stopCamera();
 
     if (!navigator?.mediaDevices?.getUserMedia) {
+      setCameraReady(false);
       setCameraError(
         "Camera access is not supported in this browser. Please use a modern browser with HTTPS or localhost."
       );
@@ -55,6 +65,11 @@ export default function PhotoCaptureModal({
       streamRef.current = stream;
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
+        try {
+          await videoRef.current.play();
+        } catch {
+          /* autoplay metadata event will handle readiness */
+        }
       }
       setCameraError("");
       setCameraReady(true);
@@ -81,13 +96,26 @@ export default function PhotoCaptureModal({
     }
 
     if (!capturedDataUrl) {
-      startCamera();
+      void startCamera();
     }
 
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape" && !submitting) {
+        stopCamera();
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+
     return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
       stopCamera();
     };
-  }, [open, capturedDataUrl, startCamera, stopCamera]);
+  }, [open, capturedDataUrl, submitting, startCamera, stopCamera, onClose]);
 
   const handleCapture = () => {
     const video = videoRef.current;
@@ -96,13 +124,15 @@ export default function PhotoCaptureModal({
       return;
     }
 
+    const maxWidth = 1280;
+    const scale = video.videoWidth > maxWidth ? maxWidth / video.videoWidth : 1;
     const canvas = document.createElement("canvas");
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
+    canvas.width = Math.round(video.videoWidth * scale);
+    canvas.height = Math.round(video.videoHeight * scale);
     const ctx = canvas.getContext("2d");
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-    const dataUrl = canvas.toDataURL("image/jpeg", 0.86);
+    const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
     setCapturedDataUrl(dataUrl);
     stopCamera();
   };
@@ -131,23 +161,26 @@ export default function PhotoCaptureModal({
     }
   };
 
-  if (!open) return null;
+  if (!open || typeof document === "undefined") return null;
 
   const isCheckOut = mode === "CHECK_OUT";
   const title = isCheckOut ? "Check-Out Photo Verification" : "Check-In Photo Verification";
   const actionLabel = isCheckOut ? "Confirm Check-Out" : "Confirm Check-In";
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-label={title}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/65 p-4 backdrop-blur-sm"
     >
-      <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-slate-200 bg-white p-5 shadow-2xl sm:p-6">
+      <div
+        className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-slate-200 bg-white p-5 text-slate-900 shadow-2xl sm:p-6"
+        style={{ backgroundColor: "#ffffff", color: "#0f172a" }}
+      >
         <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-700">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-700">
               <Camera size={19} />
             </div>
             <div>
@@ -162,19 +195,20 @@ export default function PhotoCaptureModal({
 
           <button
             type="button"
+            aria-label="Close verification modal"
             disabled={submitting}
             onClick={() => {
               stopCamera();
               onClose();
             }}
-            className="rounded-xl p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50"
+            className="rounded-xl p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50"
           >
             <X size={18} />
           </button>
         </div>
 
         {/* Privacy notice */}
-        <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-sky-200/80 bg-sky-50/70 px-3.5 py-2.5 text-xs text-sky-900">
+        <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-sky-200/80 bg-sky-50/80 px-3.5 py-2.5 text-xs text-sky-900">
           <ShieldAlert size={16} className="mt-0.5 shrink-0 text-sky-700" />
           <p>
             Photos are captured explicitly for attendance verification in private temporary
@@ -193,7 +227,11 @@ export default function PhotoCaptureModal({
               </p>
               <button
                 type="button"
-                onClick={startCamera}
+                onClick={() => {
+                  setCameraReady(false);
+                  setCameraError("");
+                  void startCamera();
+                }}
                 className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-xs font-semibold text-slate-900 hover:bg-slate-100"
               >
                 <RefreshCw size={13} />
@@ -213,11 +251,13 @@ export default function PhotoCaptureModal({
                 autoPlay
                 playsInline
                 muted
+                onLoadedMetadata={() => setCameraReady(true)}
                 className="h-full w-full -scale-x-100 object-cover"
               />
               {!cameraReady && (
-                <div className="absolute inset-0 flex items-center justify-center bg-slate-950/70 text-xs text-white">
-                  Starting camera...
+                <div className="absolute inset-0 flex items-center justify-center gap-2 bg-slate-950/75 text-xs text-white">
+                  <Loader2 size={15} className="animate-spin" />
+                  <span>Starting camera...</span>
                 </div>
               )}
             </div>
@@ -225,8 +265,12 @@ export default function PhotoCaptureModal({
         </div>
 
         {submitError && (
-          <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-medium text-rose-700">
-            {submitError}
+          <div
+            role="alert"
+            className="mt-3 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700"
+          >
+            <AlertTriangle size={14} className="mt-0.5 shrink-0" />
+            <span>{submitError}</span>
           </div>
         )}
 
@@ -239,7 +283,7 @@ export default function PhotoCaptureModal({
               stopCamera();
               onClose();
             }}
-            className="rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+            className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
           >
             Cancel
           </button>
@@ -260,7 +304,7 @@ export default function PhotoCaptureModal({
                 type="button"
                 disabled={submitting}
                 onClick={handleRetake}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
               >
                 <RefreshCw size={14} />
                 Retake
@@ -271,13 +315,18 @@ export default function PhotoCaptureModal({
                 onClick={handleConfirm}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
               >
-                <CheckCircle2 size={15} />
+                {submitting ? (
+                  <Loader2 size={15} className="animate-spin" />
+                ) : (
+                  <CheckCircle2 size={15} />
+                )}
                 {submitting ? "Uploading..." : actionLabel}
               </button>
             </>
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

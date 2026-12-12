@@ -38,6 +38,7 @@ import { useTheme } from "../theme/ThemeProvider";
 import { connectSocket } from "../socket/socket";
 import { ticketTransferApi } from "../services/RTK/ticketTransferApi";
 import { agentApi } from "../services/RTK/agentApi";
+import { attendanceApi } from "../services/RTK/attendanceApi";
 import { impersonationApi } from "../services/RTK/impersonationApi";
 
 /* ------------------------------------------------------------------ */
@@ -133,10 +134,16 @@ const AgentLayout = () => {
       dispatch(agentApi.util.invalidateTags(["AgentTickets", "AgentUnassignedTickets"]));
       dispatch(impersonationApi.util.invalidateTags(["Notifications"]));
     };
+    const onAvailabilitySync = () => {
+      dispatch(attendanceApi.util.invalidateTags(["MyAttendance"]));
+      dispatch(ticketTransferApi.util.invalidateTags(["EligibleAgents"]));
+    };
+    socket.on("agent:availability-changed", onAvailabilitySync);
     socket.on("ticket:ownership-changed", onTicketSync);
     socket.on("ticket:transferred", onTicketSync);
     socket.on("ticket:escalated", onTicketSync);
     return () => {
+      socket.off("agent:availability-changed", onAvailabilitySync);
       socket.off("ticket:ownership-changed", onTicketSync);
       socket.off("ticket:transferred", onTicketSync);
       socket.off("ticket:escalated", onTicketSync);

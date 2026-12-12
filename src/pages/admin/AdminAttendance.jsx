@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import toast from "react-hot-toast";
 import {
   Camera,
@@ -447,56 +448,63 @@ export default function AdminAttendance() {
       )}
 
       {/* Photo Lightbox Modal */}
-      {previewPhoto && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Attendance photo preview"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-xs"
-        >
-          <div className="w-full max-w-md overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
-              <div>
-                <h3 className="text-sm font-semibold text-slate-900">
-                  {previewPhoto.label} Verification Photo
-                </h3>
-                <p className="text-[11px] text-slate-500">
-                  Captured: {formatDateTime(previewPhoto.capturedAt)}
-                </p>
+      {previewPhoto &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Attendance photo preview"
+            className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm"
+          >
+            <div
+              className="w-full max-w-md overflow-hidden rounded-3xl border border-slate-200 bg-white text-slate-900 shadow-2xl"
+              style={{ backgroundColor: "#ffffff", color: "#0f172a" }}
+            >
+              <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
+                <div>
+                  <h3 className="text-sm font-semibold text-slate-900">
+                    {previewPhoto.label} Verification Photo
+                  </h3>
+                  <p className="text-[11px] text-slate-500">
+                    Captured: {formatDateTime(previewPhoto.capturedAt)}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  aria-label="Close photo preview"
+                  onClick={() => setPreviewPhoto(null)}
+                  className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                >
+                  <X size={18} />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setPreviewPhoto(null)}
-                className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-              >
-                <X size={18} />
-              </button>
-            </div>
 
-            <div className="bg-slate-950 p-3">
-              <img
-                src={`${API_URL}${previewPhoto.viewUrl}`}
-                alt={`${previewPhoto.label} verification`}
-                className="max-h-[420px] w-full rounded-2xl object-contain"
-              />
-            </div>
+              <div className="bg-slate-950 p-3">
+                <img
+                  src={`${API_URL}${previewPhoto.viewUrl}`}
+                  alt={`${previewPhoto.label} verification`}
+                  className="max-h-[420px] w-full rounded-2xl object-contain"
+                />
+              </div>
 
-            <div className="flex items-center justify-between gap-2 bg-slate-50 px-5 py-3 text-[11px] text-slate-500">
-              <span className="inline-flex items-center gap-1">
-                <ShieldAlert size={13} className="text-emerald-700" />
-                Auto-deletes: {formatDateTime(previewPhoto.expiresAt)}
-              </span>
-              <button
-                type="button"
-                onClick={() => setPreviewPhoto(null)}
-                className="rounded-lg bg-white px-3 py-1 font-semibold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-100"
-              >
-                Close
-              </button>
+              <div className="flex items-center justify-between gap-2 bg-slate-50 px-5 py-3 text-[11px] text-slate-500">
+                <span className="inline-flex items-center gap-1">
+                  <ShieldAlert size={13} className="text-emerald-700" />
+                  Auto-deletes: {formatDateTime(previewPhoto.expiresAt)}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setPreviewPhoto(null)}
+                  className="rounded-lg bg-white px-3 py-1 font-semibold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-100"
+                >
+                  Close
+                </button>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }
